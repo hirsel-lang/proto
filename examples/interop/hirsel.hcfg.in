@@ -1,0 +1,13 @@
+pkg_v1.Package(
+    name: "hirsel.ai/proto_interop",
+    version: "1.0.0",
+    charge: ChargeV1,
+    sources: [("main.hirsel", "main"), @GENERATED@],
+    dependencies: [
+        ("std", Toolchain(package: "std", major: 1, authority: [])),
+        ("proto", Published(package: "hirsel.ai/proto", major: 1, root: "@PROTO_ROOT@",
+            locator: Archive("proto.hpkg"), authority: [])),
+    ],
+    program: Some(Program(grants: Some([Stdin, Stdout]))),
+    tests: Some(Tests(sources: [("laws.hirsel", "laws")], limit: 67108864, grants: [], runs: [])),
+)

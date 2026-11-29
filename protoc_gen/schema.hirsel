@@ -1,0 +1,176 @@
+pub type Message {
+    full: String,
+    name_out: String,
+    module_out: String,
+    file_index: u64,
+    fields: List[descriptor.Field],
+    groups: List[String],
+    map_entry: bool,
+}
+
+pub type Enumeration {
+    full: String,
+    name_out: String,
+    module_out: String,
+    file_index: u64,
+    values: List[descriptor.EnumValue],
+}
+
+pub type Index {
+    messages: List[Message],
+    enums: List[Enumeration],
+    message_id: Map[String, u64],
+    enum_id: Map[String, u64],
+    output_names: Map[String, String],
+    function_names: Map[String, String],
+}
+
+fn full_name(parent: String, name_value: String) -> String {
+    names.join(names.join(parent, "."), name_value)
+}
+
+fn reserve_name(mut known: Map[String, String], module_out: String, name_out: String,
+    full: String) -> Result[(), String] {
+    let output_key = full_name(module_out, name_out)
+    if let Some(old) = map.get(known, output_key) {
+        return Error(names.join(names.join(names.join("generated name collision: ", old), " and "),
+            full))
+    }
+    map.insert(mut known, take output_key, string.from(full))
+    Ok(())
+}
+
+fn index_enum(mut index: Index, source: descriptor.Enum, parent: String, prefix: String,
+    module_out: String, file_index: u64) -> Result[(), String] {
+    if !names.valid(source.raw_name) || list.len(source.values) == 0 || source.values[0].number !=
+        0 {
+        return Error(names.join("invalid proto3 enum ", full_name(parent, source.raw_name)))
+    }
+    let full = full_name(parent, source.raw_name)
+    let name_out = names.escaped(names.join(prefix, source.raw_name))
+    reserve_name(mut index.output_names, module_out, name_out, full)?
+    for suffix in["_from_number", "_number"] {
+        reserve_name(mut index.function_names, module_out, names.join(names.snake(name_out),
+            suffix), full)?
+    }
+    let ordinal = list.len(index.enums)
+    map.insert(mut index.enum_id, string.from(full), ordinal)
+    list.push(mut index.enums, Enumeration(full: take full, name_out: take name_out,
+        module_out: string.from(module_out), file_index: file_index, values: clone(source.values)))
+    Ok(())
+}
+
+fn index_message(mut index: Index, source: descriptor.Message, parent: String, prefix: String,
+    module_out: String, file_index: u64) -> Result[(), String] {
+    if !names.valid(source.raw_name) {
+        return Error(names.join("invalid message name ", full_name(parent, source.raw_name)))
+    }
+    let full = full_name(parent, source.raw_name)
+    let just_name = names.join(prefix, source.raw_name)
+    let name_out = names.escaped(just_name)
+    if !source.map_entry {
+        reserve_name(mut index.output_names, module_out, name_out, full)?
+        let fn_name = names.snake(name_out)
+        for suffix in["", "_size", "_encode", "_decode", "_merge"] {
+            reserve_name(mut index.function_names, module_out, names.join(fn_name, suffix), full)?
+        }
+        for source_field in source.fields {
+            if !source_field.optional {
+                if let Some(group_id) = source_field.oneof {
+                    let g: u64 = int.widen(group_id)
+                    if g >= list.len(source.groups) {
+                        return Error(names.join("invalid oneof index in ", full))
+                    }
+                    let group_decl = source.groups[g]
+                    let group_name = names.escaped(names.join(name_out, names.camel(names.escaped(
+                        group_decl))))
+                    let group_full = full_name(full, group_decl)
+                    let group_key = full_name(module_out, group_name)
+                    let seen_same = match map.get(index.output_names, group_key) {
+                        Some(original) => original == group_full,
+                        None => false,
+                    }
+                    if !seen_same {
+                        reserve_name(mut index.output_names, module_out, group_name, group_full)?
+                    }
+                }
+            }
+        }
+    }
+    let ordinal = list.len(index.messages)
+    map.insert(mut index.message_id, string.from(full), ordinal)
+    list.push(mut index.messages, Message(full: string.from(full), name_out: take name_out,
+        module_out: string.from(module_out), file_index: file_index, fields: clone(source.fields),
+        groups: clone(source.groups), map_entry: source.map_entry))
+    for sub in source.messages {
+        index_message(mut index, sub, full, just_name, module_out, file_index)?
+    }
+    for value in source.enums {
+        index_enum(mut index, value, full, just_name, module_out, file_index)?
+    }
+    Ok(())
+}
+
+pub fn build(files: List[descriptor.File]) -> Result[Index, String] {
+    let mut index = Index(messages: list.new(), enums: list.new(), message_id: map.new(),
+        enum_id: map.new(), output_names: map.new(), function_names: map.new())
+    for i in 0u64 .. list.len(files) {
+        let file = files[i]
+        if file.syntax != "proto3" {
+            continue
+        }
+        let module_out = names.module_name(file.package_name)
+        if !names.valid(module_out) {
+            return Error(names.join("invalid module name for ", file.path))
+        }
+        let prefix = if file.package_name == "" {
+            ""
+        } else {
+            names.join(".", file.package_name)
+        }
+        for node in file.messages {
+            index_message(mut index, node, prefix, "", module_out, i)?
+        }
+        for value in file.enums {
+            index_enum(mut index, value, prefix, "", module_out, i)?
+        }
+    }
+    Ok(take index)
+}
+
+pub fn message(index: Index, full: String) -> Option[View[Message]] in index {
+    match map.get(index.message_id, full) {
+        Some(id) => Some(index.messages[id]),
+        None => None,
+    }
+}
+
+pub fn enumeration(index: Index, full: String) -> Option[View[Enumeration]] in index {
+    match map.get(index.enum_id, full) {
+        Some(id) => Some(index.enums[id]),
+        None => None,
+    }
+}
+
+pub fn recursive(index: Index, source: String, target: String) -> bool {
+    let mut seen: Map[String, bool] = map.new()
+    let mut pending: List[String] = list.new()
+    list.push(mut pending, string.from(target))
+    while let Some(take next) = list.pop(mut pending) {
+        if next == source {
+            return true
+        }
+        if let Some(_) = map.get(seen, next) {
+            continue
+        }
+        if let Some(item) = message(index, next) {
+            for field in item.fields {
+                if field.kind == 11 && field.label != 3 {
+                    list.push(mut pending, string.from(field.target))
+                }
+            }
+        }
+        map.insert(mut seen, take next, true)
+    }
+    false
+}

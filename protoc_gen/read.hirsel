@@ -1,0 +1,257 @@
+fn scalar(atom: fields.Atom, cursor: String, boundary: String, field: String) -> String {
+    let mut expr = string.new()
+    if atom.kind == 14 {
+        string.push(mut expr, atom.codec)
+        string.push(mut expr, "_from_number(proto.read_int32(_pb_b, mut ")
+        string.push(mut expr, cursor)
+        string.push(mut expr, ", ")
+        string.push(mut expr, boundary)
+        string.push(mut expr, ")?)")
+    } else {
+        string.push(mut expr, "proto.read_")
+        string.push(mut expr, atom.codec)
+        string.push(mut expr, "(_pb_b, mut ")
+        string.push(mut expr, cursor)
+        string.push(mut expr, ", ")
+        string.push(mut expr, boundary)
+        if atom.kind == 9 {
+            string.push(mut expr, ", ")
+            string.push(mut expr, field)
+        }
+        string.push(mut expr, ")?")
+    }
+    expr
+}
+
+fn frame(mut out: String, cursor: String, boundary: String, limit: String) {
+    string.push(mut out, "let _pb_stop = proto.wire.length_end(_pb_b, mut ")
+    string.push(mut out, cursor)
+    string.push(mut out, ", ")
+    string.push(mut out, boundary)
+    string.push(mut out, ")?\n")
+    string.push(mut out, "let _pb_child_limit = proto.descend(")
+    string.push(mut out, limit)
+    string.push(mut out, ", ")
+    string.push(mut out, cursor)
+    string.push(mut out, ")?\n")
+}
+
+fn message_decode(atom: fields.Atom, cursor: String) -> String {
+    let mut expr = string.new()
+    string.push(mut expr, atom.codec)
+    string.push(mut expr, "_decode(_pb_b, ")
+    string.push(mut expr, cursor)
+    string.push(mut expr, ", _pb_stop, _pb_child_limit)?")
+    expr
+}
+
+fn map_value(mut out: String, atom: fields.Atom, slot: String, tag: String) {
+    if atom.kind == 11 {
+        string.push(mut out, "{\n")
+        frame(mut out, "_pb_cursor", "_pb_entry_end", "_pb_entry_limit")
+        string.push(mut out, atom.codec)
+        string.push(mut out, "_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit, mut ")
+        string.push(mut out, slot)
+        string.push(mut out, ")?\n_pb_cursor = _pb_stop\n}\n")
+    } else {
+        string.push(mut out, slot)
+        string.push(mut out, " = ")
+        string.push(mut out, scalar(atom, "_pb_cursor", "_pb_entry_end", tag))
+        string.push(mut out, "\n")
+    }
+}
+
+fn map_entry(mut out: String, entry: fields.Entry, slot: String) {
+    string.push(mut out,
+        "let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?\n")
+    string.push(mut out, "let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?\n")
+    string.push(mut out, "let mut _pb_entry_key: ")
+    string.push(mut out, entry.key_atom.type_name)
+    string.push(mut out, " = ")
+    string.push(mut out, fields.default_atom(entry.key_atom))
+    string.push(mut out, "\n")
+    string.push(mut out, "let mut _pb_entry_value: ")
+    string.push(mut out, entry.value_atom.type_name)
+    string.push(mut out, " = ")
+    string.push(mut out, fields.default_atom(entry.value_atom))
+    string.push(mut out, "\n")
+    string.push(mut out,
+        "while _pb_cursor < _pb_entry_end {\nlet (_pb_entry_tag, _pb_entry_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?\n")
+    string.push(mut out, "match _pb_entry_tag {\n1 if _pb_entry_kind == ")
+    string.push(mut out, entry.key_atom.wire_name)
+    string.push(mut out, " => {\n")
+    map_value(mut out, entry.key_atom, "_pb_entry_key", "1")
+    string.push(mut out, "},\n2 if _pb_entry_kind == ")
+    string.push(mut out, entry.value_atom.wire_name)
+    string.push(mut out, " => {\n")
+    map_value(mut out, entry.value_atom, "_pb_entry_value", "2")
+    string.push(mut out,
+        "},\n_ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,\n}\n}\n")
+    string.push(mut out, "list.push(mut ")
+    string.push(mut out, slot)
+    string.push(mut out, ", (take _pb_entry_key, take _pb_entry_value))\n")
+}
+
+fn singular_message(mut out: String, f: fields.Field, slot: String) {
+    if f.atom.boxed {
+        string.push(mut out, "// lowering-gap proto box_mut\n")
+        string.push(mut out, "let _pb_prior = replace(mut ")
+        string.push(mut out, slot)
+        string.push(mut out, ", None)\n")
+        if f.group == "" {
+            string.push(mut out,
+                "let mut _pb_nested = match take _pb_prior { Some(take _pb_old) => box.unbox(take _pb_old), None => ")
+            string.push(mut out, f.atom.codec)
+            string.push(mut out, "(), }\n")
+        } else {
+            string.push(mut out, "let mut _pb_nested = match take _pb_prior { Some(")
+            string.push(mut out, f.arm)
+            string.push(mut out, "(take _pb_old)) => box.unbox(take _pb_old), _ => ")
+            string.push(mut out, f.atom.codec)
+            string.push(mut out, "(), }\n")
+        }
+        string.push(mut out, f.atom.codec)
+        string.push(mut out,
+            "_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit, mut _pb_nested)?\n")
+        if f.group == "" {
+            string.push(mut out, slot)
+            string.push(mut out, " = Some(box.new(take _pb_nested))\n")
+        } else {
+            string.push(mut out, slot)
+            string.push(mut out, " = Some(")
+            string.push(mut out, f.arm)
+            string.push(mut out, "(box.new(take _pb_nested)))\n")
+        }
+    } else {
+        if f.group == "" {
+            string.push(mut out, "if let Some(mut _pb_nested) = ")
+            string.push(mut out, slot)
+            string.push(mut out, " {\n")
+        } else {
+            string.push(mut out, "if let Some(")
+            string.push(mut out, f.arm)
+            string.push(mut out, "(mut _pb_nested)) = ")
+            string.push(mut out, slot)
+            string.push(mut out, " {\n")
+        }
+        string.push(mut out, f.atom.codec)
+        string.push(mut out,
+            "_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit, mut _pb_nested)?\n} else {\n")
+        if f.group == "" {
+            string.push(mut out, slot)
+            string.push(mut out, " = Some(")
+            string.push(mut out, message_decode(f.atom, "_pb_cursor"))
+            string.push(mut out, ")\n")
+        } else {
+            string.push(mut out, slot)
+            string.push(mut out, " = Some(")
+            string.push(mut out, f.arm)
+            string.push(mut out, "(")
+            string.push(mut out, message_decode(f.atom, "_pb_cursor"))
+            string.push(mut out, "))\n")
+        }
+        string.push(mut out, "}\n")
+    }
+}
+
+fn emit_field(mut out: String, f: fields.Field) {
+    let field = names.unsigned(int.widen(f.number))
+    let slot = names.join("_pb_m.", if f.group == "" {
+        string.from(f.name_out)
+    } else {
+        string.from(f.group)
+    })
+    string.push(mut out, field)
+    string.push(mut out, " if _pb_kind == ")
+    string.push(mut out, f.atom.wire_name)
+    if f.repeated && fields.packable(f.atom) {
+        string.push(mut out, " || _pb_kind == Len")
+    }
+    string.push(mut out, " => {\n")
+    if let Some(entry) = f.entry {
+        map_entry(mut out, entry, slot)
+    } else if f.atom.kind == 11 {
+        frame(mut out, "_pb_cursor", "_pb_end", "_pb_limits")
+        if f.repeated {
+            string.push(mut out, "list.push(mut ")
+            string.push(mut out, slot)
+            string.push(mut out, ", ")
+            string.push(mut out, message_decode(f.atom, "_pb_cursor"))
+            string.push(mut out, ")\n")
+        } else {
+            singular_message(mut out, f, slot)
+        }
+        string.push(mut out, "_pb_cursor = _pb_stop\n")
+    } else if f.repeated && fields.packable(f.atom) {
+        string.push(mut out,
+            "if _pb_kind == Len {\nlet _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?\n")
+        string.push(mut out, "while _pb_cursor < _pb_packed_end {\nlist.push(mut ")
+        string.push(mut out, slot)
+        string.push(mut out, ", ")
+        string.push(mut out, scalar(f.atom, "_pb_cursor", "_pb_packed_end", field))
+        string.push(mut out, ")\n}\n} else {\n")
+        string.push(mut out, "list.push(mut ")
+        string.push(mut out, slot)
+        string.push(mut out, ", ")
+        string.push(mut out, scalar(f.atom, "_pb_cursor", "_pb_end", field))
+        string.push(mut out, ")\n}\n")
+    } else {
+        let expr = scalar(f.atom, "_pb_cursor", "_pb_end", field)
+        if f.repeated {
+            string.push(mut out, "list.push(mut ")
+            string.push(mut out, slot)
+            string.push(mut out, ", ")
+            string.push(mut out, expr)
+            string.push(mut out, ")\n")
+        } else if f.group != "" {
+            string.push(mut out, slot)
+            string.push(mut out, " = Some(")
+            string.push(mut out, f.arm)
+            string.push(mut out, "(")
+            string.push(mut out, expr)
+            string.push(mut out, "))\n")
+        } else if f.present {
+            string.push(mut out, slot)
+            string.push(mut out, " = Some(")
+            string.push(mut out, expr)
+            string.push(mut out, ")\n")
+        } else {
+            string.push(mut out, slot)
+            string.push(mut out, " = ")
+            string.push(mut out, expr)
+            string.push(mut out, "\n")
+        }
+    }
+    string.push(mut out, "},\n")
+}
+
+pub fn message(mut out: String, owner: schema.Message, fields_plan: List[fields.Field]) {
+    let prefix = names.snake(owner.name_out)
+    string.push(mut out, "pub fn ")
+    string.push(mut out, prefix)
+    string.push(mut out,
+        "_decode(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Limits) -> Result[")
+    string.push(mut out, owner.name_out)
+    string.push(mut out, ", proto.Error] {\n")
+    string.push(mut out, "let mut _pb_result_message = ")
+    string.push(mut out, prefix)
+    string.push(mut out, "()\n")
+    string.push(mut out, prefix)
+    string.push(mut out,
+        "_merge(_pb_b, _pb_at, _pb_end, _pb_limits, mut _pb_result_message)?\nOk(take _pb_result_message)\n}\n\n")
+    string.push(mut out, "pub fn ")
+    string.push(mut out, prefix)
+    string.push(mut out,
+        "_merge(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Limits, mut _pb_m: ")
+    string.push(mut out, owner.name_out)
+    string.push(mut out, ") -> Result[(), proto.Error] {\n")
+    string.push(mut out,
+        "proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?\nlet mut _pb_cursor = _pb_at\nwhile _pb_cursor < _pb_end {\n")
+    string.push(mut out,
+        "let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?\nmatch _pb_tag {\n")
+    for f in fields_plan {
+        emit_field(mut out, f)
+    }
+    string.push(mut out,
+        "_ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,\n}\n}\nOk(())\n}\n\n")
+}

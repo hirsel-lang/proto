@@ -1,0 +1,152 @@
+pub type WireType: key = Varint | I64 | Len | I32
+
+pub type Error: key = Truncated(at: u64) | VarintOverflow(at: u64) | BadTag(at: u64) | Group(
+    at: u64) | LengthOverrun(at: u64) | Depth(at: u64) | Utf8(field: u32, at: u64) | TooLarge(
+    limit: u64) | Required(field: u32)
+
+fn boundary_of(b: Bytes, end: u64) -> u64 {
+    if end < list.len(b) {
+        end
+    } else {
+        list.len(b)
+    }
+}
+
+pub fn read_varint(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
+    let boundary = boundary_of(b, end)
+    let mut value: u64 = 0
+    for i in 0u64 .. 10 {
+        if at >= boundary {
+            return Error(Truncated(at: at))
+        }
+        let octet = b[at]
+        if i == 9 && octet > 1 {
+            return Error(VarintOverflow(at: at))
+        }
+        at += 1
+        let low: u64 = int.widen(octet & 127u8)
+        value |= low << (i * 7)
+        if octet < 128 {
+            return Ok(value)
+        }
+    }
+    Error(VarintOverflow(at: at))
+}
+
+pub fn read_tag(b: Bytes, mut at: u64, end: u64) -> Result[(u32, WireType), Error] {
+    let start = at
+    let raw = read_varint(b, mut at, end)?
+    let field = raw >> 3
+    if field == 0 || field > 0x1fffffff {
+        return Error(BadTag(at: start))
+    }
+    let kind: WireType = match raw & 7 {
+        0 => Varint,
+        1 => I64,
+        2 => Len,
+        3 => return Error(Group(at: start)),
+        4 => return Error(Group(at: start)),
+        5 => I32,
+        _ => return Error(BadTag(at: start)),
+    }
+    Ok((int.truncate(field), kind))
+}
+
+pub fn length_end(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
+    let start = at
+    let n = read_varint(b, mut at, end)?
+    if n > boundary_of(b, end) - at {
+        return Error(LengthOverrun(at: start))
+    }
+    Ok(at + n)
+}
+
+fn require(b: Bytes, at: u64, end: u64, n: u64) -> Result[(), Error] {
+    let boundary = boundary_of(b, end)
+    if at > boundary || n > boundary - at {
+        return Error(Truncated(at: at))
+    }
+    Ok(())
+}
+
+pub fn read_fixed32(b: Bytes, mut at: u64, end: u64) -> Result[u32, Error] {
+    require(b, at, end, 4)?
+    let value: u32 = list.word_le(b, at)
+    at += 4
+    Ok(value)
+}
+
+pub fn read_fixed64(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
+    require(b, at, end, 8)?
+    let value: u64 = list.word_le(b, at)
+    at += 8
+    Ok(value)
+}
+
+pub fn skip(b: Bytes, mut at: u64, end: u64, t: WireType) -> Result[(), Error] {
+    match t {
+        Varint => {
+            let _ = read_varint(b, mut at, end)?
+        },
+        I64 => {
+            let _ = read_fixed64(b, mut at, end)?
+        },
+        Len => {
+            let stop = length_end(b, mut at, end)?
+            at = stop
+        },
+        I32 => {
+            let _ = read_fixed32(b, mut at, end)?
+        },
+    }
+    Ok(())
+}
+
+pub fn put_varint(mut out: Bytes, x: u64) {
+    let mut rest = x
+    while rest >= 128 {
+        list.push(mut out, (int.truncate(rest) : u8) | 128u8)
+        rest >>= 7
+    }
+    list.push(mut out, (int.truncate(rest) : u8))
+}
+
+pub fn put_tag(mut out: Bytes, field: u32, t: WireType) {
+    let number: u64 = int.widen(field)
+    let code: u64 = match t {
+        Varint => 0,
+        I64 => 1,
+        Len => 2,
+        I32 => 5
+    }
+    put_varint(mut out, (number << 3) | code)
+}
+
+pub fn put_fixed32(mut out: Bytes, x: u32) {
+    list.put_word_le(mut out, x)
+}
+
+pub fn put_fixed64(mut out: Bytes, x: u64) {
+    list.put_word_le(mut out, x)
+}
+
+pub fn varint_len(x: u64) -> u64 {
+    let significant: u32 = 64 - int.leading_zeros(x | 1)
+    int.widen((significant + 6) / 7)
+}
+
+pub fn zigzag32(x: i32) -> u32 {
+    int.truncate((x << 1) ^ (x >> 31))
+}
+
+pub fn zigzag64(x: i64) -> u64 {
+    int.truncate((x << 1) ^ (x >> 63))
+}
+
+pub fn unzigzag32(x: u32) -> i32 {
+    int.truncate((x >> 1) ^ int.wrapping_sub(0u32, x & 1))
+}
+
+pub fn unzigzag64(x: u64) -> i64 {
+    int.truncate((x >> 1) ^ int.wrapping_sub(0u64, x & 1))
+}

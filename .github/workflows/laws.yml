@@ -1,7 +1,7 @@
 name: Package laws
 on:
   schedule:
-    - cron: '17 5 * * *'
+    - cron: '49 5 * * *'
   push:
     tags: ['v*']
   workflow_dispatch:
@@ -12,6 +12,7 @@ permissions:
 jobs:
   laws:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,7 +21,28 @@ jobs:
         run: |
           tools/install-hirsel.sh "$RUNNER_TEMP/hirsel"
           echo "$RUNNER_TEMP/hirsel" >> "$GITHUB_PATH"
-      - name: Check the empty workspace
+      - name: Run the Protobuf wire laws
         run: |
-          hirsel check proto --locked
-          hirsel check protoc_gen --locked
+          hirsel test proto --locked --rerun --test-timeout 300 -j 2
+          hirsel laws check proto
+      - name: Check exact runtime and plugin authority
+        run: |
+          tools/stage-audit.sh "$RUNNER_TEMP/proto-audit"
+          hirsel audit "$RUNNER_TEMP/proto-audit" --json > "$RUNNER_TEMP/audit.json"
+          python3 tools/check-audit.py "$RUNNER_TEMP/audit.json"
+
+  interop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install the pinned Hirsel toolchain
+        run: |
+          tools/install-hirsel.sh "$RUNNER_TEMP/hirsel"
+          echo "$RUNNER_TEMP/hirsel" >> "$GITHUB_PATH"
+      - name: Install the pinned protocol oracles
+        run: tools/interop/install-oracles.sh "$RUNNER_TEMP/proto-oracles"
+      - name: Test generated codecs against protoc and Python
+        run: python3 tools/interop/verify.py "$RUNNER_TEMP/proto-oracles" "$RUNNER_TEMP/proto-interop"

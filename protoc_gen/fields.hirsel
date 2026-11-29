@@ -1,0 +1,205 @@
+pub type Atom {
+    kind: u32,
+    type_name: String,
+    codec: String,
+    wire_name: String,
+    boxed: bool
+}
+
+pub type Entry {
+    key_atom: Atom,
+    value_atom: Atom
+}
+
+pub type Field {
+    number: u32,
+    name_out: String,
+    group: String,
+    arm: String,
+    atom: Atom,
+    repeated: bool,
+    present: bool,
+    packed: bool,
+    entry: Option[Entry],
+}
+
+fn scalar(kind: u32) -> (String, String, String) {
+    match kind {
+        1 => ("f64", "double", "I64"),
+        2 => ("f32", "float", "I32"),
+        3 => ("i64", "int64", "Varint"),
+        4 => ("u64", "uint64", "Varint"),
+        5 => ("i32", "int32", "Varint"),
+        6 => ("u64", "fixed64", "I64"),
+        7 => ("u32", "fixed32", "I32"),
+        8 => ("bool", "bool", "Varint"),
+        9 => ("String", "string", "Len"),
+        12 => ("Bytes", "bytes", "Len"),
+        13 => ("u32", "uint32", "Varint"),
+        15 => ("i32", "sfixed32", "I32"),
+        16 => ("i64", "sfixed64", "I64"),
+        17 => ("i32", "sint32", "Varint"),
+        18 => ("i64", "sint64", "Varint"),
+        _ => ("", "", ""),
+    }
+}
+
+fn resolve(index: schema.Index, owner: schema.Message, source: descriptor.Field, boxed: bool) ->
+    Result[Atom, String] {
+    let kind = source.kind
+    if kind == 11 {
+        let Some(target) = schema.message(index, source.target) else {
+            return Error(names.join("missing proto3 message ", source.target))
+        }
+        return Ok(Atom(kind: kind, type_name: names.qualified(target.module_out, owner.module_out,
+            target.name_out), codec: names.qualified(target.module_out, owner.module_out,
+            names.snake(target.name_out)), wire_name: "Len", boxed: boxed))
+    }
+    if kind == 14 {
+        let Some(target) = schema.enumeration(index, source.target) else {
+            return Error(names.join("missing proto3 enum ", source.target))
+        }
+        return Ok(Atom(kind: kind, type_name: names.qualified(target.module_out, owner.module_out,
+            target.name_out), codec: names.qualified(target.module_out, owner.module_out,
+            names.snake(target.name_out)), wire_name: "Varint", boxed: false))
+    }
+    let (take type_name, take codec, take wire_name) = scalar(kind)
+    if type_name == "" {
+        return Error(names.join("unsupported field type in ", owner.full))
+    }
+    Ok(Atom(kind: kind, type_name: take type_name, codec: take codec, wire_name: take wire_name,
+        boxed: false))
+}
+
+fn entry_of(index: schema.Index, owner: schema.Message, source: descriptor.Field) -> Result[Option[
+    Entry], String] {
+    if source.kind != 11 || source.label != 3 {
+        return Ok(None)
+    }
+    let Some(target) = schema.message(index, source.target) else {
+        return Error(names.join("missing proto3 message ", source.target))
+    }
+    if !target.map_entry {
+        return Ok(None)
+    }
+    if list.len(target.fields) != 2 || target.fields[0].number != 1 || target.fields[1].number !=
+        2 {
+        return Error(names.join("invalid map entry ", target.full))
+    }
+    let key_atom = resolve(index, owner, target.fields[0], false)?
+    let value_atom = resolve(index, owner, target.fields[1], false)?
+    Ok(Some(Entry(key_atom: take key_atom, value_atom: take value_atom)))
+}
+
+fn group_of(owner: schema.Message, source: descriptor.Field) -> Result[String, String] {
+    if source.optional {
+        return Ok("")
+    }
+    match source.oneof {
+        Some(g) => {
+            let id: u64 = int.widen(g)
+            if id >= list.len(owner.groups) {
+                return Error(names.join("invalid oneof index in ", owner.full))
+            }
+            Ok(names.escaped(owner.groups[id]))
+        },
+        None => Ok(""),
+    }
+}
+
+pub fn plan(index: schema.Index, owner: schema.Message) -> Result[List[Field], String] {
+    let mut output: List[Field] = list.new()
+    let mut field_names: Map[String, bool] = map.new()
+    let mut tags: Map[u32, bool] = map.new()
+    for group_name in owner.groups {
+        if !names.valid(group_name) {
+            return Error(names.join("invalid oneof name in ", owner.full))
+        }
+    }
+    for source in owner.fields {
+        if !names.valid(source.raw_name) || source.number == 0 || source.number > 0x1fffffff ||
+            source.label == 0 || source.label > 3 || source.label == 2 {
+            return Error(names.join("invalid proto3 field in ", owner.full))
+        }
+        let name_out = names.escaped(source.raw_name)
+        let group = group_of(owner, source)?
+        if let Some(_) = map.get(tags, source.number) {
+            return Error(names.join("duplicate field number in ", owner.full))
+        }
+        map.insert(mut tags, source.number, true)
+        if let Some(_) = map.get(field_names, name_out) {
+            return Error(names.join("field name collision in ", owner.full))
+        }
+        map.insert(mut field_names, string.from(name_out), true)
+        let repeated = source.label == 3
+        let entry = entry_of(index, owner, source)?
+        let boxed = source.kind == 11 && !repeated && schema.recursive(index, owner.full,
+            source.target)
+        let atom = resolve(index, owner, source, boxed)?
+        let packed = repeated && atom.wire_name != "Len" && source.packed != Some(false)
+        let present = !repeated && (source.kind == 11 || source.optional || group != "")
+        list.push(mut output, Field(number: source.number, name_out: take name_out,
+            group: take group, arm: names.camel(source.raw_name), atom: take atom,
+            repeated: repeated, present: present, packed: packed, entry: take entry))
+    }
+    Ok(take output)
+}
+
+pub fn packable(atom: Atom) -> bool {
+    atom.wire_name != "Len"
+}
+
+pub fn payload_type(atom: Atom) -> String {
+    if atom.boxed {
+        names.join(names.join("Box[", atom.type_name), "]")
+    } else {
+        string.from(atom.type_name)
+    }
+}
+
+pub fn group_type(owner: schema.Message, group: String) -> String {
+    names.escaped(names.join(owner.name_out, names.camel(group)))
+}
+
+fn wrap(prefix: String, inner: String) -> String {
+    names.join(names.join(prefix, inner), "]")
+}
+
+pub fn field_type(field: Field) -> String {
+    if let Some(entry) = field.entry {
+        let types = names.join(names.join(entry.key_atom.type_name, ", "),
+            entry.value_atom.type_name)
+        return names.join(names.join("List[(", types), ")]")
+    }
+    let payload = payload_type(field.atom)
+    if field.repeated {
+        wrap("List[", payload)
+    } else if field.present {
+        wrap("Option[", payload)
+    } else {
+        payload
+    }
+}
+
+pub fn default_atom(atom: Atom) -> String {
+    match atom.kind {
+        1 => "0.0f64",
+        2 => "0.0f32",
+        8 => "false",
+        9 => "\"\"",
+        11 => names.join(atom.codec, "()"),
+        12 => "b\"\"",
+        14 => names.join(atom.codec, "_from_number(0)"),
+        _ => names.join("0", atom.type_name),
+    }
+}
+
+pub fn default_field(field: Field) -> String {
+    if field.repeated {
+        "list.new()"
+    } else if field.present {
+        "None"
+    } else {
+        default_atom(field.atom)
+    }
+}

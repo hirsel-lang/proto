@@ -1,0 +1,8 @@
+pub fn main() -> Result[(), Exit] {
+    let mut cursor: u64 = 0
+    let n = proto.wire.read_varint(b"\x96\x01", mut cursor, 2) ?=> |_| Exit(status: 1)
+    if n != 150 || cursor != 2 {
+        return Error(Exit(status: 2))
+    }
+    Ok(())
+}

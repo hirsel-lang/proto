@@ -1,0 +1,282 @@
+pub type File {
+    path: String,
+    content: String
+}
+
+fn different_arm(raw_value: String) -> String {
+    if raw_value == "Unrecognized" {
+        "Unrecognized_"
+    } else {
+        names.escaped(raw_value)
+    }
+}
+
+fn emit_enum(mut out: String, item: schema.Enumeration) -> Result[(), String] {
+    let mut canonical: Map[i32, String] = map.new()
+    let mut aliases: List[(String, String)] = list.new()
+    let prefix = names.snake(item.name_out)
+    string.push(mut out, "pub type ")
+    string.push(mut out, item.name_out)
+    string.push(mut out, ": key = Unrecognized(i32)")
+    for value in item.values {
+        if !names.valid(value.raw_name) {
+            return Error(names.join("invalid enum value in ", item.full))
+        }
+        let arm = different_arm(value.raw_name)
+        let previous: Option[String] = match map.get(canonical, value.number) {
+            Some(earlier) => Some(string.from(earlier)),
+            None => None,
+        }
+        if let Some(old) = previous {
+            list.push(mut aliases, (take arm, string.from(old)))
+        } else {
+            string.push(mut out, " \x7c ")
+            string.push(mut out, arm)
+            map.insert(mut canonical, value.number, take arm)
+        }
+    }
+    string.push(mut out, "\n\n")
+    for (alias_name, target) in aliases {
+        string.push(mut out, "pub const ")
+        string.push(mut out, alias_name)
+        string.push(mut out, ": ")
+        string.push(mut out, item.name_out)
+        string.push(mut out, " = ")
+        string.push(mut out, target)
+        string.push(mut out, "\n")
+    }
+    string.push(mut out, "pub fn ")
+    string.push(mut out, prefix)
+    string.push(mut out, "_from_number(_pb_code: i32) -> ")
+    string.push(mut out, item.name_out)
+    string.push(mut out, " {\nmatch _pb_code {\n")
+    let mut seen: Map[i32, bool] = map.new()
+    for value in item.values {
+        if let Some(_) = map.get(seen, value.number) {
+            continue
+        }
+        map.insert(mut seen, value.number, true)
+        string.push(mut out, names.signed(int.widen(value.number)))
+        string.push(mut out, " => ")
+        string.push(mut out, different_arm(value.raw_name))
+        string.push(mut out, ",\n")
+    }
+    string.push(mut out, "_ => Unrecognized(_pb_code),\n}\n}\n\n")
+    string.push(mut out, "pub fn ")
+    string.push(mut out, prefix)
+    string.push(mut out, "_number(_pb_value: ")
+    string.push(mut out, item.name_out)
+    string.push(mut out, ") -> i32 {\nmatch _pb_value {\n")
+    let mut emitted: Map[i32, bool] = map.new()
+    for value in item.values {
+        if let Some(_) = map.get(emitted, value.number) {
+            continue
+        }
+        map.insert(mut emitted, value.number, true)
+        string.push(mut out, different_arm(value.raw_name))
+        string.push(mut out, " => ")
+        string.push(mut out, names.signed(int.widen(value.number)))
+        string.push(mut out, ",\n")
+    }
+    string.push(mut out, "Unrecognized(_pb_code) => _pb_code,\n}\n}\n\n")
+    Ok(())
+}
+
+fn emit_group(mut out: String, owner: schema.Message, plan: List[fields.Field],
+    group_name: String) -> Result[(), String] {
+    let mut first = true
+    let mut seen: Map[String, bool] = map.new()
+    for f in plan {
+        if f.group != group_name {
+            continue
+        }
+        if let Some(_) = map.get(seen, f.arm) {
+            return Error(names.join("oneof variant collision in ", owner.full))
+        }
+        map.insert(mut seen, string.from(f.arm), true)
+        if first {
+            string.push(mut out, "pub type ")
+            string.push(mut out, fields.group_type(owner, group_name))
+            string.push(mut out, " = ")
+            first = false
+        } else {
+            string.push(mut out, " \x7c ")
+        }
+        string.push(mut out, f.arm)
+        string.push(mut out, "(")
+        string.push(mut out, fields.payload_type(f.atom))
+        string.push(mut out, ")")
+    }
+    if !first {
+        string.push(mut out, "\n\n")
+    }
+    Ok(())
+}
+
+fn emit_record(mut out: String, owner: schema.Message, plan: List[fields.Field], defaults: bool) ->
+    Result[(), String] {
+    let mut seen: Map[String, bool] = map.new()
+    for f in plan {
+        if f.group != "" {
+            if let Some(_) = map.get(seen, f.group) {
+                continue
+            }
+            for other in plan {
+                if other.group == "" && other.name_out == f.group {
+                    return Error(names.join("oneof field collision in ", owner.full))
+                }
+            }
+            map.insert(mut seen, string.from(f.group), true)
+            if defaults {
+                string.push(mut out, f.group)
+                string.push(mut out, ": None,\n")
+            } else {
+                string.push(mut out, f.group)
+                string.push(mut out, ": Option[")
+                string.push(mut out, fields.group_type(owner, f.group))
+                string.push(mut out, "],\n")
+            }
+        } else {
+            let field_value = if defaults {
+                fields.default_field(f)
+            } else {
+                fields.field_type(f)
+            }
+            string.push(mut out, f.name_out)
+            string.push(mut out, ": ")
+            string.push(mut out, field_value)
+            string.push(mut out, ",\n")
+        }
+    }
+    Ok(())
+}
+
+fn emit_message(mut out: String, index: schema.Index, owner: schema.Message) -> Result[(), String] {
+    let plan = fields.plan(index, owner)?
+    for group_name in owner.groups {
+        emit_group(mut out, owner, plan, names.escaped(group_name))?
+    }
+    string.push(mut out, "pub type ")
+    string.push(mut out, owner.name_out)
+    string.push(mut out, " {\n")
+    emit_record(mut out, owner, plan, false)?
+    string.push(mut out, "}\n\n")
+    string.push(mut out, "pub fn ")
+    string.push(mut out, names.snake(owner.name_out))
+    string.push(mut out, "() -> ")
+    string.push(mut out, owner.name_out)
+    string.push(mut out, " {\n")
+    string.push(mut out, owner.name_out)
+    string.push(mut out, "(\n")
+    emit_record(mut out, owner, plan, true)?
+    string.push(mut out, ")\n}\n\n")
+    wire_write.message(mut out, owner, plan)
+    wire_read.message(mut out, owner, plan)
+    Ok(())
+}
+
+fn valid_path(value: String) -> bool {
+    if !string.ends_with(value, ".proto") || string.starts_with(value, "/") {
+        return false
+    }
+    let raw = string.as_bytes(value)
+    for c in raw {
+        if !(c >= b'a' && c <= b'z') && !(c >= b'A' && c <= b'Z') && !(c >= b'0' && c <= b'9') &&
+            c != b'_' && c != b'-' && c != b'.' && c != b'/' {
+            return false
+        }
+    }
+    let mut at: u64 = 0
+    while let Some((component, next)) = string.next_split(value, at, "/") {
+        if component == "." || component == ".." || component == "" {
+            return false
+        }
+        at = next
+    }
+    true
+}
+
+fn indent(source: String) -> String {
+    let mut output = string.with_capacity(string.byte_len(source))
+    let mut from: u64 = 0
+    let mut depth: u64 = 0
+    while let Some((line, next)) = string.next_line(source, from) {
+        let raw = string.as_bytes(line)
+        if list.len(raw) != 0 {
+            // Only emitted source is passed here. The emitted string literals are empty.
+            let leading = if raw[0] == b'}' || raw[0] == b')' {
+                depth - 1
+            } else {
+                depth
+            }
+            for _ in 0u64 .. leading {
+                string.push(mut output, "    ")
+            }
+            string.push(mut output, line)
+            if !string.starts_with(line, "//") {
+                for c in raw {
+                    if c == b'{' || c == b'(' {
+                        depth += 1
+                    } else if c == b'}' || c == b')' {
+                        depth -= 1
+                    }
+                }
+            }
+        }
+        string.push(mut output, "\n")
+        from = next
+    }
+    output
+}
+
+pub fn generate(request: descriptor.Request) -> Result[List[File], String] {
+    if request.parameter != "" {
+        return Error(names.join("unsupported Hirsel generator option: ", request.parameter))
+    }
+    let mut targets: Map[String, bool] = map.new()
+    for path in request.targets {
+        map.insert(mut targets, string.from(path), true)
+    }
+    let index = schema.build(request.files)?
+    let mut result_files: List[File] = list.new()
+    for i in 0u64 .. list.len(request.files) {
+        let source = request.files[i]
+        if let None = map.remove(mut targets, source.path) {
+            continue
+        }
+        if source.syntax != "proto3" {
+            return Error(names.join(names.join("unsupported syntax ", source.syntax), names.join(
+                " in ", source.path)))
+        }
+        if !valid_path(source.path) {
+            return Error(names.join("invalid proto file path ", source.path))
+        }
+        let out_path = names.join(string.slice(source.path, 0, string.byte_len(source.path) - 6),
+            ".hirsel")
+        let mut content = string.new()
+        string.push(mut content, "// Generated by protoc-gen-hirsel v1.0.0 from ")
+        string.push(mut content, source.path)
+        string.push(mut content, ".\n")
+        string.push(mut content, "// sources: (\"")
+        string.push(mut content, out_path)
+        string.push(mut content, "\", \"")
+        string.push(mut content, names.module_name(source.package_name))
+        string.push(mut content, "\")\n\n")
+        for item in index.enums {
+            if item.file_index == i {
+                emit_enum(mut content, item)?
+            }
+        }
+        for item in index.messages {
+            if item.file_index == i && !item.map_entry {
+                emit_message(mut content, index, item)?
+            }
+        }
+        list.push(mut result_files, File(path: take out_path, content: indent(string.trim_ascii(
+            content))))
+    }
+    if map.len(targets) != 0 {
+        return Error("missing file descriptor for a requested file")
+    }
+    Ok(take result_files)
+}

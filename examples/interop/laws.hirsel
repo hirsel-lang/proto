@@ -1,0 +1,48 @@
+@test
+pub fn generated_decode_honors_message_and_recursion_boundaries() -> Result[(), String] {
+    let frame = b"\x22\x06\x12\x04\x12\x02\x08\x01"
+    let len = list.len(frame)
+    for end in 1u64 .. len {
+        match fixture_v1.demo_decode(frame, 0, end, proto.defaults()) {
+            Error(Truncated(at: 1)) if end == 1 => {},
+            Error(LengthOverrun(at: 1)) if end > 1 => {},
+            _ => return Error("an incomplete embedded field was accepted"),
+        }
+    }
+    match fixture_v1.demo_decode(frame, 0, len, proto.Limits(message_max: len, depth_max: 2)) {
+        Error(Depth(at: 6)) => {},
+        _ => return Error("the third nested field must exceed a depth limit of two"),
+    }
+    match fixture_v1.demo_decode(frame, 0, len, proto.Limits(message_max: len - 1, depth_max: 3)) {
+        Error(TooLarge(limit: 7)) => {},
+        _ => return Error("an oversized root must be refused before decoding"),
+    }
+    let value = fixture_v1.demo_decode(frame, 0, len, proto.Limits(message_max: len,
+        depth_max: 3)) ?=> |_| "exact message and depth bounds must succeed"
+    let mut encoded: Bytes = list.new()
+    fixture_v1.demo_encode(value, mut encoded)
+    if encoded != frame || fixture_v1.demo_size(value) != len {
+        return Error("the bounded recursive value must round trip")
+    }
+    Ok(())
+}
+
+@test
+pub fn generated_map_preserves_duplicate_order() -> Result[(), String] {
+    // Two map entries for x, with distinct embedded messages, in wire order.
+    let frame = b"\x1a\x07\x0a\x01x\x12\x02\x08\x01\x1a\x07\x0a\x01x\x12\x02\x18\x02"
+    let value = fixture_v1.demo_decode(frame, 0, list.len(frame),
+        proto.defaults()) ?=> |_| "duplicate keys must be valid"
+    let Some(last) = proto.map_get(value.values, "x") else {
+        return Error("missing map key")
+    }
+    if list.len(value.values) != 2 || value.values[0].1 .x != 1 || last.x != 0 || last.y != 2 {
+        return Error("duplicate keys must remain separate with last-wins lookup")
+    }
+    let mut encoded: Bytes = list.new()
+    fixture_v1.demo_encode(value, mut encoded)
+    if encoded != frame || fixture_v1.demo_size(value) != list.len(frame) {
+        return Error("map entries changed wire order or length")
+    }
+    Ok(())
+}

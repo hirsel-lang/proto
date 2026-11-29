@@ -1,0 +1,164 @@
+pub fn join(a: String, b: String) -> String {
+    let mut out = string.from(a)
+    string.push(mut out, b)
+    out
+}
+
+pub fn unsigned(value: u64) -> String {
+    let mut out = string.new()
+    string.push_u64(mut out, value)
+    out
+}
+
+pub fn signed(value: i64) -> String {
+    let mut out = string.new()
+    string.push_i64(mut out, value)
+    out
+}
+
+fn upper(c: u8) -> bool {
+    c >= b'A' && c <= b'Z'
+}
+
+fn lower(c: u8) -> bool {
+    c >= b'a' && c <= b'z'
+}
+
+fn digit(c: u8) -> bool {
+    c >= b'0' && c <= b'9'
+}
+
+pub fn valid(value: String) -> bool {
+    let raw = string.as_bytes(value)
+    if list.len(raw) == 0 || digit(raw[0]) || value == "_" {
+        return false
+    }
+    for c in raw {
+        if !upper(c) && !lower(c) && !digit(c) && c != b'_' {
+            return false
+        }
+    }
+    true
+}
+
+pub fn escaped(value: String) -> String {
+    for reserved in[
+        "as",
+        "break",
+        "bound",
+        "bytes",
+        "const",
+        "continue",
+        "copy",
+        "else",
+        "extern",
+        "false",
+        "fn",
+        "for",
+        "if",
+        "in",
+        "let",
+        "loop",
+        "match",
+        "mut",
+        "opaque",
+        "own",
+        "pub",
+        "region",
+        "resource",
+        "return",
+        "scoped",
+        "take",
+        "true",
+        "type",
+        "view",
+        "waits",
+        "where",
+        "while",
+        "Arc",
+        "Box",
+        "Bytes",
+        "Inline",
+        "List",
+        "Map",
+        "Never",
+        "Option",
+        "Rc",
+        "Result",
+        "String",
+        "View",
+        "bool",
+        "char",
+        "f32",
+        "f64",
+        "i8",
+        "i16",
+        "i32",
+        "i64",
+        "u8",
+        "u16",
+        "u32",
+        "u64",
+    ] {
+        if value == reserved {
+            return join(value, "_")
+        }
+    }
+    string.from(value)
+}
+
+pub fn snake(value: String) -> String {
+    let raw = string.as_bytes(value)
+    let end = list.len(raw)
+    let mut out: Bytes = list.with_capacity(end)
+    for i in 0u64 .. end {
+        let c = raw[i]
+        if upper(c) {
+            if i > 0 && (lower(raw[i - 1]) || digit(raw[i - 1]) || (upper(raw[i - 1]) && i + 1 <
+                end && lower(raw[i + 1]))) {
+                list.push(mut out, b'_')
+            }
+            list.push(mut out, c + 32)
+        } else {
+            list.push(mut out, c)
+        }
+    }
+    escaped(result.unwrap(string.from_utf8(take out)))
+}
+
+pub fn camel(value: String) -> String {
+    let raw = string.as_bytes(value)
+    let mut out: Bytes = list.with_capacity(list.len(raw))
+    let mut at_start = true
+    for c in raw {
+        if c == b'_' && !at_start {
+            at_start = true
+        } else {
+            list.push(mut out, if at_start && lower(c) {
+                c - 32
+            } else {
+                c
+            })
+            at_start = false
+        }
+    }
+    if list.len(out) == 0 {
+        return "__"
+    }
+    escaped(result.unwrap(string.from_utf8(take out)))
+}
+
+pub fn module_name(value: String) -> String {
+    if value == "" {
+        return "pb"
+    }
+    escaped(string.replace(value, ".", "_"))
+}
+
+pub fn qualified(module_value: String, use_site: String, identifier: String) -> String {
+    if module_value == use_site {
+        string.from(identifier)
+    } else {
+        join(join(module_value, "."), identifier)
+    }
+}

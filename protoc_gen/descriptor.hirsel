@@ -1,0 +1,267 @@
+pub type Field {
+    raw_name: String,
+    number: u32,
+    kind: u32,
+    label: u32,
+    target: String,
+    oneof: Option[u32],
+    optional: bool,
+    packed: Option[bool],
+}
+
+pub type EnumValue {
+    raw_name: String,
+    number: i32
+}
+
+pub type Enum {
+    raw_name: String,
+    values: List[EnumValue]
+}
+
+pub type Message {
+    raw_name: String,
+    fields: List[Field],
+    messages: List[Message],
+    enums: List[Enum],
+    groups: List[String],
+    map_entry: bool,
+}
+
+pub type File {
+    path: String,
+    package_name: String,
+    syntax: String,
+    messages: List[Message],
+    enums: List[Enum],
+}
+
+pub type Request {
+    targets: List[String],
+    parameter: String,
+    files: List[File]
+}
+
+type Cursor {
+    at: u64,
+    end: u64,
+    limits: proto.Limits
+}
+
+fn sub(b: Bytes, mut c: Cursor) -> Result[Cursor, proto.Error] {
+    let stop = proto.wire.length_end(b, mut c.at, c.end)?
+    let nested = Cursor(at: c.at, end: stop, limits: proto.descend(c.limits, c.at)?)
+    c.at = stop
+    Ok(nested)
+}
+
+fn want_wire(actual: proto.wire.WireType, expected: proto.wire.WireType, at: u64) -> Result[(),
+    proto.Error] {
+    if actual != expected {
+        return Error(BadTag(at: at))
+    }
+    Ok(())
+}
+
+fn text(b: Bytes, mut c: Cursor, kind: proto.wire.WireType, tag: u32) -> Result[String,
+    proto.Error] {
+    want_wire(kind, Len, c.at)?
+    proto.read_string(b, mut c.at, c.end, tag)
+}
+
+fn number(b: Bytes, mut c: Cursor, kind: proto.wire.WireType) -> Result[u32, proto.Error] {
+    want_wire(kind, Varint, c.at)?
+    let raw = proto.wire.read_varint(b, mut c.at, c.end)?
+    Ok(int.truncate(raw))
+}
+
+fn embedded(b: Bytes, mut c: Cursor, kind: proto.wire.WireType) -> Result[Cursor, proto.Error] {
+    want_wire(kind, Len, c.at)?
+    sub(b, mut c)
+}
+
+fn option_flag(b: Bytes, mut c: Cursor, wanted: u32) -> Result[Option[bool], proto.Error] {
+    let mut flag: Option[bool] = None
+    while c.at < c.end {
+        let (tag, kind) = proto.wire.read_tag(b, mut c.at, c.end)?
+        if tag == wanted {
+            flag = Some(number(b, mut c, kind)? != 0)
+        } else {
+            proto.wire.skip(b, mut c.at, c.end, kind)?
+        }
+    }
+    Ok(flag)
+}
+
+fn read_field(b: Bytes, mut c: Cursor) -> Result[Field, proto.Error] {
+    let mut result_field = Field(raw_name: "", number: 0, kind: 0, label: 0, target: "",
+        oneof: None, optional: false, packed: None)
+    while c.at < c.end {
+        let (tag, kind) = proto.wire.read_tag(b, mut c.at, c.end)?
+        match tag {
+            1 => {
+                result_field.raw_name = text(b, mut c, kind, tag)?
+            },
+            3 => {
+                result_field.number = number(b, mut c, kind)?
+            },
+            4 => {
+                result_field.label = number(b, mut c, kind)?
+            },
+            5 => {
+                result_field.kind = number(b, mut c, kind)?
+            },
+            6 => {
+                result_field.target = text(b, mut c, kind, tag)?
+            },
+            8 => {
+                let mut opts = embedded(b, mut c, kind)?
+                result_field.packed = option_flag(b, mut opts, 2)?
+            },
+            9 => {
+                result_field.oneof = Some(number(b, mut c, kind)?)
+            },
+            17 => {
+                result_field.optional = number(b, mut c, kind)? != 0
+            },
+            _ => proto.wire.skip(b, mut c.at, c.end, kind)?,
+        }
+    }
+    Ok(take result_field)
+}
+
+fn read_name(b: Bytes, mut c: Cursor) -> Result[String, proto.Error] {
+    let mut name_value = string.new()
+    while c.at < c.end {
+        let (tag, kind) = proto.wire.read_tag(b, mut c.at, c.end)?
+        if tag == 1 {
+            name_value = text(b, mut c, kind, tag)?
+        } else {
+            proto.wire.skip(b, mut c.at, c.end, kind)?
+        }
+    }
+    Ok(take name_value)
+}
+
+fn read_enum_value(b: Bytes, mut c: Cursor) -> Result[EnumValue, proto.Error] {
+    let mut value = EnumValue(raw_name: "", number: 0)
+    while c.at < c.end {
+        let (tag, kind) = proto.wire.read_tag(b, mut c.at, c.end)?
+        match tag {
+            1 => {
+                value.raw_name = text(b, mut c, kind, tag)?
+            },
+            2 => {
+                value.number = int.truncate(number(b, mut c, kind)?)
+            },
+            _ => proto.wire.skip(b, mut c.at, c.end, kind)?,
+        }
+    }
+    Ok(take value)
+}
+
+fn read_enum(b: Bytes, mut c: Cursor) -> Result[Enum, proto.Error] {
+    let mut enumeration = Enum(raw_name: "", values: list.new())
+    while c.at < c.end {
+        let (tag, kind) = proto.wire.read_tag(b, mut c.at, c.end)?
+        match tag {
+            1 => {
+                enumeration.raw_name = text(b, mut c, kind, tag)?
+            },
+            2 => {
+                let mut child = embedded(b, mut c, kind)?
+                list.push(mut enumeration.values, read_enum_value(b, mut child)?)
+            },
+            _ => proto.wire.skip(b, mut c.at, c.end, kind)?,
+        }
+    }
+    Ok(take enumeration)
+}
+
+fn read_message(b: Bytes, mut c: Cursor) -> Result[Message, proto.Error] {
+    let mut message = Message(raw_name: "", fields: list.new(), messages: list.new(),
+        enums: list.new(), groups: list.new(), map_entry: false)
+    while c.at < c.end {
+        let (tag, kind) = proto.wire.read_tag(b, mut c.at, c.end)?
+        match tag {
+            1 => {
+                message.raw_name = text(b, mut c, kind, tag)?
+            },
+            2 => {
+                let mut child = embedded(b, mut c, kind)?
+                list.push(mut message.fields, read_field(b, mut child)?)
+            },
+            3 => {
+                let mut child = embedded(b, mut c, kind)?
+                list.push(mut message.messages, read_message(b, mut child)?)
+            },
+            4 => {
+                let mut child = embedded(b, mut c, kind)?
+                list.push(mut message.enums, read_enum(b, mut child)?)
+            },
+            7 => {
+                let mut opts = embedded(b, mut c, kind)?
+                if option_flag(b, mut opts, 7)? == Some(true) {
+                    message.map_entry = true
+                }
+            },
+            8 => {
+                let mut child = embedded(b, mut c, kind)?
+                list.push(mut message.groups, read_name(b, mut child)?)
+            },
+            _ => proto.wire.skip(b, mut c.at, c.end, kind)?,
+        }
+    }
+    Ok(take message)
+}
+
+fn read_file(b: Bytes, mut c: Cursor) -> Result[File, proto.Error] {
+    let mut file = File(path: "", package_name: "", syntax: "proto2", messages: list.new(),
+        enums: list.new())
+    while c.at < c.end {
+        let (tag, kind) = proto.wire.read_tag(b, mut c.at, c.end)?
+        match tag {
+            1 => {
+                file.path = text(b, mut c, kind, tag)?
+            },
+            2 => {
+                file.package_name = text(b, mut c, kind, tag)?
+            },
+            4 => {
+                let mut child = embedded(b, mut c, kind)?
+                list.push(mut file.messages, read_message(b, mut child)?)
+            },
+            5 => {
+                let mut child = embedded(b, mut c, kind)?
+                list.push(mut file.enums, read_enum(b, mut child)?)
+            },
+            12 => {
+                file.syntax = text(b, mut c, kind, tag)?
+            },
+            _ => proto.wire.skip(b, mut c.at, c.end, kind)?,
+        }
+    }
+    Ok(take file)
+}
+
+pub fn read_request(b: Bytes, limits: proto.Limits) -> Result[Request, proto.Error] {
+    let end = list.len(b)
+    proto.check_range(b, 0, end, limits)?
+    let mut c = Cursor(at: 0, end: end, limits: limits)
+    let mut request = Request(targets: list.new(), parameter: "", files: list.new())
+    while c.at < c.end {
+        let (tag, kind) = proto.wire.read_tag(b, mut c.at, c.end)?
+        match tag {
+            1 => list.push(mut request.targets, text(b, mut c, kind, tag)?),
+            2 => {
+                request.parameter = text(b, mut c, kind, tag)?
+            },
+            15 => {
+                let mut child = embedded(b, mut c, kind)?
+                list.push(mut request.files, read_file(b, mut child)?)
+            },
+            _ => proto.wire.skip(b, mut c.at, c.end, kind)?,
+        }
+    }
+    Ok(take request)
+}

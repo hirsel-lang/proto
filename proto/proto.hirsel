@@ -1,1 +1,81 @@
-// Protobuf wire runtime.
+pub type Error = wire.Error
+
+pub type Limits {
+    message_max: u64,
+    depth_max: u32
+}
+
+pub fn defaults() -> Limits {
+    Limits(message_max: 4194304, depth_max: 100)
+}
+
+pub fn check_range(b: Bytes, at: u64, end: u64, limits: Limits) -> Result[(), Error] {
+    if at > end || end > list.len(b) {
+        return Error(Truncated(at: if at < list.len(b) {
+            at
+        } else {
+            list.len(b)
+        }))
+    }
+    if end - at > limits.message_max {
+        return Error(TooLarge(limit: limits.message_max))
+    }
+    Ok(())
+}
+
+pub fn descend(limits: Limits, at: u64) -> Result[Limits, Error] {
+    if limits.depth_max == 0 {
+        return Error(Depth(at: at))
+    }
+    Ok(Limits(message_max: limits.message_max, depth_max: limits.depth_max - 1))
+}
+
+pub fn read_bytes(b: Bytes, mut at: u64, end: u64) -> Result[Bytes, Error] {
+    let stop = wire.length_end(b, mut at, end)?
+    let mut payload: Bytes = list.with_capacity(stop - at)
+    list.append(mut payload, list.slice(b, at, stop))
+    at = stop
+    Ok(take payload)
+}
+
+pub fn read_string(b: Bytes, mut at: u64, end: u64, field: u32) -> Result[String, Error] {
+    let raw = read_bytes(b, mut at, end)?
+    let start = at - list.len(raw)
+    let text = string.from_utf8(take raw) ?=> |_| Utf8(field: field, at: start)
+    Ok(take text)
+}
+
+pub fn put_length(mut out: Bytes, field: u32, n: u64) {
+    wire.put_tag(mut out, field, Len)
+    wire.put_varint(mut out, n)
+}
+
+pub fn write_bytes(mut out: Bytes, field: u32, payload: Bytes) {
+    put_length(mut out, field, list.len(payload))
+    list.append(mut out, payload)
+}
+
+pub fn write_string(mut out: Bytes, field: u32, text: String) {
+    write_bytes(mut out, field, string.as_bytes(text))
+}
+
+pub fn tag_size(field: u32) -> u64 {
+    let wide: u64 = int.widen(field)
+    wire.varint_len(wide << 3)
+}
+
+pub fn length_size(field: u32, n: u64) -> u64 {
+    tag_size(field) + wire.varint_len(n) + n
+}
+
+pub fn map_get[K: key, V](xs: List[(K, V)], key_value: K) -> Option[View[V]] in xs {
+    let mut index = list.len(xs)
+    while index > 0 {
+        index -= 1
+        let entry = xs[index]
+        if entry.0 == key_value {
+            return Some(entry.1)
+        }
+    }
+    None
+}

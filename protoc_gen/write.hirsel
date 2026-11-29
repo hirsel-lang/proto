@@ -1,0 +1,290 @@
+fn amount(atom: fields.Atom, value: String) -> String {
+    let mut expr = string.new()
+    match atom.kind {
+        9 => {
+            string.push(mut expr, "string.byte_len(")
+            string.push(mut expr, value)
+            string.push(mut expr, ")")
+        },
+        11 => {
+            string.push(mut expr, atom.codec)
+            string.push(mut expr, "_size(")
+            string.push(mut expr, value)
+            string.push(mut expr, ")")
+        },
+        12 => {
+            string.push(mut expr, "list.len(")
+            string.push(mut expr, value)
+            string.push(mut expr, ")")
+        },
+        14 => {
+            string.push(mut expr, "proto.int32_len(")
+            string.push(mut expr, atom.codec)
+            string.push(mut expr, "_number(")
+            string.push(mut expr, value)
+            string.push(mut expr, "))")
+        },
+        _ => {
+            if atom.wire_name == "Varint" {
+                string.push(mut expr, "proto.")
+                string.push(mut expr, atom.codec)
+                string.push(mut expr, "_len(")
+                string.push(mut expr, value)
+                string.push(mut expr, ")")
+            } else {
+                string.push(mut expr, if atom.wire_name == "I32" {
+                    "4u64"
+                } else {
+                    "8u64"
+                })
+            }
+        },
+    }
+    expr
+}
+
+fn append_atom(mut out: String, atom: fields.Atom, value: String) {
+    match atom.kind {
+        11 => {
+            string.push(mut out, atom.codec)
+            string.push(mut out, "_encode(")
+            string.push(mut out, value)
+            string.push(mut out, ", mut _pb_out)\n")
+        },
+        14 => {
+            string.push(mut out, "proto.put_int32(mut _pb_out, ")
+            string.push(mut out, atom.codec)
+            string.push(mut out, "_number(")
+            string.push(mut out, value)
+            string.push(mut out, "))\n")
+        },
+        _ => {
+            string.push(mut out, "proto.put_")
+            string.push(mut out, atom.codec)
+            string.push(mut out, "(mut _pb_out, ")
+            string.push(mut out, value)
+            string.push(mut out, ")\n")
+        },
+    }
+}
+
+fn tagged(mut out: String, atom: fields.Atom, value: String, field: String, size: bool) {
+    if size {
+        if atom.wire_name == "Len" {
+            string.push(mut out, "_pb_total += proto.length_size(")
+            string.push(mut out, field)
+            string.push(mut out, ", ")
+            string.push(mut out, amount(atom, value))
+            string.push(mut out, ")\n")
+        } else {
+            string.push(mut out, "_pb_total += proto.tag_size(")
+            string.push(mut out, field)
+            string.push(mut out, ") + ")
+            string.push(mut out, amount(atom, value))
+            string.push(mut out, "\n")
+        }
+    } else {
+        match atom.kind {
+            9 => {
+                string.push(mut out, "proto.write_string(mut _pb_out, ")
+                string.push(mut out, field)
+                string.push(mut out, ", ")
+                string.push(mut out, value)
+                string.push(mut out, ")\n")
+            },
+            12 => {
+                string.push(mut out, "proto.write_bytes(mut _pb_out, ")
+                string.push(mut out, field)
+                string.push(mut out, ", ")
+                string.push(mut out, value)
+                string.push(mut out, ")\n")
+            },
+            _ => {
+                if atom.kind == 11 {
+                    string.push(mut out, "proto.put_length(mut _pb_out, ")
+                    string.push(mut out, field)
+                    string.push(mut out, ", ")
+                    string.push(mut out, amount(atom, value))
+                    string.push(mut out, ")\n")
+                } else {
+                    string.push(mut out, "proto.wire.put_tag(mut _pb_out, ")
+                    string.push(mut out, field)
+                    string.push(mut out, ", ")
+                    string.push(mut out, atom.wire_name)
+                    string.push(mut out, ")\n")
+                }
+                append_atom(mut out, atom, value)
+            },
+        }
+    }
+}
+
+fn entry_size(mut out: String, atom: fields.Atom, value: String) {
+    if atom.wire_name == "Len" {
+        string.push(mut out, "proto.length_size(1, ")
+        string.push(mut out, amount(atom, value))
+        string.push(mut out, ")")
+    } else {
+        string.push(mut out, "(1 + ")
+        string.push(mut out, amount(atom, value))
+        string.push(mut out, ")")
+    }
+}
+
+fn map_field(mut out: String, entry: fields.Entry, item: String, field: String, size: bool) {
+    string.push(mut out, "for _pb_entry_value in ")
+    string.push(mut out, item)
+    string.push(mut out, " {\n")
+    string.push(mut out, "let _pb_entry_len: u64 = ")
+    entry_size(mut out, entry.key_atom, "_pb_entry_value.0")
+    string.push(mut out, " + ")
+    entry_size(mut out, entry.value_atom, "_pb_entry_value.1")
+    string.push(mut out, "\n")
+    if size {
+        string.push(mut out, "_pb_total += proto.length_size(")
+        string.push(mut out, field)
+        string.push(mut out, ", _pb_entry_len)\n")
+    } else {
+        string.push(mut out, "proto.put_length(mut _pb_out, ")
+        string.push(mut out, field)
+        string.push(mut out, ", _pb_entry_len)\n")
+        tagged(mut out, entry.key_atom, "_pb_entry_value.0", "1", false)
+        tagged(mut out, entry.value_atom, "_pb_entry_value.1", "2", false)
+    }
+    string.push(mut out, "}\n")
+}
+
+fn packed_field(mut out: String, atom: fields.Atom, item: String, field: String, size: bool) {
+    string.push(mut out, "if list.len(")
+    string.push(mut out, item)
+    string.push(mut out, ") != 0 {\n")
+    if atom.wire_name == "Varint" {
+        string.push(mut out, "let mut _pb_packed_len: u64 = 0\nfor _pb_v in ")
+        string.push(mut out, item)
+        string.push(mut out, " { _pb_packed_len += ")
+        string.push(mut out, amount(atom, "_pb_v"))
+        string.push(mut out, " }\n")
+    } else {
+        string.push(mut out, "let _pb_packed_len = list.len(")
+        string.push(mut out, item)
+        string.push(mut out, ") * ")
+        string.push(mut out, amount(atom, "_pb_v"))
+        string.push(mut out, "\n")
+    }
+    if size {
+        string.push(mut out, "_pb_total += proto.length_size(")
+        string.push(mut out, field)
+        string.push(mut out, ", _pb_packed_len)\n")
+    } else {
+        string.push(mut out, "proto.put_length(mut _pb_out, ")
+        string.push(mut out, field)
+        string.push(mut out, ", _pb_packed_len)\nfor _pb_v in ")
+        string.push(mut out, item)
+        string.push(mut out, " {\n")
+        append_atom(mut out, atom, "_pb_v")
+        string.push(mut out, "}\n")
+    }
+    string.push(mut out, "}\n")
+}
+
+fn nondefault(atom: fields.Atom, value: String) -> String {
+    let mut expr = string.new()
+    match atom.kind {
+        1 => {
+            string.push(mut expr, "float.to_bits64(")
+            string.push(mut expr, value)
+            string.push(mut expr, ") != 0")
+        },
+        2 => {
+            string.push(mut expr, "float.to_bits32(")
+            string.push(mut expr, value)
+            string.push(mut expr, ") != 0")
+        },
+        8 => {
+            string.push(mut expr, value)
+        },
+        9 => {
+            string.push(mut expr, "string.byte_len(")
+            string.push(mut expr, value)
+            string.push(mut expr, ") != 0")
+        },
+        12 => {
+            string.push(mut expr, "list.len(")
+            string.push(mut expr, value)
+            string.push(mut expr, ") != 0")
+        },
+        14 => {
+            string.push(mut expr, atom.codec)
+            string.push(mut expr, "_number(")
+            string.push(mut expr, value)
+            string.push(mut expr, ") != 0")
+        },
+        _ => {
+            string.push(mut expr, value)
+            string.push(mut expr, " != 0")
+        },
+    }
+    expr
+}
+
+fn emit_field(mut out: String, f: fields.Field, size: bool) {
+    let field = names.unsigned(int.widen(f.number))
+    let item = names.join("_pb_m.", f.name_out)
+    if let Some(entry) = f.entry {
+        map_field(mut out, entry, item, field, size)
+    } else if f.packed {
+        packed_field(mut out, f.atom, item, field, size)
+    } else if f.repeated {
+        string.push(mut out, "for _pb_v in ")
+        string.push(mut out, item)
+        string.push(mut out, " {\n")
+        tagged(mut out, f.atom, "_pb_v", field, size)
+        string.push(mut out, "}\n")
+    } else if f.group != "" {
+        string.push(mut out, "if let Some(")
+        string.push(mut out, f.arm)
+        string.push(mut out, "(_pb_v)) = _pb_m.")
+        string.push(mut out, f.group)
+        string.push(mut out, " {\n")
+        tagged(mut out, f.atom, "_pb_v", field, size)
+        string.push(mut out, "}\n")
+    } else if f.present {
+        string.push(mut out, "if let Some(_pb_v) = ")
+        string.push(mut out, item)
+        string.push(mut out, " {\n")
+        tagged(mut out, f.atom, "_pb_v", field, size)
+        string.push(mut out, "}\n")
+    } else {
+        string.push(mut out, "if ")
+        string.push(mut out, nondefault(f.atom, item))
+        string.push(mut out, " {\n")
+        tagged(mut out, f.atom, item, field, size)
+        string.push(mut out, "}\n")
+    }
+}
+
+pub fn message(mut out: String, owner: schema.Message, fields_plan: List[fields.Field]) {
+    let prefix = names.snake(owner.name_out)
+    let mut sorted: List[(u32, u64)] = list.new()
+    for i in 0u64 .. list.len(fields_plan) {
+        list.push(mut sorted, (fields_plan[i].number, i))
+    }
+    list.sort(mut sorted, order.compare)
+    string.push(mut out, "pub fn ")
+    string.push(mut out, prefix)
+    string.push(mut out, "_size(_pb_m: ")
+    string.push(mut out, owner.name_out)
+    string.push(mut out, ") -> u64 {\nlet mut _pb_total: u64 = 0\n")
+    for (_, i) in sorted {
+        emit_field(mut out, fields_plan[i], true)
+    }
+    string.push(mut out, "_pb_total\n}\n\npub fn ")
+    string.push(mut out, prefix)
+    string.push(mut out, "_encode(_pb_m: ")
+    string.push(mut out, owner.name_out)
+    string.push(mut out, ", mut _pb_out: Bytes) {\n")
+    for (_, i) in sorted {
+        emit_field(mut out, fields_plan[i], false)
+    }
+    string.push(mut out, "}\n\n")
+}

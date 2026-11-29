@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package fixture.v1;
+
+import "shared.proto";
+
+message Empty {}
+
+enum Mood {
+  option allow_alias = true;
+  MOOD_UNSPECIFIED = 0;
+  HAPPY = 1;
+  HAPPY_ALIAS = 1;
+  NEGATIVE = -1;
+}
+
+message Child {
+  int32 x = 1;
+  Child next = 2;
+  int32 y = 3;
+}
+
+message Demo {
+  optional int32 present = 1;
+  repeated sint64 packed_values = 2;
+  map<string, Child> values = 3;
+  Child item = 4;
+  oneof choice {
+    Child child = 5;
+    Empty empty = 9;
+    string text = 11;
+  }
+  repeated int32 unpacked_values = 6 [packed = false];
+  string match = 8;
+  Mood mood = 10;
+  double price = 12;
+  bytes bytes = 13;
+  shared.v1.Partner partner = 14;
+}

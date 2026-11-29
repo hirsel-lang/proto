@@ -1,0 +1,98 @@
+@test
+pub fn protobuf_wire_boundaries() -> Result[(), String] {
+    let mut cursor: u64 = 0
+    if read_varint(b"\x96\x01\xff", mut cursor, 2) != Ok(150u64) || cursor != 2 {
+        return Error("the varint must stop at its terminating byte")
+    }
+    cursor = 0
+    if read_varint(b"\x96\x01", mut cursor, 1) != Error(Truncated(at: 1)) {
+        return Error("an enclosing end excludes a byte even if the input contains it")
+    }
+    cursor = 0
+    let overflow = b"\xff\xff\xff\xff\xff\xff\xff\xff\xff\x02\x00"
+    if read_varint(overflow, mut cursor, 11) != Error(VarintOverflow(at: 9)) {
+        return Error("the tenth byte can carry only one bit")
+    }
+    cursor = 0
+    if read_tag(b"\x00", mut cursor, 1) != Error(BadTag(at: 0)) {
+        return Error("field zero is invalid")
+    }
+    cursor = 0
+    if read_tag(b"\x0b", mut cursor, 1) != Error(Group(at: 0)) {
+        return Error("groups have a distinct refusal")
+    }
+    cursor = 0
+    if skip(b"\x04xyz!", mut cursor, 4, Len) != Error(LengthOverrun(at: 0)) {
+        return Error("a length cannot escape its message")
+    }
+    Ok(())
+}
+
+@test
+pub fn unknown_fields_keep_the_next_tag_aligned() -> Result[(), String] {
+    let input = b"\x10\x96\x01\x19abcdefgh\x22\x03xyz\x2dABCD\x08\x2a"
+    let end = list.len(input)
+    let mut cursor: u64 = 0
+    for _ in 0u64 .. 4 {
+        let (_, kind) = read_tag(input, mut cursor, end) ?=> |_| "unknown tag"
+        skip(input, mut cursor, end, kind) ?=> |_| "unknown payload"
+    }
+    if read_tag(input, mut cursor, end) != Ok((1u32, Varint)) || read_varint(input, mut cursor,
+        end) != Ok(42u64) || cursor != end {
+        return Error("skipping unknown fields lost the next known field")
+    }
+    Ok(())
+}
+
+fn arbitrary_endpoints(input: Bytes) -> Result[(), String] {
+    for end in 0u64 .. list.len(input) + 2 {
+        for start in 0u64 .. list.len(input) + 2 {
+            let mut cursor = start
+            if let Ok((_, kind)) = read_tag(input, mut cursor, end) {
+                let _ = skip(input, mut cursor, end, kind)
+                if cursor > order.min(end, list.len(input)) {
+                    return Error("a tag or value escaped the enclosing subrange")
+                }
+            } else if cursor > order.max(start, order.min(end, list.len(input))) {
+                return Error("a refused tag read past its subrange")
+            }
+        }
+    }
+    Ok(())
+}
+
+@test
+pub fn wire_never_reads_past_either_boundary() -> Result[(), ()] {
+    let mut config = std.prop.config()
+    config.cases = 128
+    std.prop.check(config, std.prop.bytes_of(0, 24), arbitrary_endpoints)
+}
+
+@test
+pub fn protobuf_scalar_reference_encodings() -> Result[(), String] {
+    // The field payloads are from protoc's int32, sint32 and fixed64 encodings.
+    let reference = b"\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x03\xef\xcd\xab\x89\x67\x45\x23\x01"
+    let mut encoded: Bytes = list.new()
+    proto.put_int32(mut encoded, -1)
+    proto.put_sint32(mut encoded, -2)
+    proto.put_fixed64(mut encoded, 0x0123456789abcdef)
+    if encoded != reference {
+        return Error("negative int32, ZigZag32 or little-endian fixed64 differed from protoc")
+    }
+    let mut cursor: u64 = 0
+    let limit = list.len(reference)
+    if proto.read_int32(reference, mut cursor, limit) != Ok(-1i32) || proto.read_sint32(reference,
+        mut cursor, limit) != Ok(-2i32) || proto.read_fixed64(reference, mut cursor, limit) != Ok(
+        0x0123456789abcdefu64) || cursor != limit {
+        return Error("protoc field payloads decoded incorrectly")
+    }
+    cursor = 0
+    if proto.read_string(b"\x01\xff", mut cursor, 2, 7) != Error(Utf8(field: 7, at: 1)) {
+        return Error("a string must reject the same octet a bytes field can carry")
+    }
+    cursor = 0
+    if proto.read_bytes(b"\x01\xff", mut cursor, 2) != Ok(b"\xff") {
+        return Error("a bytes field must preserve non-UTF-8")
+    }
+    Ok(())
+}

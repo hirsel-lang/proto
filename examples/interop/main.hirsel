@@ -1,0 +1,94 @@
+fn scalar_fixture() -> protobuf_test_messages_proto3.TestAllTypesProto3 {
+    let mut m = protobuf_test_messages_proto3.test_all_types_proto3()
+    m.optional_int32 = -2147483648
+    m.optional_int64 = -9223372036854775808
+    m.optional_uint32 = 4294967295
+    m.optional_uint64 = 18446744073709551615
+    m.optional_sint32 = -2147483648
+    m.optional_sint64 = -9223372036854775808
+    m.optional_fixed32 = 0x87654321
+    m.optional_fixed64 = 0x0123456789abcdef
+    m.optional_sfixed32 = -2023406815
+    m.optional_sfixed64 = -81985529216486895
+    m.optional_float = 1.25
+    m.optional_double = -0.125
+    m.optional_bool = true
+    m.optional_string = "Hirsel ☀"
+    m.optional_bytes = b"\x00\xff\x80"
+    m.optional_nested_enum = Unrecognized(-33)
+    m
+}
+
+fn scalar_match(actual: protobuf_test_messages_proto3.TestAllTypesProto3) -> bool {
+    let expected = scalar_fixture()
+    actual.optional_int32 == expected.optional_int32 && actual.optional_int64 ==
+        expected.optional_int64 && actual.optional_uint32 == expected.optional_uint32 &&
+        actual.optional_uint64 == expected.optional_uint64 && actual.optional_sint32 ==
+        expected.optional_sint32 && actual.optional_sint64 == expected.optional_sint64 &&
+        actual.optional_fixed32 == expected.optional_fixed32 && actual.optional_fixed64 ==
+        expected.optional_fixed64 && actual.optional_sfixed32 == expected.optional_sfixed32 &&
+        actual.optional_sfixed64 == expected.optional_sfixed64 && float.to_bits32(
+        actual.optional_float) == float.to_bits32(expected.optional_float) && float.to_bits64(
+        actual.optional_double) == float.to_bits64(expected.optional_double) &&
+        actual.optional_bool == expected.optional_bool && actual.optional_string ==
+        expected.optional_string && actual.optional_bytes == expected.optional_bytes &&
+        actual.optional_nested_enum == expected.optional_nested_enum
+}
+
+fn refusal(take e: proto.Error) -> Exit {
+    let s: u8 = match e {
+        Truncated(at: _) => 20,
+        VarintOverflow(at: _) => 21,
+        BadTag(at: _) => 22,
+        Group(at: _) => 23,
+        LengthOverrun(at: _) => 24,
+        Depth(at: _) => 25,
+        Utf8(field: _, at: _) => 26,
+        TooLarge(limit: _) => 27,
+        Required(field: _) => 28,
+    }
+    Exit(status: s)
+}
+
+fn demo(payload: Bytes, mut encoded: Bytes) -> Result[(), Exit] {
+    let m = fixture_v1.demo_decode(payload, 0, list.len(payload), proto.defaults()) ?=> refusal
+    fixture_v1.demo_encode(m, mut encoded)
+    if list.len(encoded) != fixture_v1.demo_size(m) {
+        return Error(Exit(status: 4))
+    }
+    Ok(())
+}
+
+fn all_types(mode: String, payload: Bytes, mut encoded: Bytes) -> Result[(), Exit] {
+    let value = if mode == "emit-scalars" {
+        scalar_fixture()
+    } else {
+        protobuf_test_messages_proto3.test_all_types_proto3_decode(payload, 0, list.len(payload),
+            proto.defaults()) ?=> refusal
+    }
+    if mode == "expect-scalars" && !scalar_match(value) {
+        return Error(Exit(status: 6))
+    }
+    protobuf_test_messages_proto3.test_all_types_proto3_encode(value, mut encoded)
+    if list.len(encoded) != protobuf_test_messages_proto3.test_all_types_proto3_size(value) {
+        return Error(Exit(status: 4))
+    }
+    Ok(())
+}
+
+pub fn main(argv: Args, input: Stdin, output: Stdout) -> Result[(), Exit] waits {
+    let Some(mode) = args.get(argv, 0) else {
+        return Error(Exit(status: 1))
+    }
+    let payload = std.io.read_all(input) ?=> |_| Exit(status: 2)
+    let mut encoded: Bytes = list.new()
+    if mode == "demo" {
+        demo(payload, mut encoded)?
+    } else if mode == "roundtrip" || mode == "expect-scalars" || mode == "emit-scalars" {
+        all_types(mode, payload, mut encoded)?
+    } else {
+        return Error(Exit(status: 1))
+    }
+    stdout.write_bytes(output, encoded) ?=> |_| Exit(status: 5)
+    Ok(())
+}

@@ -1,1 +1,41 @@
-// Descriptor-driven generator program.
+const REQUEST_LIMIT: u64 = 67108864
+
+const CHUNK_SIZE: u64 = 16384
+
+fn request_bytes(input: Stdin) -> Result[Bytes, Exit] waits {
+    let mut payload: Bytes = list.new()
+    let mut chunk: Bytes = list.with_capacity(CHUNK_SIZE)
+    loop {
+        let n = stdin.read(input, mut chunk, Never) ?=> |_| Exit(status: 2)
+        if n == 0 {
+            return Ok(take payload)
+        }
+        if n > REQUEST_LIMIT - list.len(payload) {
+            return Error(Exit(status: 3))
+        }
+        list.append(mut payload, chunk)
+        list.clear(mut chunk)
+    }
+}
+
+pub fn main(input: Stdin, output: Stdout) -> Result[(), Exit] waits {
+    let payload = request_bytes(input)?
+    let parsed = descriptor.read_request(payload, proto.Limits(message_max: REQUEST_LIMIT,
+        depth_max: 100)) ?=> |_| Exit(status: 4)
+    let mut response: Bytes = list.new()
+    proto.wire.put_tag(mut response, 2, Varint)
+    proto.wire.put_varint(mut response, 1)
+    match generator.generate(parsed) {
+        Ok(files) => {
+            for file in files {
+                let mut entry: Bytes = list.new()
+                proto.write_string(mut entry, 1, file.path)
+                proto.write_string(mut entry, 15, file.content)
+                proto.write_bytes(mut response, 15, entry)
+            }
+        },
+        Error(reason) => proto.write_string(mut response, 1, reason),
+    }
+    stdout.write_bytes(output, response) ?=> |_| Exit(status: 5)
+    Ok(())
+}

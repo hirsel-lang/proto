@@ -93,65 +93,35 @@ fn map_entry(mut out: String, entry: fields.Entry, slot: String) {
 }
 
 fn singular_message(mut out: String, f: fields.Field, slot: String) {
-    if f.atom.boxed {
-        string.push(mut out, "// lowering-gap proto box_mut\n")
-        string.push(mut out, "let _pb_prior = replace(mut ")
+    if f.group == "" {
+        string.push(mut out, "if let Some(mut _pb_nested) = ")
         string.push(mut out, slot)
-        string.push(mut out, ", None)\n")
-        if f.group == "" {
-            string.push(mut out,
-                "let mut _pb_nested = match take _pb_prior { Some(take _pb_old) => box.unbox(take _pb_old), None => ")
-            string.push(mut out, f.atom.codec)
-            string.push(mut out, "(), }\n")
-        } else {
-            string.push(mut out, "let mut _pb_nested = match take _pb_prior { Some(")
-            string.push(mut out, f.arm)
-            string.push(mut out, "(take _pb_old)) => box.unbox(take _pb_old), _ => ")
-            string.push(mut out, f.atom.codec)
-            string.push(mut out, "(), }\n")
-        }
-        string.push(mut out, f.atom.codec)
-        string.push(mut out,
-            "_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit, mut _pb_nested)?\n")
-        if f.group == "" {
-            string.push(mut out, slot)
-            string.push(mut out, " = Some(box.new(take _pb_nested))\n")
-        } else {
-            string.push(mut out, slot)
-            string.push(mut out, " = Some(")
-            string.push(mut out, f.arm)
-            string.push(mut out, "(box.new(take _pb_nested)))\n")
-        }
+        string.push(mut out, " {\n")
     } else {
-        if f.group == "" {
-            string.push(mut out, "if let Some(mut _pb_nested) = ")
-            string.push(mut out, slot)
-            string.push(mut out, " {\n")
-        } else {
-            string.push(mut out, "if let Some(")
-            string.push(mut out, f.arm)
-            string.push(mut out, "(mut _pb_nested)) = ")
-            string.push(mut out, slot)
-            string.push(mut out, " {\n")
-        }
-        string.push(mut out, f.atom.codec)
-        string.push(mut out,
-            "_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit, mut _pb_nested)?\n} else {\n")
-        if f.group == "" {
-            string.push(mut out, slot)
-            string.push(mut out, " = Some(")
-            string.push(mut out, message_decode(f.atom, "_pb_cursor"))
-            string.push(mut out, ")\n")
-        } else {
-            string.push(mut out, slot)
-            string.push(mut out, " = Some(")
-            string.push(mut out, f.arm)
-            string.push(mut out, "(")
-            string.push(mut out, message_decode(f.atom, "_pb_cursor"))
-            string.push(mut out, "))\n")
-        }
-        string.push(mut out, "}\n")
+        string.push(mut out, "if let Some(")
+        string.push(mut out, f.arm)
+        string.push(mut out, "(mut _pb_nested)) = ")
+        string.push(mut out, slot)
+        string.push(mut out, " {\n")
     }
+    string.push(mut out, f.atom.codec)
+    string.push(mut out,
+        "_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit, mut _pb_nested)?\n} else {\n")
+    let mut decoded = message_decode(f.atom, "_pb_cursor")
+    if f.atom.boxed {
+        decoded = names.join(names.join("box.new(", decoded), ")")
+    }
+    string.push(mut out, slot)
+    string.push(mut out, " = Some(")
+    if f.group == "" {
+        string.push(mut out, decoded)
+    } else {
+        string.push(mut out, f.arm)
+        string.push(mut out, "(")
+        string.push(mut out, decoded)
+        string.push(mut out, ")")
+    }
+    string.push(mut out, ")\n}\n")
 }
 
 fn emit_field(mut out: String, f: fields.Field) {

@@ -3,13 +3,13 @@ version = 2
 
 [[package]]
 id = "hirsel.ai/proto@1"
-version = "1.0.0"
+version = "1.0.1"
 source = "member:proto"
 edges = ["std@1"]
 
 [[package]]
 id = "hirsel.ai/protoc_gen@1"
-version = "1.0.0"
+version = "1.0.1"
 source = "member:protoc_gen"
 edges = ["hirsel.ai/proto@1", "std@1"]
 

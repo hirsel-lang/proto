@@ -1,6 +1,6 @@
 pkg_v1.Package(
     name: "hirsel.ai/protoc_gen",
-    version: "1.0.0",
+    version: "1.0.1",
     charge: ChargeV1,
     sources: [("main.hirsel", "main"), ("descriptor.hirsel", "descriptor"), ("names.hirsel", "names"), ("schema.hirsel", "schema"), ("fields.hirsel", "fields"), ("write.hirsel", "wire_write"), ("read.hirsel", "wire_read"), ("generator.hirsel", "generator")],
     dependencies: [

@@ -6,7 +6,7 @@ its response on stdout. The plugin generates message types and codecs.
 
 ## Generate message codecs
 
-Build with Hirsel `v0.4.1-pre` and put the generated sources in your package.
+Build with Hirsel `v0.4.2-pre` and put the generated sources in your package.
 
 ```sh
 hirsel build protoc_gen --locked -o "$PWD/protoc-gen-hirsel"

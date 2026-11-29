@@ -24,17 +24,13 @@ fn lower(c: u8) -> bool {
     c >= b'a' && c <= b'z'
 }
 
-fn digit(c: u8) -> bool {
-    c >= b'0' && c <= b'9'
-}
-
 pub fn valid(value: String) -> bool {
     let raw = string.as_bytes(value)
-    if list.len(raw) == 0 || digit(raw[0]) || value == "_" {
+    if list.len(raw) == 0 || int.is_ascii_digit(raw[0]) || value == "_" {
         return false
     }
     for c in raw {
-        if !upper(c) && !lower(c) && !digit(c) && c != b'_' {
+        if !int.is_ascii_alpha(c) && !int.is_ascii_digit(c) && c != b'_' {
             return false
         }
     }
@@ -114,7 +110,7 @@ pub fn snake(value: String) -> String {
     for i in 0u64 .. end {
         let c = raw[i]
         if upper(c) {
-            if i > 0 && (lower(raw[i - 1]) || digit(raw[i - 1]) || (upper(raw[i - 1]) && i + 1 <
+            if i > 0 && (lower(raw[i - 1]) || int.is_ascii_digit(raw[i - 1]) || (upper(raw[i - 1]) && i + 1 <
                 end && lower(raw[i + 1]))) {
                 list.push(mut out, b'_')
             }

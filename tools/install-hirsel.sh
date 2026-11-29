@@ -2,9 +2,9 @@
 set -euo pipefail
 
 prefix=$1
-version=v0.4.1-pre
+version=v0.4.2-pre
 archive=hirsel-$version-x86_64-unknown-linux-gnu.tar.gz
-sha256=b76dd38595a96503bc855869fa6056da7689e2a66c73b075cf6ecc3e8d09a302
+sha256=13c8f8901449d49c1cb628b9911444247d2eb418ab15bc5c08c4446557246272
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 

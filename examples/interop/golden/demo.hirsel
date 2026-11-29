@@ -117,11 +117,11 @@ pub fn child_merge(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Li
             2 if _pb_kind == Len => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                // lowering-gap proto box_mut
-                let _pb_prior = replace(mut _pb_m.next, None)
-                let mut _pb_nested = match take _pb_prior { Some(take _pb_old) => box.unbox(take _pb_old), None => child(), }
-                child_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit, mut _pb_nested)?
-                _pb_m.next = Some(box.new(take _pb_nested))
+                if let Some(mut _pb_nested) = _pb_m.next {
+                    child_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit, mut _pb_nested)?
+                } else {
+                    _pb_m.next = Some(box.new(child_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?))
+                }
                 _pb_cursor = _pb_stop
             },
             3 if _pb_kind == Varint => {

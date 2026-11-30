@@ -230,14 +230,15 @@ fn indent(source: String) -> String {
 }
 
 pub fn generate(request: descriptor.Request) -> Result[List[File], String] {
-    if request.parameter != "" {
+    let with_grpc = request.parameter == "grpc"
+    if request.parameter != "" && !with_grpc {
         return Error(names.join("unsupported Hirsel generator option: ", request.parameter))
     }
     let mut targets: Map[String, bool] = map.new()
     for path in request.targets {
         map.insert(mut targets, string.from(path), true)
     }
-    let index = schema.build(request.files)?
+    let mut index = schema.build(request.files)?
     let mut result_files: List[File] = list.new()
     for i in 0u64 .. list.len(request.files) {
         let source = request.files[i]
@@ -270,6 +271,12 @@ pub fn generate(request: descriptor.Request) -> Result[List[File], String] {
         for item in index.messages {
             if item.file_index == i && !item.map_entry {
                 emit_message(mut content, index, item)?
+            }
+        }
+        if with_grpc {
+            for service in source.services {
+                services.emit(mut content, mut index, source.package_name, names.module_name(
+                    source.package_name), service)?
             }
         }
         list.push(mut result_files, File(path: take out_path, content: indent(string.trim_ascii(

@@ -46,8 +46,47 @@ decode, including fields whose wire type mismatches the schema. Use the original
 bytes when forwarding a message whose unknown fields must survive.
 
 The plugin supports proto3 message descriptors and refuses proto2, editions
-and unsupported generator options. The wire runtime refuses groups. Services,
-extensions, reflection, and JSON and text-format codecs are outside this release.
+and unsupported generator options. The wire runtime refuses groups. Extensions,
+reflection, and JSON and text-format codecs are outside this release.
+
+## Generate gRPC services
+
+With `--hirsel_opt=grpc` the plugin also writes, for each service, typed client
+stubs and a server dispatcher over the bytes API of `hirsel.ai/grpc`. The
+generated file then needs `grpc` beside `proto` in the consumer's dependencies.
+Without the option, services are skipped.
+
+For `service Greeter` with `rpc Greet(Hello) returns (Reply)` in package
+`demo`, the client calls `greeter_greet(channel, request, options)`. The other
+call kinds follow the same names:
+
+| Kind | Client | Server helpers |
+| --- | --- | --- |
+| unary | `greeter_m(ch, req, o)` | none |
+| server streaming | `greeter_m(ch, req, o)`, `greeter_m_next(mut s)` | `greeter_m_reply(mut s, resp)` |
+| client streaming | `greeter_m(ch, o)`, `greeter_m_send(mut s, req)`, `greeter_m_finish(mut s)` | `greeter_m_receive(mut s)` |
+| bidirectional | `greeter_m(ch, o)`, `greeter_m_send`, `greeter_m_next` | `greeter_m_receive`, `greeter_m_reply` |
+
+A server fills a `GreeterHandlers[S]` record with one plain function per method
+and registers one function of its own for the whole service:
+
+```text
+fn greeter(app: App, mut s: grpc.ServerStream, ctx: grpc.Context) -> Result[(), grpc.Status] waits {
+    demo.greeter_dispatch(demo.GreeterHandlers(greet: greet), app, mut s, ctx)
+}
+
+demo.greeter_register(mut router, greeter)
+```
+
+`greeter_dispatch` routes by `ctx.path`, decodes the request and encodes the
+response; a path outside the service is `UNIMPLEMENTED`, and a request
+that does not decode is `INTERNAL`. The function between `register` and
+`dispatch` is where a service reads metadata or checks the caller before any
+method runs. Handlers are plain functions because a Hirsel function value
+captures nothing; what they need arrives in the server's state `S`.
+
+`hirsel.ai/grpc` checks the generated code against grpc-go and tonic with the
+gRPC interoperability test service (its `examples/interop`).
 
 ## Verification
 

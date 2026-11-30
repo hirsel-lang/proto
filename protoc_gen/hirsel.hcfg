@@ -1,9 +1,9 @@
 pkg_v1.Package(
     name: "hirsel.ai/protoc_gen",
-    version: "1.0.1",
-    description: Some("The protoc-gen-hirsel plugin, which generates Hirsel message types and codecs from .proto files."),
+    version: "1.1.0",
+    description: Some("The protoc-gen-hirsel plugin, which generates Hirsel message types, codecs and gRPC service stubs from .proto files."),
     charge: ChargeV1,
-    sources: [("main.hirsel", "main"), ("descriptor.hirsel", "descriptor"), ("names.hirsel", "names"), ("schema.hirsel", "schema"), ("fields.hirsel", "fields"), ("write.hirsel", "wire_write"), ("read.hirsel", "wire_read"), ("generator.hirsel", "generator")],
+    sources: [("main.hirsel", "main"), ("descriptor.hirsel", "descriptor"), ("names.hirsel", "names"), ("schema.hirsel", "schema"), ("fields.hirsel", "fields"), ("write.hirsel", "wire_write"), ("read.hirsel", "wire_read"), ("services.hirsel", "services"), ("generator.hirsel", "generator")],
     dependencies: [
         ("std", Toolchain(package: "std", major: 1, authority: [])),
         ("proto", Path(package: "hirsel.ai/proto", major: 1, path: "../proto", authority: [])),

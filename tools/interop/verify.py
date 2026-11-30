@@ -215,10 +215,10 @@ def verify_rejections(protoc, options, work):
         )
         assert result.returncode != 0 and reason in result.stderr, result.stderr
     result = subprocess.run(
-        [protoc, *options, f"--hirsel_out=grpc:{work}", "demo.proto"],
+        [protoc, *options, f"--hirsel_out=json:{work}", "demo.proto"],
         capture_output=True, text=True,
     )
-    assert result.returncode != 0 and "unsupported Hirsel generator option: grpc" in result.stderr
+    assert result.returncode != 0 and "unsupported Hirsel generator option: json" in result.stderr
 
 
 def main():

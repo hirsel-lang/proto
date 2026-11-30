@@ -29,7 +29,7 @@ fn full_name(parent: String, name_value: String) -> String {
     names.join(names.join(parent, "."), name_value)
 }
 
-fn reserve_name(mut known: Map[String, String], module_out: String, name_out: String,
+pub fn reserve_name(mut known: Map[String, String], module_out: String, name_out: String,
     full: String) -> Result[(), String] {
     let output_key = full_name(module_out, name_out)
     if let Some(old) = map.get(known, output_key) {

@@ -28,12 +28,26 @@ pub type Message {
     map_entry: bool,
 }
 
+pub type Method {
+    raw_name: String,
+    input: String,
+    output: String,
+    client_streaming: bool,
+    server_streaming: bool,
+}
+
+pub type Service {
+    raw_name: String,
+    methods: List[Method]
+}
+
 pub type File {
     path: String,
     package_name: String,
     syntax: String,
     messages: List[Message],
     enums: List[Enum],
+    services: List[Service],
 }
 
 pub type Request {
@@ -215,9 +229,54 @@ fn read_message(b: Bytes, mut c: Cursor) -> Result[Message, proto.Error] {
     Ok(take message)
 }
 
+fn read_method(b: Bytes, mut c: Cursor) -> Result[Method, proto.Error] {
+    let mut method = Method(raw_name: "", input: "", output: "", client_streaming: false,
+        server_streaming: false)
+    while c.at < c.end {
+        let (tag, kind) = proto.wire.read_tag(b, mut c.at, c.end)?
+        match tag {
+            1 => {
+                method.raw_name = text(b, mut c, kind, tag)?
+            },
+            2 => {
+                method.input = text(b, mut c, kind, tag)?
+            },
+            3 => {
+                method.output = text(b, mut c, kind, tag)?
+            },
+            5 => {
+                method.client_streaming = number(b, mut c, kind)? != 0
+            },
+            6 => {
+                method.server_streaming = number(b, mut c, kind)? != 0
+            },
+            _ => proto.wire.skip(b, mut c.at, c.end, kind)?,
+        }
+    }
+    Ok(take method)
+}
+
+fn read_service(b: Bytes, mut c: Cursor) -> Result[Service, proto.Error] {
+    let mut service = Service(raw_name: "", methods: list.new())
+    while c.at < c.end {
+        let (tag, kind) = proto.wire.read_tag(b, mut c.at, c.end)?
+        match tag {
+            1 => {
+                service.raw_name = text(b, mut c, kind, tag)?
+            },
+            2 => {
+                let mut child = embedded(b, mut c, kind)?
+                list.push(mut service.methods, read_method(b, mut child)?)
+            },
+            _ => proto.wire.skip(b, mut c.at, c.end, kind)?,
+        }
+    }
+    Ok(take service)
+}
+
 fn read_file(b: Bytes, mut c: Cursor) -> Result[File, proto.Error] {
     let mut file = File(path: "", package_name: "", syntax: "proto2", messages: list.new(),
-        enums: list.new())
+        enums: list.new(), services: list.new())
     while c.at < c.end {
         let (tag, kind) = proto.wire.read_tag(b, mut c.at, c.end)?
         match tag {
@@ -234,6 +293,10 @@ fn read_file(b: Bytes, mut c: Cursor) -> Result[File, proto.Error] {
             5 => {
                 let mut child = embedded(b, mut c, kind)?
                 list.push(mut file.enums, read_enum(b, mut child)?)
+            },
+            6 => {
+                let mut child = embedded(b, mut c, kind)?
+                list.push(mut file.services, read_service(b, mut child)?)
             },
             12 => {
                 file.syntax = text(b, mut c, kind, tag)?

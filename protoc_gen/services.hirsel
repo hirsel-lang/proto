@@ -14,17 +14,23 @@ type Names {
 
 /// Appends one line of template, with each @NAME@ replaced.
 fn line(mut out: String, n: Names, template: String) {
-    let mut text = string.replace(template, "@FN@", n.stub)
-    text = string.replace(text, "@M@", n.field)
-    text = string.replace(text, "@PATH@", n.path)
-    text = string.replace(text, "@REQFN@", n.request_fn)
-    text = string.replace(text, "@RESPFN@", n.response_fn)
-    text = string.replace(text, "@REQ@", n.request)
-    text = string.replace(text, "@RESP@", n.response)
-    text = string.replace(text, "@HANDLERS@", n.handlers)
-    text = string.replace(text, "@SVCFN@", n.service_fn)
+    let mut text = replaced(template, "@FN@", n.stub)
+    text = replaced(text, "@M@", n.field)
+    text = replaced(text, "@PATH@", n.path)
+    text = replaced(text, "@REQFN@", n.request_fn)
+    text = replaced(text, "@RESPFN@", n.response_fn)
+    text = replaced(text, "@REQ@", n.request)
+    text = replaced(text, "@RESP@", n.response)
+    text = replaced(text, "@HANDLERS@", n.handlers)
+    text = replaced(text, "@SVCFN@", n.service_fn)
     string.push(mut out, text)
     string.push(mut out, "\n")
+}
+
+fn replaced(s: String, pat: String, replacement: String) -> String {
+    let mut out = string.new()
+    std.string.push_replaced(mut out, s, pat, replacement)
+    take out
 }
 
 fn encode_request(mut out: String, n: Names) {

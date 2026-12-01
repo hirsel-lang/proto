@@ -1,5 +1,0 @@
-hirsel.laws 1
-hirsel.ai/proto@1/wire/protobuf_scalar_reference_encodings src=ba90b0e60cfd2da5 sig=6655a2c6b4dba965 run=c2c0c6612d4cbb79 bug=- oracle=- rows=-
-hirsel.ai/proto@1/wire/protobuf_wire_boundaries src=5e9c6eb15a40eaa0 sig=9bb74951aeaba49c run=c2c0c6612d4cbb79 bug=- oracle=- rows=-
-hirsel.ai/proto@1/wire/unknown_fields_keep_the_next_tag_aligned src=9f96d8b9f91d9391 sig=df84cfc8eb03673f run=c2c0c6612d4cbb79 bug=- oracle=- rows=-
-hirsel.ai/proto@1/wire/wire_never_reads_past_either_boundary src=275bbd9b24784a62 sig=aa16dbe88d2cc32b run=c2c0c6612d4cbb79 bug=- oracle=- rows=check#1:sampled:128

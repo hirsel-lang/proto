@@ -80,7 +80,8 @@ pub fn main(argv: Args, input: Stdin, output: Stdout) -> Result[(), Exit] waits 
     let Some(mode) = args.get(argv, 0) else {
         return Error(Exit(status: 1))
     }
-    let payload = std.io.read_all(input) ?=> |_| Exit(status: 2)
+    let mut payload: Bytes = list.new()
+    std.io.read_all(input, mut payload) ?=> |_| Exit(status: 2)
     let mut encoded: Bytes = list.new()
     if mode == "demo" {
         demo(payload, mut encoded)?

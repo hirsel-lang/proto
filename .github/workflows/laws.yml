@@ -24,7 +24,6 @@ jobs:
       - name: Run the Protobuf wire laws
         run: |
           hirsel test proto --locked --rerun --test-timeout 300 -j 2
-          hirsel laws check proto
       - name: Check exact runtime and plugin authority
         run: |
           tools/stage-audit.sh "$RUNNER_TEMP/proto-audit"

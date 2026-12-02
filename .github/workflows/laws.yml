@@ -10,6 +10,13 @@ permissions:
   contents: read
 
 jobs:
+  released-toolchain:
+    uses: hirsel-lang/.github/.github/workflows/released-toolchain.yml@main
+    with:
+      package-paths: |-
+        proto
+        protoc_gen
+
   laws:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

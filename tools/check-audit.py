@@ -41,8 +41,18 @@ def exports(module, names):
 
 
 packages = {p["id"]: p for p in json.loads(Path(sys.argv[1]).read_text())["packages"]}
-if packages.keys() != {"hirsel.ai/proto@1", "hirsel.ai/protoc_gen@1"}:
+if packages.keys() != {"hirsel.ai/bitpack@1", "hirsel.ai/proto@1", "hirsel.ai/protoc_gen@1"}:
     raise SystemExit(f"unexpected audited packages: {sorted(packages)}")
+
+bitpack = packages["hirsel.ai/bitpack@1"]
+if bitpack["bindings"] != [{"authority": None, "row": "hirsel.ai/proto@1: dependencies.bitpack"}]:
+    raise SystemExit(f"unexpected bitpack binding: {bitpack['bindings']}")
+card = bitpack["card"]
+if card["verdict"] != "pure" or card["carried"] or any(
+    row["kinds"] or row["contained"] or row["provided"] or row["unresolved"] is not None
+    for row in card["reached"].values()
+):
+    raise SystemExit("bitpack must remain pure")
 
 varint = "bool int32 int64 sint32 sint64 uint32 uint64".split()
 numeric = varint + "double fixed32 fixed64 float sfixed32 sfixed64".split()

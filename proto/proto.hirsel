@@ -32,17 +32,19 @@ pub fn descend(limits: Limits, at: u64) -> Result[Limits, Error] {
 
 pub fn read_bytes(b: Bytes, mut at: u64, end: u64) -> Result[Bytes, Error] {
     let stop = wire.length_end(b, mut at, end)?
-    let mut payload: Bytes = list.with_capacity(stop - at)
-    list.append(mut payload, list.slice(b, at, stop))
+    let payload: Bytes = clone(list.slice(b, at, stop))
     at = stop
     Ok(take payload)
 }
 
 pub fn read_string(b: Bytes, mut at: u64, end: u64, field: u32) -> Result[String, Error] {
-    let raw = read_bytes(b, mut at, end)?
-    let start = at - list.len(raw)
-    let text = string.from_utf8(take raw) ?=> |_| Utf8(field: field, at: start)
-    Ok(take text)
+    let stop = wire.length_end(b, mut at, end)?
+    let start = at
+    at = stop
+    let Some(text) = string.view_utf8(list.slice(b, start, stop)) else {
+        return Error(Utf8(field: field, at: start))
+    }
+    Ok(clone(text))
 }
 
 pub fn put_length(mut out: Bytes, field: u32, n: u64) {
@@ -70,7 +72,7 @@ pub fn length_size(field: u32, n: u64) -> u64 {
 
 pub fn map_get[K: key, V](xs: List[(K, V)], key_value: K) -> Option[View[V]] in xs {
     let mut index = list.len(xs)
-    while index > 0 {
+    while index > 0 limit index {
         index -= 1
         let entry = xs[index]
         if entry.0 == key_value {

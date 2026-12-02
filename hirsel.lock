@@ -2,10 +2,17 @@
 version = 2
 
 [[package]]
+id = "hirsel.ai/bitpack@1"
+version = "1.0.0"
+root = "sha256:e3ec4698b2fcebb47c19c67ceef1eef2776ac9554f5811cbae9770ff1a6f036a"
+source = "git:https://github.com/hirsel-lang/bitpack#fc9697a14b79c38984c3fc054301a1bc930596c9"
+edges = ["std@1"]
+
+[[package]]
 id = "hirsel.ai/proto@1"
 version = "1.0.1"
 source = "member:proto"
-edges = ["std@1"]
+edges = ["hirsel.ai/bitpack@1", "std@1"]
 
 [[package]]
 id = "hirsel.ai/protoc_gen@1"

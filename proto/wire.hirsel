@@ -1,36 +1,37 @@
 pub type WireType: key = Varint | I64 | Len | I32
 
-pub type Error: key = Truncated(at: u64) | VarintOverflow(at: u64) | BadTag(at: u64) | Group(
-    at: u64) | LengthOverrun(at: u64) | Depth(at: u64) | Utf8(field: u32, at: u64) | TooLarge(
-    limit: u64) | Required(field: u32)
+pub type Error: key =
+    Truncated(at: u64)
+    | VarintOverflow(at: u64)
+    | BadTag(at: u64)
+    | Group(at: u64)
+    | LengthOverrun(at: u64)
+    | Depth(at: u64)
+    | Utf8(field: u32, at: u64)
+    | TooLarge(limit: u64)
+    | Required(field: u32)
 
 fn boundary_of(b: Bytes, end: u64) -> u64 {
-    if end < list.len(b) {
-        end
-    } else {
-        list.len(b)
-    }
+    std.order.min(end, list.len(b))
 }
 
 pub fn read_varint(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
     let boundary = boundary_of(b, end)
-    let mut value: u64 = 0
-    for i in 0u64 .. 10 {
-        if at >= boundary {
-            return Error(Truncated(at: at))
-        }
-        let octet = b[at]
-        if i == 9 && octet > 1 {
-            return Error(VarintOverflow(at: at))
-        }
-        at += 1
-        let low: u64 = int.widen(octet & 127u8)
-        value |= low << (i * 7)
-        if octet < 128 {
-            return Ok(value)
-        }
+    if at >= boundary {
+        return Error(Truncated(at: at))
     }
-    Error(VarintOverflow(at: at))
+    let input = list.slice(b, at, boundary)
+    let mut reader = bitpack.byte_reader(input)
+    let decoded = bitpack.br_read_uleb128(mut reader)
+    at += bitpack.br_pos(reader)
+    match decoded {
+        Ok(value) => Ok(value),
+        Error(Overflow) => {
+            at -= 1
+            Error(VarintOverflow(at: at))
+        },
+        Error(_) => Error(Truncated(at: at)),
+    }
 }
 
 pub fn read_tag(b: Bytes, mut at: u64, end: u64) -> Result[(u32, WireType), Error] {
@@ -103,12 +104,9 @@ pub fn skip(b: Bytes, mut at: u64, end: u64, t: WireType) -> Result[(), Error] {
 }
 
 pub fn put_varint(mut out: Bytes, x: u64) {
-    let mut rest = x
-    while rest >= 128 {
-        list.push(mut out, (int.truncate(rest) : u8) | 128u8)
-        rest >>= 7
-    }
-    list.push(mut out, (int.truncate(rest) : u8))
+    let mut writer = bitpack.byte_writer_on(core.replace(mut out, list.new()))
+    bitpack.bw_put_uleb128(mut writer, x)
+    out = bitpack.bw_finish(take writer)
 }
 
 pub fn put_tag(mut out: Bytes, field: u32, t: WireType) {
@@ -136,17 +134,17 @@ pub fn varint_len(x: u64) -> u64 {
 }
 
 pub fn zigzag32(x: i32) -> u32 {
-    int.truncate((x << 1) ^ (x >> 31))
+    int.truncate(bitpack.zigzag_encode(int.widen(x)))
 }
 
 pub fn zigzag64(x: i64) -> u64 {
-    int.truncate((x << 1) ^ (x >> 63))
+    bitpack.zigzag_encode(x)
 }
 
 pub fn unzigzag32(x: u32) -> i32 {
-    int.truncate((x >> 1) ^ int.wrapping_sub(0u32, x & 1))
+    int.truncate(bitpack.zigzag_decode(int.widen(x)))
 }
 
 pub fn unzigzag64(x: u64) -> i64 {
-    int.truncate((x >> 1) ^ int.wrapping_sub(0u64, x & 1))
+    bitpack.zigzag_decode(x)
 }

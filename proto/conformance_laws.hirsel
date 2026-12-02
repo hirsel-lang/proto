@@ -1,0 +1,348 @@
+// Upstream Protobuf binary conformance vectors (protocolbuffers/protobuf,
+// conformance/binary_json_conformance_suite.cc, BSD-3-Clause).
+fn expect_ok(ok: bool, msg: String) -> Result[(), String] {
+    if !ok {
+        return Error(string.from(msg))
+    }
+    Ok(())
+}
+
+@test
+pub fn conformance_varint_canonical_overlong_and_overflow() -> Result[(), String] {
+    // Canonical varint boundaries: 0, 127, 128, 16383, 16384, u32::MAX, i64::MIN, u64::MAX.
+    let values: Inline[u64, 8] =[0u64, 127u64, 128u64, 16383u64, 16384u64, 0xffffffffu64,
+        0x8000000000000000u64, 0xffffffffffffffffu64]
+    let expected_wire: Inline[Bytes, 8] =[
+        b"\x00",
+        b"\x7f",
+        b"\x80\x01",
+        b"\xff\x7f",
+        b"\x80\x80\x01",
+        b"\xff\xff\xff\xff\x0f",
+        b"\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+        b"\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+    ]
+    for i in 0u64 .. 8 {
+        let v = values[i]
+        let wire_ref = expected_wire[i]
+        let mut encoded: Bytes = list.new()
+        put_varint(mut encoded, v)
+        if encoded != wire_ref || varint_len(v) != list.len(wire_ref) {
+            return Error("varint encoding or varint_len disagreed with protobuf reference")
+        }
+        let mut cursor: u64 = 0
+        if read_varint(wire_ref, mut cursor, list.len(wire_ref)) != Ok(v) || cursor != list.len(
+            wire_ref) {
+            return Error("varint decoding disagreed with protobuf reference")
+        }
+        // Premature EOF at every strict prefix of multi-byte varints.
+        for prefix in 0u64 .. list.len(wire_ref) {
+            let mut pcur: u64 = 0
+            if read_varint(wire_ref, mut pcur, prefix) != Error(Truncated(at: prefix)) {
+                return Error("truncated varint prefix was not refused with Truncated")
+            }
+        }
+    }
+    // Overlong 10-byte varint encoding 0 and 1 (protobuf binary conformance accepts up to 10 bytes
+    // when the 10th byte carries at most 1 bit: 0x00 or 0x01).
+    let overlong_zero = b"\x80\x80\x80\x80\x80\x80\x80\x80\x80\x00"
+    let mut cursor: u64 = 0
+    if read_varint(overlong_zero, mut cursor, 10) != Ok(0u64) || cursor != 10 {
+        return Error("valid 10-byte overlong zero varint was not accepted")
+    }
+    let overlong_one = b"\x81\x80\x80\x80\x80\x80\x80\x80\x80\x00"
+    cursor = 0
+    if read_varint(overlong_one, mut cursor, 10) != Ok(1u64) || cursor != 10 {
+        return Error("valid 10-byte overlong one varint was not accepted")
+    }
+    // Overflow: 10th byte with bit >= 1 set, or 11-byte varint (continuation bit set on 10th byte).
+    let overflows: Inline[Bytes, 5] =[
+        b"\x80\x80\x80\x80\x80\x80\x80\x80\x80\x02",
+        b"\x80\x80\x80\x80\x80\x80\x80\x80\x80\x7f",
+        b"\xff\xff\xff\xff\xff\xff\xff\xff\xff\x02",
+        b"\x80\x80\x80\x80\x80\x80\x80\x80\x80\x80\x00",
+        b"\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+    ]
+    for bad in overflows {
+        cursor = 0
+        if read_varint(bad, mut cursor, list.len(bad)) != Error(VarintOverflow(at: 9)) {
+            return Error("overflowing 10- or 11-byte varint was not refused with VarintOverflow")
+        }
+    }
+    Ok(())
+}
+
+@test
+pub fn conformance_illegal_tags_groups_and_unknown_wire_types() -> Result[(), String] {
+    // TestIllegalTags: field number 0 with every wire type 0..7.
+    for wt in 0u8 .. 8 {
+        let mut raw: Bytes = list.new()
+        list.push(mut raw, wt)
+        list.push(mut raw, 0x01)
+        let mut cursor: u64 = 0
+        if read_tag(raw, mut cursor, list.len(raw)) != Error(BadTag(at: 0)) {
+            return Error("field number 0 tag must be refused with BadTag")
+        }
+    }
+    // TestUnknownWireType: wire types 6 and 7 across field numbers 0..3.
+    for wt in 6u8 .. 8 {
+        for field in 0u8 .. 4 {
+            let mut raw: Bytes = list.new()
+            list.push(mut raw, (field << 3) | wt)
+            list.push(mut raw, 0)
+            let mut cursor: u64 = 0
+            if read_tag(raw, mut cursor, 2) != Error(BadTag(at: 0)) {
+                return Error("wire types 6 and 7 must be refused with BadTag")
+            }
+        }
+    }
+    // TestUnmatchedGroup / Hirsel-is-better: proto3 wire runtime explicitly refuses all
+    // StartGroup (3) and EndGroup (4) tags with Error(Group).
+    let group_tags: Inline[Bytes, 4] =[b"\x0b", b"\x0c", b"\xcb\x0c", b"\xcc\x0c"]
+    for raw in group_tags {
+        let mut cursor: u64 = 0
+        if read_tag(raw, mut cursor, list.len(raw)) != Error(Group(at: 0)) {
+            return Error("group start/end wire types must be refused with Group")
+        }
+    }
+    // Maximum valid field number: 2^29 - 1 = 536870911 (0x1fffffff).
+    let mut max_tag: Bytes = list.new()
+    put_tag(mut max_tag, 0x1fffffff, Varint)
+    if max_tag != b"\xf8\xff\xff\xff\x0f" || proto.tag_size(0x1fffffff) != 5 {
+        return Error("max valid field number tag bytes disagreed with protobuf spec")
+    }
+    let mut cursor: u64 = 0
+    if read_tag(max_tag, mut cursor, list.len(max_tag)) != Ok((0x1fffffffu32, Varint)) || cursor !=
+        5 {
+        return Error("max valid field number tag did not decode")
+    }
+    // First invalid field number: 2^29 = 536870912 (0x20000000 -> shifted = 0x100000000).
+    let mut too_high: Bytes = list.new()
+    put_varint(mut too_high, 0x20000000u64 << 3)
+    cursor = 0
+    if read_tag(too_high, mut cursor, list.len(too_high)) != Error(BadTag(at: 0)) {
+        return Error("field number 2^29 must be refused with BadTag")
+    }
+    // High-bit 64-bit tag (raw = (1<<35) | 8) must not truncate into valid field 1.
+    let mut high_tag: Bytes = list.new()
+    put_varint(mut high_tag, (1u64 << 35) | 8)
+    cursor = 0
+    if read_tag(high_tag, mut cursor, list.len(high_tag)) != Error(BadTag(at: 0)) {
+        return Error("tag with upper bits set must be refused with BadTag")
+    }
+    Ok(())
+}
+
+@test
+pub fn conformance_all_scalar_types_and_utf8() -> Result[(), String] {
+    // ZigZag32 and ZigZag64 reference values from protobuf encoding spec.
+    if zigzag32(0) != 0 || zigzag32(-1) != 1 || zigzag32(1) != 2 || zigzag32(-2) != 3 || zigzag32(
+        2147483647) != 0xfffffffe || zigzag32(-2147483647 - 1) != 0xffffffff {
+        return Error("zigzag32 disagreed with protobuf spec")
+    }
+    if unzigzag32(0) != 0 || unzigzag32(1) != -1 || unzigzag32(2) != 1 || unzigzag32(3) != -2 ||
+        unzigzag32(0xfffffffe) != 2147483647 || unzigzag32(0xffffffff) != -2147483647 - 1 {
+        return Error("unzigzag32 disagreed with protobuf spec")
+    }
+    if zigzag64(0) != 0 || zigzag64(-1) != 1 || zigzag64(1) != 2 || zigzag64(-2) != 3 || zigzag64(
+        9223372036854775807) != 0xfffffffffffffffe || zigzag64(-9223372036854775807 - 1) !=
+        0xffffffffffffffff {
+        return Error("zigzag64 disagreed with protobuf spec")
+    }
+    if unzigzag64(0) != 0 || unzigzag64(1) != -1 || unzigzag64(2) != 1 || unzigzag64(
+        0xfffffffffffffffe) != 9223372036854775807 || unzigzag64(0xffffffffffffffff) !=
+        -9223372036854775807 - 1 {
+        return Error("unzigzag64 disagreed with protobuf spec")
+    }
+    // Negative int32 encodes as 10-byte sign-extended two's complement varint; read_int32 also
+    // accepts 5-byte unsigned or 64-bit truncated values per conformance ValidDataScalar.INT32.
+    let mut out: Bytes = list.new()
+    proto.put_int32(mut out, -2147483647 - 1)
+    if out != b"\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01" || proto.int32_len(-2147483647 - 1) !=
+        10 {
+        return Error("i32::MIN must encode as 10-byte sign-extended varint")
+    }
+    let mut cursor: u64 = 0
+    if proto.read_int32(b"\xff\xff\xff\xff\x0f", mut cursor, 5) != Ok(-1i32) {
+        return Error("5-byte 0xffffffff varint must decode to -1 for int32")
+    }
+    cursor = 0
+    if proto.read_int32(b"\x81\x80\x80\x80\x10", mut cursor, 5) != Ok(1i32) {
+        return Error("high bits above 32 must truncate for read_int32")
+    }
+    // Bool: any non-zero 64-bit varint including 1 << 32 and u64::MAX decodes to true.
+    let mut bool_high: Bytes = list.new()
+    put_varint(mut bool_high, 1u64 << 32)
+    cursor = 0
+    if proto.read_bool(bool_high, mut cursor, list.len(bool_high)) != Ok(true) {
+        return Error("bool varint 1<<32 must decode as true")
+    }
+    cursor = 0
+    if proto.read_bool(b"\x00", mut cursor, 1) != Ok(false) {
+        return Error("bool varint 0 must decode as false")
+    }
+    // Fixed32 / sfixed32 / fixed64 / sfixed64 / float / double exact little-endian wire layout.
+    let mut scalars: Bytes = list.new()
+    proto.put_int64(mut scalars, -9223372036854775807 - 1)
+    proto.put_uint32(mut scalars, 0xffffffff)
+    proto.put_uint64(mut scalars, 0xffffffffffffffff)
+    proto.put_sint64(mut scalars, -9223372036854775807 - 1)
+    proto.put_fixed32(mut scalars, 0x87654321)
+    proto.put_sfixed32(mut scalars, -2147483647 - 1)
+    proto.put_sfixed64(mut scalars, -9223372036854775807 - 1)
+    proto.put_float(mut scalars, -0.0f32)
+    proto.put_double(mut scalars, -0.125f64)
+    let end = list.len(scalars)
+    cursor = 0
+    expect_ok(proto.read_int64(scalars, mut cursor, end) == Ok(-9223372036854775807 - 1),
+        "int64 min")?
+    expect_ok(proto.read_uint32(scalars, mut cursor, end) == Ok(0xffffffffu32), "uint32 max")?
+    expect_ok(proto.read_uint64(scalars, mut cursor, end) == Ok(0xffffffffffffffffu64),
+        "uint64 max")?
+    expect_ok(proto.read_sint64(scalars, mut cursor, end) == Ok(-9223372036854775807 - 1),
+        "sint64 min")?
+    expect_ok(proto.read_fixed32(scalars, mut cursor, end) == Ok(0x87654321u32), "fixed32")?
+    expect_ok(proto.read_sfixed32(scalars, mut cursor, end) == Ok(-2147483647 - 1), "sfixed32 min")?
+    expect_ok(proto.read_sfixed64(scalars, mut cursor, end) == Ok(-9223372036854775807 - 1),
+        "sfixed64 min")?
+    let f_val = proto.read_float(scalars, mut cursor, end) ?=> |_| "float"
+    let d_val = proto.read_double(scalars, mut cursor, end) ?=> |_| "double"
+    if float.to_bits32(f_val) != 0x80000000u32 || float.to_bits64(d_val) != 0xbfc0000000000000u64 ||
+        cursor != end {
+        return Error("float -0.0 or double -0.125 bit pattern differed")
+    }
+    // Proto3 UTF-8 string conformance: reject overlong, surrogate, truncated, >U+10FFFF, bare cont.
+    let bad_utf8: Inline[Bytes, 5] =[
+        b"\x02\xc0\xaf",
+        b"\x03\xed\xa0\x80",
+        b"\x02\xe2\x82",
+        b"\x04\xf4\x90\x80\x80",
+        b"\x01\x80",
+    ]
+    for bad in bad_utf8 {
+        cursor = 0
+        if proto.read_string(bad, mut cursor, list.len(bad), 14) != Error(Utf8(field: 14, at: 1)) {
+            return Error("invalid UTF-8 string payload was not refused with Utf8")
+        }
+        // The exact same payload is valid in a bytes field.
+        cursor = 0
+        let expected_slice = list.slice(bad, 1, list.len(bad))
+        if proto.read_bytes(bad, mut cursor, list.len(bad)) != Ok(clone(expected_slice)) {
+            return Error("bytes field did not preserve raw non-UTF-8 octets")
+        }
+    }
+    // Valid 1-, 2-, 3-, and 4-byte UTF-8 sequence.
+    let mut text_wire: Bytes = list.new()
+    proto.write_string(mut text_wire, 14, "A\u{00e9}\u{2600}\u{1f680}")
+    cursor = 0
+    if read_tag(text_wire, mut cursor, list.len(text_wire)) != Ok((14u32, Len)) {
+        return Error("string tag mismatch")
+    }
+    if proto.read_string(text_wire, mut cursor, list.len(text_wire), 14) != Ok(
+        "A\u{00e9}\u{2600}\u{1f680}") || cursor != list.len(text_wire) {
+        return Error("valid multi-byte UTF-8 string did not round-trip")
+    }
+    Ok(())
+}
+
+@test
+pub fn conformance_packed_unpacked_premature_eof_and_limits() -> Result[(), String] {
+    // Interleaved packed and unpacked repeated sint32 wire decoding (field 2).
+    // Tag 2 Varint = 0x10, Tag 2 Len = 0x12.
+    // Unpacked(-1 -> 0x01), Packed([1 -> 0x02, -2 -> 0x03]), empty Packed([]), Unpacked(4 -> 0x08).
+    let interleaved = b"\x10\x01\x12\x02\x02\x03\x12\x00\x10\x08"
+    let end = list.len(interleaved)
+    let mut cursor: u64 = 0
+    let mut decoded: List[i32] = list.new()
+    while cursor < end limit end {
+        let (tag, kind) = read_tag(interleaved, mut cursor, end) ?=> |_| "tag"
+        if tag != 2 {
+            return Error("unexpected field tag")
+        }
+        if kind == Len {
+            let stop = length_end(interleaved, mut cursor, end) ?=> |_| "packed len"
+            while cursor < stop limit stop {
+                list.push(mut decoded, proto.read_sint32(interleaved, mut cursor,
+                    stop) ?=> |_| "packed sint32")
+            }
+        } else if kind == Varint {
+            list.push(mut decoded, proto.read_sint32(interleaved, mut cursor,
+                end) ?=> |_| "unpacked sint32")
+        } else {
+            return Error("unexpected wire kind")
+        }
+    }
+    let mut expected: List[i32] = list.new()
+    list.push(mut expected, -1i32)
+    list.push(mut expected, 1i32)
+    list.push(mut expected, -2i32)
+    list.push(mut expected, 4i32)
+    if decoded != expected {
+        return Error("interleaved packed/unpacked sint32 decoding disagreed with protobuf spec")
+    }
+    // Premature EOF inside packed fixed32 (3 bytes), packed fixed64 (7 bytes), packed varint (0x80).
+    let bad_packed_i32 = b"\x03abc"
+    cursor = 0
+    let stop32 = length_end(bad_packed_i32, mut cursor, 4) ?=> |_| "stop32"
+    if proto.read_fixed32(bad_packed_i32, mut cursor, stop32) != Error(Truncated(at: 1)) {
+        return Error("truncated packed fixed32 must fail with Truncated")
+    }
+    let bad_packed_i64 = b"\x07abcdefg"
+    cursor = 0
+    let stop64 = length_end(bad_packed_i64, mut cursor, 8) ?=> |_| "stop64"
+    if proto.read_fixed64(bad_packed_i64, mut cursor, stop64) != Error(Truncated(at: 1)) {
+        return Error("truncated packed fixed64 must fail with Truncated")
+    }
+    let bad_packed_v = b"\x01\x80"
+    cursor = 0
+    let stopv = length_end(bad_packed_v, mut cursor, 2) ?=> |_| "stopv"
+    if proto.read_int32(bad_packed_v, mut cursor, stopv) != Error(Truncated(at: 2)) {
+        return Error("truncated packed varint must fail with Truncated")
+    }
+    // Length overrun with u64::MAX must fail cleanly with LengthOverrun without arithmetic overflow.
+    let huge_len = b"\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01x"
+    cursor = 0
+    if length_end(huge_len, mut cursor, list.len(huge_len)) != Error(LengthOverrun(at: 0)) {
+        return Error("u64::MAX length prefix must fail with LengthOverrun")
+    }
+    // Premature EOF on skip for all 4 supported wire types.
+    cursor = 0
+    expect_ok(skip(b"\x80", mut cursor, 1, Varint) == Error(Truncated(at: 1)), "skip varint eof")?
+    cursor = 0
+    expect_ok(skip(b"abcdefg", mut cursor, 7, I64) == Error(Truncated(at: 0)), "skip i64 eof")?
+    cursor = 0
+    expect_ok(skip(b"abc", mut cursor, 3, I32) == Error(Truncated(at: 0)), "skip i32 eof")?
+    cursor = 0
+    expect_ok(skip(b"\x02a", mut cursor, 2, Len) == Error(LengthOverrun(at: 0)),
+        "skip len overrun")?
+    // Message size and nested depth limits: exact boundary succeeds, +1 fails.
+    let lim = proto.Limits(message_max: 4, depth_max: 100)
+    expect_ok(proto.check_range(b"abcd", 0, 4, lim) == Ok(()), "exact message_max")?
+    expect_ok(proto.check_range(b"abcde", 0, 5, lim) == Error(TooLarge(limit: 4)),
+        "message_max + 1")?
+    expect_ok(proto.check_range(b"abcd", 3, 2, lim) == Error(Truncated(at: 3)), "at > end")?
+    expect_ok(proto.check_range(b"abcd", 0, 5, lim) == Error(Truncated(at: 0)), "end > len")?
+    let mut cur_lim = lim
+    for d in 0u64 .. 100 {
+        cur_lim = proto.descend(cur_lim, d) ?=> |_| "100 levels of nesting must succeed"
+    }
+    match proto.descend(cur_lim, 100) {
+        Error(Depth(at: 100)) => {},
+        _ => return Error("101st nesting level must fail with Depth(at: 100)"),
+    }
+    // map_get returns the last duplicate key entry and None for missing keys.
+    let mut entries: List[(String, i32)] = list.new()
+    list.push(mut entries, ("k", 10i32))
+    list.push(mut entries, ("other", 20i32))
+    list.push(mut entries, ("k", 30i32))
+    let Some(last_k) = proto.map_get(entries, "k") else {
+        return Error("map_get missed existing key")
+    }
+    if last_k != 30i32 {
+        return Error("map_get must implement last-wins lookup")
+    }
+    if let Some(_) = proto.map_get(entries, "missing") {
+        return Error("map_get returned a value for missing key")
+    }
+    Ok(())
+}

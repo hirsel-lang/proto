@@ -1,0 +1,243 @@
+// Conformance and edge-case laws for protoc-gen-hirsel (descriptor wire parsing,
+// proto3 schema validation, name escaping/collision refusal, mutual recursion,
+// packed/unpacked options, enums with aliases/Unrecognized, and gRPC stubs).
+fn make_field(name: String, number: u32, label: u32, kind: u32, target: String, oneof: Option[u32],
+    optional: bool, packed: Option[bool]) -> descriptor.Field {
+    descriptor.Field(raw_name: string.from(name), number: number, kind: kind, label: label,
+        target: string.from(target), oneof: oneof, optional: optional, packed: packed)
+}
+
+fn empty_file(path: String, pkg: String, syntax: String) -> descriptor.File {
+    descriptor.File(path: string.from(path), package_name: string.from(pkg), syntax: string.from(
+        syntax), messages: list.new(), enums: list.new(), services: list.new())
+}
+
+fn request_for(parameter: String, target: String, take file: descriptor.File) ->
+    descriptor.Request {
+    let mut targets: List[String] = list.new()
+    list.push(mut targets, string.from(target))
+    let mut files: List[descriptor.File] = list.new()
+    list.push(mut files, take file)
+    descriptor.Request(targets: take targets, parameter: string.from(parameter), files: take files)
+}
+
+fn has_substring(haystack: String, needle: String) -> bool {
+    let h = string.as_bytes(haystack)
+    let n = string.as_bytes(needle)
+    let hlen = list.len(h)
+    let nlen = list.len(n)
+    if nlen == 0 {
+        return true
+    }
+    if nlen > hlen {
+        return false
+    }
+    for i in 0u64 .. hlen - nlen + 1 {
+        if list.slice(h, i, i + nlen) == n {
+            return true
+        }
+    }
+    false
+}
+
+@test
+pub fn protoc_gen_descriptor_wire_limits_and_refusals() -> Result[(), String] {
+    // Nested DescriptorProto inside FileDescriptorProto inside CodeGeneratorRequest:
+    // field 15 (file) -> field 4 (message) -> field 3 (nested message) -> field 3 (nested).
+    let mut leaf: Bytes = list.new()
+    proto.write_string(mut leaf, 1, "Leaf")
+    let mut mid: Bytes = list.new()
+    proto.write_string(mut mid, 1, "Mid")
+    proto.write_bytes(mut mid, 3, leaf)
+    let mut top: Bytes = list.new()
+    proto.write_string(mut top, 1, "Top")
+    proto.write_bytes(mut top, 3, mid)
+    let mut fdp: Bytes = list.new()
+    proto.write_string(mut fdp, 1, "deep.proto")
+    proto.write_string(mut fdp, 12, "proto3")
+    proto.write_bytes(mut fdp, 4, top)
+    let mut req: Bytes = list.new()
+    proto.write_string(mut req, 1, "deep.proto")
+    proto.write_bytes(mut req, 15, fdp)
+    // Depth 3 is needed (file=1, top=2, mid=3, leaf=4 -> depth_max=3 must fail on leaf).
+    match descriptor.read_request(req, proto.Limits(message_max: 4096, depth_max: 3)) {
+        Error(Depth(at: _)) => {},
+        _ => return Error("nested DescriptorProto exceeding depth_max must fail with Depth"),
+    }
+    // Depth 4 succeeds and recovers the nested message tree.
+    let parsed = descriptor.read_request(req, proto.Limits(message_max: 4096,
+        depth_max: 4)) ?=> |_| "exact depth_max=4 must succeed"
+    if list.len(parsed.files) != 1 ||
+        parsed.files[0].messages[0].messages[0].messages[0].raw_name != "Leaf" {
+        return Error("decoded nested DescriptorProto lost leaf name")
+    }
+    // Message size cap refusal.
+    match descriptor.read_request(req, proto.Limits(message_max: list.len(req) - 1,
+        depth_max: 16)) {
+        Error(TooLarge(limit: _)) => {},
+        _ => return Error("oversized CodeGeneratorRequest must fail with TooLarge"),
+    }
+    // Wrong wire type on field 1 (file_to_generate expects Len, given Varint).
+    match descriptor.read_request(b"\x08\x01", proto.defaults()) {
+        Error(BadTag(at: _)) => {},
+        _ => return Error("wrong wire type on descriptor string field must fail with BadTag"),
+    }
+    // Invalid UTF-8 in descriptor string field.
+    match descriptor.read_request(b"\x0a\x02\xc0\xaf", proto.defaults()) {
+        Error(Utf8(field: 1, at: 2)) => {},
+        _ => return Error("invalid UTF-8 in descriptor string must fail with Utf8"),
+    }
+    // Truncated single-field request at every strict non-empty prefix must fail cleanly.
+    let mut only_fdp: Bytes = list.new()
+    proto.write_bytes(mut only_fdp, 15, fdp)
+    for cut in 1u64 .. list.len(only_fdp) {
+        if let Ok(_) = descriptor.read_request(list.slice(only_fdp, 0, cut), proto.defaults()) {
+            return Error("truncated CodeGeneratorRequest was accepted")
+        }
+    }
+    Ok(())
+}
+
+@test
+pub fn protoc_gen_rejects_invalid_schemas_paths_and_collisions() -> Result[(), String] {
+    // Unsupported syntax: proto2, empty, editions.
+    for bad_syntax in["proto2", "", "editions"] {
+        let req = request_for("", "bad.proto", empty_file("bad.proto", "demo", bad_syntax))
+        if let Ok(_) = generator.generate(req) {
+            return Error("non-proto3 syntax must be rejected")
+        }
+    }
+    // Unsupported generator option.
+    let opt_req = request_for("json", "ok.proto", empty_file("ok.proto", "demo", "proto3"))
+    match generator.generate(opt_req) {
+        Error(msg) if has_substring(msg, "unsupported Hirsel generator option: json") => {},
+        _ => return Error("unsupported generator option must report explicit error"),
+    }
+    // Unsafe / invalid output paths (traversal, absolute, non-.proto, empty segment).
+    for bad_path in["../evil.proto", "/abs.proto", "a//b.proto", "a/./b.proto", "schema.txt"] {
+        let req = request_for("", string.from(bad_path), empty_file(string.from(bad_path), "demo",
+            "proto3"))
+        if let Ok(_) = generator.generate(req) {
+            return Error("unsafe or non-.proto file path must be rejected")
+        }
+    }
+    // Missing target descriptor.
+    let missing_req = request_for("", "ghost.proto", empty_file("real.proto", "demo", "proto3"))
+    if let Ok(_) = generator.generate(missing_req) {
+        return Error("request for missing target file must fail")
+    }
+    // Proto3 enum without 0 as first value must fail.
+    let mut bad_enum_file = empty_file("e.proto", "demo", "proto3")
+    let mut vals: List[descriptor.EnumValue] = list.new()
+    list.push(mut vals, descriptor.EnumValue(raw_name: "ONE", number: 1))
+    list.push(mut bad_enum_file.enums, descriptor.Enum(raw_name: "Bad", values: take vals))
+    if let Ok(_) = generator.generate(request_for("", "e.proto", take bad_enum_file)) {
+        return Error("proto3 enum whose first value is not 0 must be rejected")
+    }
+    // Duplicate field numbers, LABEL_REQUIRED (2), group field kind (10), keyword field collision.
+    let mut bad_fields: List[descriptor.Field] = list.new()
+    list.push(mut bad_fields, make_field("a", 1, 1, 5, "", None, false, None))
+    list.push(mut bad_fields, make_field("b", 1, 1, 5, "", None, false, None))
+    let mut dup_file = empty_file("dup.proto", "demo", "proto3")
+    list.push(mut dup_file.messages, descriptor.Message(raw_name: "Dup", fields: take bad_fields,
+        messages: list.new(), enums: list.new(), groups: list.new(), map_entry: false))
+    if let Ok(_) = generator.generate(request_for("", "dup.proto", take dup_file)) {
+        return Error("duplicate field number must be rejected")
+    }
+    let mut req_label_file = empty_file("req.proto", "demo", "proto3")
+    let mut rf: List[descriptor.Field] = list.new()
+    list.push(mut rf, make_field("x", 1, 2, 5, "", None, false, None))
+    list.push(mut req_label_file.messages, descriptor.Message(raw_name: "Req", fields: take rf,
+        messages: list.new(), enums: list.new(), groups: list.new(), map_entry: false))
+    if let Ok(_) = generator.generate(request_for("", "req.proto", take req_label_file)) {
+        return Error("proto2 LABEL_REQUIRED field must be rejected")
+    }
+    let mut group_file = empty_file("grp.proto", "demo", "proto3")
+    let mut gf: List[descriptor.Field] = list.new()
+    list.push(mut gf, make_field("g", 1, 1, 10, ".demo.G", None, false, None))
+    list.push(mut group_file.messages, descriptor.Message(raw_name: "HasGroup", fields: take gf,
+        messages: list.new(), enums: list.new(), groups: list.new(), map_entry: false))
+    if let Ok(_) = generator.generate(request_for("", "grp.proto", take group_file)) {
+        return Error("group field kind 10 must be rejected")
+    }
+    // Escaped keyword collision: `type` -> `type_` collides with explicit `type_`.
+    let mut kw_file = empty_file("kw.proto", "demo", "proto3")
+    let mut kf: List[descriptor.Field] = list.new()
+    list.push(mut kf, make_field("type", 1, 1, 5, "", None, false, None))
+    list.push(mut kf, make_field("type_", 2, 1, 5, "", None, false, None))
+    list.push(mut kw_file.messages, descriptor.Message(raw_name: "Kw", fields: take kf,
+        messages: list.new(), enums: list.new(), groups: list.new(), map_entry: false))
+    if let Ok(_) = generator.generate(request_for("", "kw.proto", take kw_file)) {
+        return Error("escaped keyword field name collision must be rejected")
+    }
+    // Nested message collision: .demo.AB vs .demo.A.B.
+    let mut col_file = empty_file("col.proto", "demo", "proto3")
+    list.push(mut col_file.messages, descriptor.Message(raw_name: "AB", fields: list.new(),
+        messages: list.new(), enums: list.new(), groups: list.new(), map_entry: false))
+    let mut nested_b: List[descriptor.Message] = list.new()
+    list.push(mut nested_b, descriptor.Message(raw_name: "B", fields: list.new(),
+        messages: list.new(), enums: list.new(), groups: list.new(), map_entry: false))
+    list.push(mut col_file.messages, descriptor.Message(raw_name: "A", fields: list.new(),
+        messages: take nested_b, enums: list.new(), groups: list.new(), map_entry: false))
+    match generator.generate(request_for("", "col.proto", take col_file)) {
+        Error(msg) if has_substring(msg, "generated name collision") => {},
+        _ => return Error("flattened nested message collision must be rejected"),
+    }
+    Ok(())
+}
+
+@test
+pub fn protoc_gen_edge_case_emission_mutual_recursion_aliases_and_grpc() -> Result[(), String] {
+    let mut file = empty_file("edge.proto", "edge.v1", "proto3")
+    // Enum with `Unrecognized` value (must escape to `Unrecognized_`) and alias `ZERO_ALIAS`.
+    let mut ev: List[descriptor.EnumValue] = list.new()
+    list.push(mut ev, descriptor.EnumValue(raw_name: "Unrecognized", number: 0))
+    list.push(mut ev, descriptor.EnumValue(raw_name: "ZERO_ALIAS", number: 0))
+    list.push(mut ev, descriptor.EnumValue(raw_name: "NEG", number: -1))
+    list.push(mut file.enums, descriptor.Enum(raw_name: "Status", values: take ev))
+    // Mutually recursive messages Alpha <-> Beta plus packed=false vs default packed=true.
+    let mut af: List[descriptor.Field] = list.new()
+    list.push(mut af, make_field("beta", 1, 1, 11, ".edge.v1.Beta", None, false, None))
+    list.push(mut af, make_field("packed_nums", 2, 3, 5, "", None, false, None))
+    list.push(mut af, make_field("unpacked_nums", 3, 3, 5, "", None, false, Some(false)))
+    list.push(mut af, make_field("match", 4, 1, 9, "", None, true, None))
+    list.push(mut file.messages, descriptor.Message(raw_name: "Alpha", fields: take af,
+        messages: list.new(), enums: list.new(), groups: list.new(), map_entry: false))
+    let mut bf: List[descriptor.Field] = list.new()
+    list.push(mut bf, make_field("alpha", 1, 1, 11, ".edge.v1.Alpha", None, false, None))
+    list.push(mut file.messages, descriptor.Message(raw_name: "Beta", fields: take bf,
+        messages: list.new(), enums: list.new(), groups: list.new(), map_entry: false))
+    // Service with all 4 streaming combinations.
+    let mut methods: List[descriptor.Method] = list.new()
+    list.push(mut methods, descriptor.Method(raw_name: "Unary", input: ".edge.v1.Alpha",
+        output: ".edge.v1.Beta", client_streaming: false, server_streaming: false))
+    list.push(mut methods, descriptor.Method(raw_name: "ServerStream", input: ".edge.v1.Alpha",
+        output: ".edge.v1.Beta", client_streaming: false, server_streaming: true))
+    list.push(mut methods, descriptor.Method(raw_name: "ClientStream", input: ".edge.v1.Alpha",
+        output: ".edge.v1.Beta", client_streaming: true, server_streaming: false))
+    list.push(mut methods, descriptor.Method(raw_name: "Bidi", input: ".edge.v1.Alpha",
+        output: ".edge.v1.Beta", client_streaming: true, server_streaming: true))
+    list.push(mut file.services, descriptor.Service(raw_name: "Echo", methods: take methods))
+    let files = generator.generate(request_for("grpc", "edge.proto", take file)) ?=> |e| e
+    if list.len(files) != 1 || files[0].path != "edge.hirsel" {
+        return Error("expected one generated edge.hirsel output")
+    }
+    let code = files[0].content
+    if !has_substring(code, "Unrecognized(i32) | Unrecognized_ | NEG") || !has_substring(code,
+        "pub const ZERO_ALIAS: Status = Unrecognized_") {
+        return Error("enum Unrecognized escaping or alias emission failed")
+    }
+    if !has_substring(code, "beta: Option[Box[Beta]]") || !has_substring(code,
+        "alpha: Option[Box[Alpha]]") {
+        return Error("mutually recursive messages must both be boxed")
+    }
+    if !has_substring(code, "match_: Option[String]") {
+        return Error("keyword-named proto3 optional field was not escaped")
+    }
+    if !has_substring(code, "pub fn echo_dispatch[S]") || !has_substring(code,
+        "pub fn echo_bidi_send(") || !has_substring(code, "pub fn echo_client_stream_finish(") ||
+        !has_substring(code, "pub fn echo_server_stream_next(") {
+        return Error("gRPC service codegen missed expected streaming helpers")
+    }
+    Ok(())
+}

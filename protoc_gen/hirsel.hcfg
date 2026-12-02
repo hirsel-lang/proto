@@ -10,4 +10,6 @@ pkg_v1.Package(
         ("proto", Path(package: "hirsel.ai/proto", major: 1, path: "../proto", authority: [])),
     ],
     program: Some(Program(grants: Some([Stdin, Stdout]))),
+    tests: Some(Tests(sources: [("gen_laws.hirsel", "tests")], root_limit: Some(67108864),
+        grants: [], runs: [])),
 )

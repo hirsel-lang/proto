@@ -15,22 +15,30 @@ fn boundary_of(b: Bytes, end: u64) -> u64 {
     std.order.min(end, list.len(b))
 }
 
+const VARINT: bitpack.VarintPolicy = bitpack.VarintPolicy(max_octets: 10,
+    max_value: 0xffffffffffffffffu64, minimal: false)
+
 pub fn read_varint(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
-    let boundary = boundary_of(b, end)
-    if at >= boundary {
-        return Error(Truncated(at: at))
-    }
-    let input = list.slice(b, at, boundary)
-    let mut reader = bitpack.byte_reader(input)
-    let decoded = bitpack.br_read_uleb128(mut reader)
-    at += bitpack.br_pos(reader)
+    let mut r = bitpack.cursor(b, at, boundary_of(b, end)) ?=> |_| Truncated(at: at)
+    let decoded = bitpack.take_uleb128(mut r, VARINT)
     match decoded {
-        Ok(value) => Ok(value),
-        Error(Overflow) => {
-            at -= 1
-            Error(VarintOverflow(at: at))
+        Ok(value) => {
+            at = bitpack.position(r)
+            Ok(value)
         },
-        Error(_) => Error(Truncated(at: at)),
+        Error(ValueOverflow(bad)) => {
+            at = bad + 1
+            Error(VarintOverflow(at: bad))
+        },
+        Error(OctetLimit(bad)) => {
+            at = bad + 1
+            Error(VarintOverflow(at: bad))
+        },
+        Error(MissingOctet(missing)) => {
+            at = missing
+            Error(Truncated(at: missing))
+        },
+        Error(NonMinimal(bad)) => Error(VarintOverflow(at: bad)),
     }
 }
 
@@ -62,26 +70,19 @@ pub fn length_end(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
     Ok(at + n)
 }
 
-fn require(b: Bytes, at: u64, end: u64, n: u64) -> Result[(), Error] {
-    let boundary = boundary_of(b, end)
-    if at > boundary || n > boundary - at {
-        return Error(Truncated(at: at))
-    }
-    Ok(())
+fn read_fixed[T: integer](b: Bytes, mut at: u64, end: u64) -> Result[T, Error] {
+    let mut r = bitpack.cursor(b, at, boundary_of(b, end)) ?=> |_| Truncated(at: at)
+    let value: T = bitpack.take_le(mut r) ?=> |short| Truncated(at: short.at)
+    at = bitpack.position(r)
+    Ok(value)
 }
 
 pub fn read_fixed32(b: Bytes, mut at: u64, end: u64) -> Result[u32, Error] {
-    require(b, at, end, 4)?
-    let value: u32 = list.word_le(b, at)
-    at += 4
-    Ok(value)
+    read_fixed(b, mut at, end)
 }
 
 pub fn read_fixed64(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
-    require(b, at, end, 8)?
-    let value: u64 = list.word_le(b, at)
-    at += 8
-    Ok(value)
+    read_fixed(b, mut at, end)
 }
 
 pub fn skip(b: Bytes, mut at: u64, end: u64, t: WireType) -> Result[(), Error] {
@@ -104,9 +105,8 @@ pub fn skip(b: Bytes, mut at: u64, end: u64, t: WireType) -> Result[(), Error] {
 }
 
 pub fn put_varint(mut out: Bytes, x: u64) {
-    let mut writer = bitpack.byte_writer_on(core.replace(mut out, list.new()))
-    bitpack.bw_put_uleb128(mut writer, x)
-    out = bitpack.bw_finish(take writer)
+    list.reserve(mut out, varint_len(x))
+    result.unwrap(bitpack.put_uleb128(mut out, x, VARINT))
 }
 
 pub fn put_tag(mut out: Bytes, field: u32, t: WireType) {
@@ -129,8 +129,7 @@ pub fn put_fixed64(mut out: Bytes, x: u64) {
 }
 
 pub fn varint_len(x: u64) -> u64 {
-    let significant: u32 = 64 - int.leading_zeros(x | 1)
-    int.widen((significant + 6) / 7)
+    result.unwrap(bitpack.uleb128_len(x, VARINT))
 }
 
 pub fn zigzag32(x: i32) -> u32 {

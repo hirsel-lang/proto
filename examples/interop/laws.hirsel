@@ -36,7 +36,7 @@ pub fn generated_map_preserves_duplicate_order() -> Result[(), String] {
     let Some(last) = proto.map_get(value.values, "x") else {
         return Error("missing map key")
     }
-    if list.len(value.values) != 2 || value.values[0].1 .x != 1 || last.x != 0 || last.y != 2 {
+    if list.len(value.values) != 2 || value.values[0].1.x != 1 || last.x != 0 || last.y != 2 {
         return Error("duplicate keys must remain separate with last-wins lookup")
     }
     let mut encoded: Bytes = list.new()

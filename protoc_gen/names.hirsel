@@ -38,7 +38,7 @@ pub fn valid(value: String) -> bool {
 }
 
 pub fn escaped(value: String) -> String {
-    for reserved in[
+    for reserved in [
         "as",
         "break",
         "bound",

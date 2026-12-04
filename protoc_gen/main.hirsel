@@ -20,8 +20,8 @@ fn request_bytes(input: Stdin) -> Result[Bytes, Exit] waits {
 
 pub fn main(input: Stdin, output: Stdout) -> Result[(), Exit] waits {
     let payload = request_bytes(input)?
-    let parsed = descriptor.read_request(payload, proto.Limits(message_max: REQUEST_LIMIT,
-        depth_max: 100)) ?=> |_| Exit(status: 4)
+    let parsed = descriptor.read_request(payload,
+        proto.Limits(message_max: REQUEST_LIMIT, depth_max: 100)) ?=> |_| Exit(status: 4)
     let mut response: Bytes = list.new()
     proto.wire.put_tag(mut response, 2, Varint)
     proto.wire.put_varint(mut response, 1)

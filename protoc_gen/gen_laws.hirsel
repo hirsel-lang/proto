@@ -8,8 +8,8 @@ fn make_field(name: String, number: u32, label: u32, kind: u32, target: String, 
 }
 
 fn empty_file(path: String, pkg: String, syntax: String) -> descriptor.File {
-    descriptor.File(path: string.from(path), package_name: string.from(pkg), syntax: string.from(
-        syntax), messages: list.new(), enums: list.new(), services: list.new())
+    descriptor.File(path: string.from(path), package_name: string.from(pkg),
+        syntax: string.from(syntax), messages: list.new(), enums: list.new(), services: list.new())
 }
 
 fn request_for(parameter: String, target: String, take file: descriptor.File) ->
@@ -101,7 +101,7 @@ pub fn protoc_gen_descriptor_wire_limits_and_refusals() -> Result[(), String] {
 @test
 pub fn protoc_gen_rejects_invalid_schemas_paths_and_collisions() -> Result[(), String] {
     // Unsupported syntax: proto2, empty, editions.
-    for bad_syntax in["proto2", "", "editions"] {
+    for bad_syntax in ["proto2", "", "editions"] {
         let req = request_for("", "bad.proto", empty_file("bad.proto", "demo", bad_syntax))
         if let Ok(_) = generator.generate(req) {
             return Error("non-proto3 syntax must be rejected")
@@ -114,9 +114,9 @@ pub fn protoc_gen_rejects_invalid_schemas_paths_and_collisions() -> Result[(), S
         _ => return Error("unsupported generator option must report explicit error"),
     }
     // Unsafe / invalid output paths (traversal, absolute, non-.proto, empty segment).
-    for bad_path in["../evil.proto", "/abs.proto", "a//b.proto", "a/./b.proto", "schema.txt"] {
-        let req = request_for("", string.from(bad_path), empty_file(string.from(bad_path), "demo",
-            "proto3"))
+    for bad_path in ["../evil.proto", "/abs.proto", "a//b.proto", "a/./b.proto", "schema.txt"] {
+        let req = request_for("", string.from(bad_path),
+            empty_file(string.from(bad_path), "demo", "proto3"))
         if let Ok(_) = generator.generate(req) {
             return Error("unsafe or non-.proto file path must be rejected")
         }

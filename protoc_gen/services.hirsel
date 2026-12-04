@@ -165,8 +165,8 @@ fn emit_dispatch_arm(mut out: String, n: Names, method: descriptor.Method) {
 fn resolve(index: schema.Index, full: String, use_site: String, owner: String) -> Result[(String,
     String), String] {
     let Some(item) = schema.message(index, full) else {
-        return Error(names.join(names.join("unknown message type ", full), names.join(" in ",
-            owner)))
+        return Error(
+            names.join(names.join("unknown message type ", full), names.join(" in ", owner)))
     }
     Ok((names.qualified(item.module_out, use_site, item.name_out), names.qualified(item.module_out,
         use_site, names.snake(item.name_out))))
@@ -187,7 +187,7 @@ pub fn emit(mut out: String, mut index: schema.Index, package_name: String, modu
     let handlers = names.join(service.raw_name, "Handlers")
     let service_fn = names.snake(service.raw_name)
     schema.reserve_name(mut index.output_names, module_out, handlers, full)?
-    for suffix in["_dispatch", "_register"] {
+    for suffix in ["_dispatch", "_register"] {
         schema.reserve_name(mut index.function_names, module_out, names.join(service_fn, suffix),
             full)?
     }
@@ -199,7 +199,7 @@ pub fn emit(mut out: String, mut index: schema.Index, package_name: String, modu
         }
         let field = names.snake(method.raw_name)
         let stub = names.join(names.join(service_fn, "_"), field)
-        for suffix in["", "_next", "_send", "_finish", "_receive", "_reply"] {
+        for suffix in ["", "_next", "_send", "_finish", "_receive", "_reply"] {
             schema.reserve_name(mut index.function_names, module_out, names.join(stub, suffix),
                 method_full)?
         }
@@ -208,8 +208,8 @@ pub fn emit(mut out: String, mut index: schema.Index, package_name: String, modu
         let path = names.join(names.join(names.join("/", full), "/"), method.raw_name)
         list.push(mut plan, Names(stub: take stub, field: take field, path: take path,
             request: take request, request_fn: take request_fn, response: take response,
-            response_fn: take response_fn, handlers: string.from(handlers), service_fn: string.from(
-            service_fn)))
+            response_fn: take response_fn, handlers: string.from(handlers),
+            service_fn: string.from(service_fn)))
     }
     let head = Names(stub: "", field: "", path: "", request: "", request_fn: "", response: "",
         response_fn: "", handlers: take handlers, service_fn: take service_fn)

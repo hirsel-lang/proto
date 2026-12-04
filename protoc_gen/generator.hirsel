@@ -246,8 +246,8 @@ pub fn generate(request: descriptor.Request) -> Result[List[File], String] {
             continue
         }
         if source.syntax != "proto3" {
-            return Error(names.join(names.join("unsupported syntax ", source.syntax), names.join(
-                " in ", source.path)))
+            return Error(names.join(names.join("unsupported syntax ", source.syntax),
+                names.join(" in ", source.path)))
         }
         if !valid_path(source.path) {
             return Error(names.join("invalid proto file path ", source.path))
@@ -275,12 +275,12 @@ pub fn generate(request: descriptor.Request) -> Result[List[File], String] {
         }
         if with_grpc {
             for service in source.services {
-                services.emit(mut content, mut index, source.package_name, names.module_name(
-                    source.package_name), service)?
+                services.emit(mut content, mut index, source.package_name,
+                    names.module_name(source.package_name), service)?
             }
         }
-        list.push(mut result_files, File(path: take out_path, content: indent(string.trim_ascii(
-            content))))
+        list.push(mut result_files,
+            File(path: take out_path, content: indent(string.trim_ascii(content))))
     }
     if map.len(targets) != 0 {
         return Error("missing file descriptor for a requested file")

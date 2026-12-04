@@ -51,16 +51,18 @@ fn resolve(index: schema.Index, owner: schema.Message, source: descriptor.Field,
         let Some(target) = schema.message(index, source.target) else {
             return Error(names.join("missing proto3 message ", source.target))
         }
-        return Ok(Atom(kind: kind, type_name: names.qualified(target.module_out, owner.module_out,
-            target.name_out), codec: names.qualified(target.module_out, owner.module_out,
+        return Ok(Atom(kind: kind,
+            type_name: names.qualified(target.module_out, owner.module_out, target.name_out),
+            codec: names.qualified(target.module_out, owner.module_out,
             names.snake(target.name_out)), wire_name: "Len", boxed: boxed))
     }
     if kind == 14 {
         let Some(target) = schema.enumeration(index, source.target) else {
             return Error(names.join("missing proto3 enum ", source.target))
         }
-        return Ok(Atom(kind: kind, type_name: names.qualified(target.module_out, owner.module_out,
-            target.name_out), codec: names.qualified(target.module_out, owner.module_out,
+        return Ok(Atom(kind: kind,
+            type_name: names.qualified(target.module_out, owner.module_out, target.name_out),
+            codec: names.qualified(target.module_out, owner.module_out,
             names.snake(target.name_out)), wire_name: "Varint", boxed: false))
     }
     let (take type_name, take codec, take wire_name) = scalar(kind)

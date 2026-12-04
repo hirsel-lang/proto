@@ -10,9 +10,9 @@ fn expect_ok(ok: bool, msg: String) -> Result[(), String] {
 @test
 pub fn conformance_varint_canonical_overlong_and_overflow() -> Result[(), String] {
     // Canonical varint boundaries: 0, 127, 128, 16383, 16384, u32::MAX, i64::MIN, u64::MAX.
-    let values: Inline[u64, 8] =[0u64, 127u64, 128u64, 16383u64, 16384u64, 0xffffffffu64,
+    let values: Inline[u64, 8] = [0u64, 127u64, 128u64, 16383u64, 16384u64, 0xffffffffu64,
         0x8000000000000000u64, 0xffffffffffffffffu64]
-    let expected_wire: Inline[Bytes, 8] =[
+    let expected_wire: Inline[Bytes, 8] = [
         b"\x00",
         b"\x7f",
         b"\x80\x01",
@@ -56,7 +56,7 @@ pub fn conformance_varint_canonical_overlong_and_overflow() -> Result[(), String
         return Error("valid 10-byte overlong one varint was not accepted")
     }
     // Overflow: 10th byte with bit >= 1 set, or 11-byte varint (continuation bit set on 10th byte).
-    let overflows: Inline[Bytes, 5] =[
+    let overflows: Inline[Bytes, 5] = [
         b"\x80\x80\x80\x80\x80\x80\x80\x80\x80\x02",
         b"\x80\x80\x80\x80\x80\x80\x80\x80\x80\x7f",
         b"\xff\xff\xff\xff\xff\xff\xff\xff\xff\x02",
@@ -98,7 +98,7 @@ pub fn conformance_illegal_tags_groups_and_unknown_wire_types() -> Result[(), St
     }
     // TestUnmatchedGroup / Hirsel-is-better: proto3 wire runtime explicitly refuses all
     // StartGroup (3) and EndGroup (4) tags with Error(Group).
-    let group_tags: Inline[Bytes, 4] =[b"\x0b", b"\x0c", b"\xcb\x0c", b"\xcc\x0c"]
+    let group_tags: Inline[Bytes, 4] = [b"\x0b", b"\x0c", b"\xcb\x0c", b"\xcc\x0c"]
     for raw in group_tags {
         let mut cursor: u64 = 0
         if read_tag(raw, mut cursor, list.len(raw)) != Error(Group(at: 0)) {
@@ -212,7 +212,7 @@ pub fn conformance_all_scalar_types_and_utf8() -> Result[(), String] {
         return Error("float -0.0 or double -0.125 bit pattern differed")
     }
     // Proto3 UTF-8 string conformance: reject overlong, surrogate, truncated, >U+10FFFF, bare cont.
-    let bad_utf8: Inline[Bytes, 5] =[
+    let bad_utf8: Inline[Bytes, 5] = [
         b"\x02\xc0\xaf",
         b"\x03\xed\xa0\x80",
         b"\x02\xe2\x82",
@@ -262,12 +262,12 @@ pub fn conformance_packed_unpacked_premature_eof_and_limits() -> Result[(), Stri
         if kind == Len {
             let stop = length_end(interleaved, mut cursor, end) ?=> |_| "packed len"
             while cursor < stop limit stop {
-                list.push(mut decoded, proto.read_sint32(interleaved, mut cursor,
-                    stop) ?=> |_| "packed sint32")
+                list.push(mut decoded,
+                    proto.read_sint32(interleaved, mut cursor, stop) ?=> |_| "packed sint32")
             }
         } else if kind == Varint {
-            list.push(mut decoded, proto.read_sint32(interleaved, mut cursor,
-                end) ?=> |_| "unpacked sint32")
+            list.push(mut decoded,
+                proto.read_sint32(interleaved, mut cursor, end) ?=> |_| "unpacked sint32")
         } else {
             return Error("unexpected wire kind")
         }

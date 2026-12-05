@@ -72,6 +72,7 @@ generator = (
     exports("descriptor", "read_request")
     | exports("fields", "default_atom default_field field_type group_type packable payload_type plan")
     | exports("generator", "generate")
+    | exports("layout", "canonical")
     | exports("names", "camel escaped join module_name qualified signed snake unsigned valid")
     | exports("schema", "build enumeration message recursive reserve_name")
     | exports("services", "emit")

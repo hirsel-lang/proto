@@ -161,9 +161,9 @@ fn packed_field(mut out: String, atom: fields.Atom, item: String, field: String,
     if atom.wire_name == "Varint" {
         string.push(mut out, "let mut _pb_packed_len: u64 = 0\nfor _pb_v in ")
         string.push(mut out, item)
-        string.push(mut out, " { _pb_packed_len += ")
+        string.push(mut out, " {\n_pb_packed_len += ")
         string.push(mut out, amount(atom, "_pb_v"))
-        string.push(mut out, " }\n")
+        string.push(mut out, "\n}\n")
     } else {
         string.push(mut out, "let _pb_packed_len = list.len(")
         string.push(mut out, item)

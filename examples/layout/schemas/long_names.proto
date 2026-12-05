@@ -1,0 +1,43 @@
+// Identifiers long enough that every generated declaration, call, pattern and
+// type list overflows the printer's 100-column line and wraps.
+syntax = "proto3";
+
+package hirsel.layout.extremely_long_package_name_for_wrapping_generated_identifiers.v1;
+
+enum AnEnumerationWhoseNameIsLongEnoughToPushEveryGeneratedLineFarPastTheColumnLimit {
+  AN_ENUMERATION_VALUE_WHOSE_NAME_IS_LONG_ENOUGH_TO_OVERFLOW_ON_ITS_OWN_UNSPECIFIED = 0;
+  AN_ENUMERATION_VALUE_WITH_A_NEGATIVE_NUMBER_THAT_MUST_STILL_PRINT_CANONICALLY = -2147483648;
+  ANOTHER_ENUMERATION_VALUE_WHOSE_NAME_IS_LONG_ENOUGH_TO_OVERFLOW_ON_ITS_OWN = 2147483647;
+  SHORT = 1;
+}
+
+message AMessageWhoseNameIsLongEnoughThatItsDecodeSignatureCannotFitOnOneLine {
+  message ANestedMessageWhoseFlattenedNameIsLongerThanTheWholeLineWidthOfTheFormatter {
+    repeated sint64 a_repeated_packed_field_with_an_unreasonably_long_name_for_wrapping = 1;
+    repeated fixed32 a_repeated_fixed_width_field_with_an_unreasonably_long_name = 2;
+    AMessageWhoseNameIsLongEnoughThatItsDecodeSignatureCannotFitOnOneLine recursive_back_reference_field = 3;
+  }
+  string a_string_field_whose_name_alone_takes_up_most_of_the_available_line_width = 1;
+  map<string, ANestedMessageWhoseFlattenedNameIsLongerThanTheWholeLineWidthOfTheFormatter> a_map_field_from_strings_to_nested_messages_with_long_names = 2;
+  map<int64, AnEnumerationWhoseNameIsLongEnoughToPushEveryGeneratedLineFarPastTheColumnLimit> a_map_from_integers_to_long_enumerations = 3;
+  oneof a_oneof_group_whose_name_is_long_enough_to_overflow_the_generated_record_field {
+    ANestedMessageWhoseFlattenedNameIsLongerThanTheWholeLineWidthOfTheFormatter the_first_oneof_variant_holding_a_nested_message = 4;
+    AnEnumerationWhoseNameIsLongEnoughToPushEveryGeneratedLineFarPastTheColumnLimit the_second_oneof_variant_holding_an_enumeration = 5;
+    bytes the_third_oneof_variant_holding_raw_bytes_with_a_long_name = 6;
+    double the_fourth_oneof_variant_holding_a_double_precision_number = 7;
+  }
+  optional uint64 an_explicitly_optional_unsigned_integer_field_with_a_long_name = 8;
+  repeated AnEnumerationWhoseNameIsLongEnoughToPushEveryGeneratedLineFarPastTheColumnLimit a_repeated_enumeration_field = 9;
+  repeated ANestedMessageWhoseFlattenedNameIsLongerThanTheWholeLineWidthOfTheFormatter a_repeated_message_field = 10;
+  int32 x = 536870911;
+}
+
+message E {}
+
+service AServiceWhoseNameIsLongEnoughThatItsHandlerRecordAndDispatchFunctionsMustWrap {
+  rpc AUnaryMethodWhoseNameIsLongEnoughToOverflowTheClientStubSignatureLine(AMessageWhoseNameIsLongEnoughThatItsDecodeSignatureCannotFitOnOneLine) returns (AMessageWhoseNameIsLongEnoughThatItsDecodeSignatureCannotFitOnOneLine);
+  rpc AServerStreamingMethodWhoseNameIsLongEnoughToOverflowItsStubLine(E) returns (stream AMessageWhoseNameIsLongEnoughThatItsDecodeSignatureCannotFitOnOneLine);
+  rpc AClientStreamingMethodWhoseNameIsLongEnoughToOverflowItsStubLine(stream AMessageWhoseNameIsLongEnoughThatItsDecodeSignatureCannotFitOnOneLine) returns (E);
+  rpc ABidirectionalStreamingMethodWhoseNameIsLongEnoughToOverflowItsStubLine(stream E) returns (stream E);
+  rpc M(E) returns (E);
+}

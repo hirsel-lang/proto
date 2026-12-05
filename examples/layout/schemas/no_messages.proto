@@ -1,0 +1,4 @@
+// A schema with no declarations generates a file with only its header.
+syntax = "proto3";
+
+package hirsel.layout.empty;

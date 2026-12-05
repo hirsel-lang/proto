@@ -101,3 +101,5 @@ python3 tools/check-audit.py audit.json
 The interop job pins protoc and the Python runtime and compares native Hirsel
 outputs with the generated Python codecs. It uses the upstream proto3 conformance
 schema and selected upstream binary inputs for refusal and merge behavior.
+It also checks that `hirsel fmt` leaves the generator's output unchanged for every
+schema under `examples/` and for `hirsel.ai/grpc`'s interop fixtures.

@@ -23,3 +23,9 @@ tar -xOf protobuf.tar.gz \
 fetch https://files.pythonhosted.org/packages/e4/04/d52c7016b04b6c5108f26691f9d33ec82a9b65d041f1a9c771137693d618/protobuf-7.36.2-py3-none-any.whl \
     bdb3a345d48db958e6ce1f18e508beb0cc981d64f24088427549c866cd039f1e protobuf.whl
 unzip -q protobuf.whl -d python
+
+# hirsel.ai/grpc's interop fixtures exercise the generator's gRPC option.
+grpc_commit=cd88c8506f2a71e4e9c45b34234dbc5b49243bd1
+git init -q grpc
+git -C grpc fetch -q --depth 1 https://github.com/hirsel-lang/grpc "$grpc_commit"
+git -C grpc checkout -q FETCH_HEAD

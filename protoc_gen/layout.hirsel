@@ -1,0 +1,669 @@
+// Canonical layout for generated sources. This is the `hirsel fmt` printer of the
+// qualified toolchain (v0.4.4-pre), restricted to the shapes the emitters write.
+// Emitters write one declaration, field, statement, arm or labelled entry per
+// line. This pass indents blocks, collapses empty groups, separates top-level
+// items with one blank line, and wraps lines past 100 columns at the printer's
+// syntactic wrap points. Spacing between tokens is the emitters' own.
+const WIDTH: u64 = 100
+
+const INDENT: u64 = 4
+
+const STATEMENTS: u8 = 0
+
+const ARMS: u8 = 1
+
+const FIELDS: u8 = 2
+
+const ENTRIES: u8 = 3
+
+const EXPR: u8 = 0
+
+const PATTERN: u8 = 1
+
+const TYPE: u8 = 2
+
+const PARAM: u8 = 3
+
+// One emitted line as tokens, with the printer roles the parse assigns to them.
+type Line {
+    text: String,
+    starts: List[u64],
+    ends: List[u64],
+    spaced: List[bool],
+    wrap: List[bool],
+    extent: List[u64],
+    chain_start: List[bool],
+    chain_last: List[bool],
+    separator: List[bool],
+    at: u64,
+}
+
+fn word(c: u8) -> bool {
+    int.is_ascii_alpha(c) || int.is_ascii_digit(c) || c == b'_'
+}
+
+fn punctuation(raw: Bytes, at: u64) -> u64 {
+    let n = list.len(raw)
+    if at + 2 < n && list.slice(raw, at, at + 3) == string.as_bytes("?=>") {
+        return 3
+    }
+    if at + 1 < n {
+        for joined in ["=>", "==", "!=", "->", "+=", "-=", "||", "&&", "<=", ">=", ".."] {
+            if list.slice(raw, at, at + 2) == string.as_bytes(joined) {
+                return 2
+            }
+        }
+    }
+    1
+}
+
+fn tokenize(text: String) -> Line {
+    let raw = string.as_bytes(text)
+    let n = list.len(raw)
+    let mut l = Line(text: string.from(text), starts: list.new(), ends: list.new(),
+        spaced: list.new(), wrap: list.new(), extent: list.new(), chain_start: list.new(),
+        chain_last: list.new(), separator: list.new(), at: 0)
+    let mut at: u64 = 0
+    let mut spaced = false
+    while at < n {
+        let c = raw[at]
+        if c == b' ' {
+            spaced = true
+            at += 1
+            continue
+        }
+        let start = at
+        if c == b'"' || (c == b'b' && at + 1 < n && raw[at + 1] == b'"') {
+            at += if c == b'b' {
+                2
+            } else {
+                1
+            }
+            while at < n && raw[at] != b'"' {
+                at += if raw[at] == 92 {
+                    2
+                } else {
+                    1
+                }
+            }
+            at += 1
+        } else if word(c) {
+            while at < n && word(raw[at]) {
+                at += 1
+            }
+        } else {
+            at += punctuation(raw, at)
+        }
+        list.push(mut l.starts, start)
+        list.push(mut l.ends, at)
+        list.push(mut l.spaced, spaced)
+        list.push(mut l.wrap, false)
+        list.push(mut l.extent, 0)
+        list.push(mut l.chain_start, false)
+        list.push(mut l.chain_last, false)
+        list.push(mut l.separator, false)
+        spaced = false
+    }
+    l
+}
+
+fn is(l: Line, i: u64, t: String) -> bool {
+    i < list.len(l.starts) && string.slice(l.text, l.starts[i], l.ends[i]) == t
+}
+
+fn here(l: Line, t: String) -> bool {
+    is(l, l.at, t)
+}
+
+fn done(l: Line) -> bool {
+    l.at >= list.len(l.starts)
+}
+
+fn skip(mut l: Line) {
+    if !done(l) {
+        l.at += 1
+    }
+}
+
+fn wrap_here(mut l: Line) {
+    if !done(l) {
+        l.wrap[l.at] = true
+    }
+}
+
+fn attached(l: Line) -> bool {
+    !done(l) && !l.spaced[l.at]
+}
+
+// A parenthesis with a top-level comma, or an empty one, is a tuple.
+fn tuple(l: Line) -> bool {
+    let mut depth: u64 = 0
+    let mut i = l.at + 1
+    if is(l, i, ")") {
+        return true
+    }
+    while i < list.len(l.starts) {
+        if is(l, i, "(") || is(l, i, "[") {
+            depth += 1
+        } else if is(l, i, ")") || is(l, i, "]") {
+            if depth == 0 {
+                return false
+            }
+            depth -= 1
+        } else if depth == 0 && is(l, i, ",") {
+            return true
+        }
+        i += 1
+    }
+    false
+}
+
+// A delimited list: every entry may wrap before it. A call's entries also record
+// how many tokens they span, its last entry including the closing parenthesis.
+fn group(mut l: Line, mode: u8, call: bool) {
+    let close = if here(l, "[") {
+        "]"
+    } else {
+        ")"
+    }
+    skip(mut l)
+    if here(l, close) {
+        skip(mut l)
+        return
+    }
+    while !done(l) {
+        let start = l.at
+        l.wrap[start] = true
+        entry(mut l, mode)
+        let end = l.at
+        if here(l, ",") {
+            skip(mut l)
+            if call {
+                l.extent[start] = end - start
+            }
+        } else {
+            if call && here(l, close) {
+                l.extent[start] = end + 1 - start
+            }
+            skip(mut l)
+            return
+        }
+    }
+}
+
+fn entry(mut l: Line, mode: u8) {
+    if mode == PARAM || mode == TYPE {
+        while here(l, "mut") || here(l, "take") {
+            skip(mut l)
+        }
+        if mode == PARAM {
+            skip(mut l)
+            skip(mut l)
+        }
+        ty(mut l)
+        return
+    }
+    if is(l, l.at + 1, ":") {
+        skip(mut l)
+        skip(mut l)
+    }
+    if mode == PATTERN {
+        pattern(mut l)
+    } else {
+        expr(mut l)
+    }
+}
+
+fn binary(l: Line) -> bool {
+    for op in ["+", "-", "*", "/", "%", "==", "!=", "<", ">", "<=", ">=", "||", "&&"] {
+        if here(l, op) {
+            return true
+        }
+    }
+    false
+}
+
+fn assignment(l: Line) -> bool {
+    here(l, "=") || here(l, "+=") || here(l, "-=")
+}
+
+fn expr(mut l: Line) {
+    operand(mut l)
+    while binary(l) {
+        skip(mut l)
+        wrap_here(mut l)
+        operand(mut l)
+    }
+}
+
+fn operand(mut l: Line) {
+    while here(l, "-") || here(l, "!") || here(l, "mut") || here(l, "take") {
+        skip(mut l)
+    }
+    if here(l, "(") {
+        if tuple(l) {
+            group(mut l, EXPR, false)
+        } else {
+            skip(mut l)
+            expr(mut l)
+            skip(mut l)
+        }
+    } else {
+        skip(mut l)
+    }
+    loop {
+        if here(l, ".") {
+            skip(mut l)
+            skip(mut l)
+        } else if here(l, "(") && attached(l) {
+            group(mut l, EXPR, true)
+        } else if here(l, "[") && attached(l) {
+            group(mut l, TYPE, false)
+        } else if here(l, "?") {
+            skip(mut l)
+        } else if here(l, "?=>") {
+            // `e ?=> |p| v`: neither the pattern nor the value starts a wrap.
+            skip(mut l)
+            skip(mut l)
+            pattern(mut l)
+            skip(mut l)
+            expr(mut l)
+            return
+        } else {
+            return
+        }
+    }
+}
+
+fn pattern(mut l: Line) {
+    while here(l, "-") || here(l, "mut") {
+        skip(mut l)
+    }
+    if here(l, "(") {
+        group(mut l, PATTERN, false)
+        return
+    }
+    skip(mut l)
+    while here(l, ".") {
+        skip(mut l)
+        skip(mut l)
+    }
+    if here(l, "(") && attached(l) {
+        group(mut l, PATTERN, false)
+    }
+}
+
+fn ty(mut l: Line) {
+    if here(l, "(") {
+        group(mut l, TYPE, false)
+        return
+    }
+    if here(l, "fn") {
+        skip(mut l)
+        if here(l, "(") {
+            group(mut l, TYPE, false)
+        }
+        result(mut l)
+        return
+    }
+    skip(mut l)
+    while here(l, ".") {
+        skip(mut l)
+        skip(mut l)
+    }
+    if here(l, "[") && attached(l) {
+        group(mut l, TYPE, false)
+    }
+}
+
+fn result(mut l: Line) {
+    if here(l, "->") {
+        skip(mut l)
+        wrap_here(mut l)
+        ty(mut l)
+    }
+    while here(l, "waits") || here(l, "noalloc") {
+        skip(mut l)
+    }
+}
+
+fn variant(mut l: Line) {
+    skip(mut l)
+    if here(l, "(") && attached(l) {
+        group(mut l, TYPE, false)
+    }
+}
+
+// A sum type with several variants fits on its line or puts each on its own line.
+fn variants(mut l: Line) {
+    let first = l.at
+    variant(mut l)
+    let mut chained = false
+    while here(l, "|") {
+        l.separator[l.at] = true
+        skip(mut l)
+        variant(mut l)
+        chained = true
+    }
+    if chained {
+        l.chain_start[first] = true
+        l.chain_last[l.at - 1] = true
+    }
+}
+
+fn declaration(mut l: Line) {
+    if here(l, "pub") {
+        skip(mut l)
+    }
+    if here(l, "fn") {
+        skip(mut l)
+        skip(mut l)
+        if here(l, "[") {
+            group(mut l, TYPE, false)
+        }
+        if here(l, "(") {
+            group(mut l, PARAM, false)
+        }
+        result(mut l)
+    } else if here(l, "type") {
+        skip(mut l)
+        skip(mut l)
+        if here(l, "[") {
+            group(mut l, TYPE, false)
+        }
+        if here(l, ":") {
+            skip(mut l)
+            skip(mut l)
+        }
+        if here(l, "=") {
+            skip(mut l)
+            variants(mut l)
+        }
+    } else if here(l, "const") {
+        skip(mut l)
+        skip(mut l)
+        if here(l, ":") {
+            skip(mut l)
+            ty(mut l)
+        }
+        if here(l, "=") {
+            skip(mut l)
+            wrap_here(mut l)
+            expr(mut l)
+        }
+    }
+}
+
+fn statement(mut l: Line) {
+    if here(l, "let") {
+        skip(mut l)
+        if here(l, "mut") {
+            skip(mut l)
+        }
+        pattern(mut l)
+        if here(l, ":") {
+            skip(mut l)
+            ty(mut l)
+        }
+        if here(l, "=") {
+            skip(mut l)
+            wrap_here(mut l)
+            expr(mut l)
+        }
+    } else if here(l, "if") || here(l, "while") {
+        skip(mut l)
+        if here(l, "let") {
+            // A conditional binding never wraps before its value.
+            skip(mut l)
+            pattern(mut l)
+            skip(mut l)
+        }
+        expr(mut l)
+    } else if here(l, "for") {
+        skip(mut l)
+        pattern(mut l)
+        skip(mut l)
+        expr(mut l)
+    } else if here(l, "match") || here(l, "return") {
+        skip(mut l)
+        expr(mut l)
+    } else if !here(l, "loop") {
+        expr(mut l)
+        if assignment(l) {
+            skip(mut l)
+            wrap_here(mut l)
+            expr(mut l)
+        }
+    }
+}
+
+fn arm(mut l: Line) {
+    pattern(mut l)
+    if here(l, "if") {
+        skip(mut l)
+        expr(mut l)
+    }
+    if here(l, "=>") {
+        skip(mut l)
+        wrap_here(mut l)
+        if !here(l, "{") {
+            expr(mut l)
+        }
+    }
+}
+
+fn field(mut l: Line) {
+    skip(mut l)
+    skip(mut l)
+    ty(mut l)
+}
+
+fn fits(l: Line, from: u64, to: u64, available: u64, chain: bool) -> bool {
+    let mut width: u64 = 0
+    let mut depth: u64 = 0
+    for i in from .. to {
+        if i > from && l.spaced[i] {
+            width += 1
+        }
+        width += l.ends[i] - l.starts[i]
+        if width > available {
+            return false
+        }
+        if chain {
+            if l.chain_start[i] {
+                depth += 1
+            }
+            if l.chain_last[i] {
+                depth -= 1
+                if depth == 0 {
+                    return true
+                }
+            }
+        }
+    }
+    true
+}
+
+fn fresh(text: String) -> bool {
+    string.byte_len(text) == 0 || string.ends_with(text, "\n")
+}
+
+fn room(start: u64) -> u64 {
+    if start < WIDTH {
+        WIDTH - start
+    } else {
+        0
+    }
+}
+
+// The printer's line pass: a wrap point is (output offset, space width, column, token).
+// An overflowing line breaks at its latest wrap point, or at the outermost
+// enclosing call argument that then fits whole on the continuation line.
+fn print(mut out: String, l: Line, depth: u64) {
+    let n = list.len(l.starts)
+    let mut text = string.new()
+    let mut indent = depth
+    let mut column: u64 = 0
+    let mut wrap: Option[(u64, u64, u64, u64)] = None
+    let mut outer: List[(u64, u64, u64, u64)] = list.new()
+    let mut chains: List[bool] = list.new()
+    for i in 0u64 .. n {
+        if l.chain_start[i] {
+            let start = if fresh(text) {
+                INDENT * indent
+            } else {
+                column + 1
+            }
+            let broken = !fits(l, i, n, room(start), true)
+            list.push(mut chains, broken)
+            if broken {
+                indent += 1
+            }
+        }
+        let chain_broken = list.len(chains) != 0 && chains[list.len(chains) - 1]
+        if chain_broken && (l.chain_start[i] || l.separator[i]) && !fresh(text) {
+            string.push(mut text, "\n")
+        }
+        if fresh(text) {
+            string.push_repeat(mut text, " ", INDENT * indent)
+            column = INDENT * indent
+            wrap = None
+            list.clear(mut outer)
+        } else {
+            let space: u64 = if l.spaced[i] {
+                1
+            } else {
+                0
+            }
+            let prefix = column + space
+            if l.wrap[i] && prefix > INDENT * (indent + 1) {
+                let point = (string.byte_len(text), space, prefix, i)
+                if l.extent[i] != 0 {
+                    while list.len(outer) != 0 {
+                        let last = outer[list.len(outer) - 1].3
+                        if last + l.extent[last] > i {
+                            break
+                        }
+                        let _ = list.pop(mut outer)
+                    }
+                    list.push(mut outer, point)
+                }
+                wrap = Some(point)
+            }
+            if space == 1 {
+                string.push(mut text, " ")
+            }
+            column = prefix
+        }
+        string.push(mut text, string.slice(l.text, l.starts[i], l.ends[i]))
+        column += l.ends[i] - l.starts[i]
+        if column > WIDTH {
+            if let Some(point) = wrap {
+                wrap = None
+                let padding = INDENT * (indent + 1)
+                let mut chosen = point
+                if l.extent[point.3] != 0 {
+                    for candidate in outer {
+                        let end = candidate.3 + l.extent[candidate.3]
+                        if candidate.3 < point.3 && i < end && fits(l, candidate.3, end,
+                            room(padding), false) {
+                            chosen = candidate
+                            break
+                        }
+                    }
+                }
+                column = padding + column - chosen.2
+                let mut broken = string.with_capacity(string.byte_len(text) + padding + 1)
+                string.push(mut broken, string.slice(text, 0, chosen.0))
+                string.push(mut broken, "\n")
+                string.push_repeat(mut broken, " ", padding)
+                string.push(mut broken,
+                    string.slice(text, chosen.0 + chosen.1, string.byte_len(text)))
+                text = take broken
+                list.clear(mut outer)
+            }
+        }
+        if l.chain_last[i] {
+            if let Some(was_broken) = list.pop(mut chains) {
+                if was_broken {
+                    indent -= 1
+                }
+            }
+        }
+    }
+    string.push(mut out, text)
+    string.push(mut out, "\n")
+}
+
+fn opens_empty(text: String, next: String) -> bool {
+    !string.starts_with(text, "//") && (string.ends_with(text, "{") && string.starts_with(next,
+        "}") || string.ends_with(text, "(") && string.starts_with(next, ")"))
+}
+
+pub fn canonical(source: String) -> String {
+    let mut lines: List[String] = list.new()
+    let mut from: u64 = 0
+    while let Some((raw, next)) = string.next_line(source, from) {
+        let text = string.trim_ascii(raw)
+        if string.byte_len(text) != 0 {
+            list.push(mut lines, string.from(text))
+        }
+        from = next
+    }
+    let mut out = string.with_capacity(string.byte_len(source))
+    let mut blocks: List[u8] = list.new()
+    let mut after_comment = false
+    let mut i: u64 = 0
+    while i < list.len(lines) {
+        let mut text = string.from(lines[i])
+        i += 1
+        while i < list.len(lines) && opens_empty(text, lines[i]) {
+            string.push(mut text, lines[i])
+            i += 1
+        }
+        if string.starts_with(text, "//") {
+            string.push(mut out, text)
+            string.push(mut out, "\n")
+            after_comment = true
+            continue
+        }
+        let mut l = tokenize(text)
+        let closer = here(l, "}") || here(l, ")")
+        if closer {
+            let _ = list.pop(mut blocks)
+        }
+        let depth = list.len(blocks)
+        if depth == 0 && !closer && string.byte_len(out) != 0 && !after_comment {
+            string.push(mut out, "\n")
+        }
+        after_comment = false
+        if !closer {
+            if depth == 0 {
+                declaration(mut l)
+            } else if blocks[depth - 1] == ARMS {
+                arm(mut l)
+            } else if blocks[depth - 1] == FIELDS {
+                field(mut l)
+            } else if blocks[depth - 1] == ENTRIES {
+                entry(mut l, EXPR)
+            } else {
+                statement(mut l)
+            }
+        }
+        print(mut out, l, depth)
+        let n = list.len(l.starts)
+        if n != 0 && is(l, n - 1, "{") {
+            let kind = if is(l, 0, "match") {
+                ARMS
+            } else if is(l, 0, "pub") && is(l, 1, "type") {
+                FIELDS
+            } else {
+                STATEMENTS
+            }
+            list.push(mut blocks, kind)
+        } else if n != 0 && is(l, n - 1, "(") {
+            list.push(mut blocks, ENTRIES)
+        }
+    }
+    out
+}

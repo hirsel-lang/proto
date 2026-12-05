@@ -26,6 +26,7 @@ def stage(oracles, work):
 
     plugin = work / "protoc-gen-hirsel"
     run("hirsel", "build", ROOT / "protoc_gen", "--locked", "-o", plugin)
+    verify_layout(oracles, plugin, work)
     protoc = oracles / "bin" / "protoc"
     well_known = oracles / "include"
     includes = [f"-I{EXAMPLE / 'schemas'}", f"-I{well_known}"]
@@ -221,6 +222,29 @@ def verify_rejections(protoc, options, work):
     assert result.returncode != 0 and "unsupported Hirsel generator option: json" in result.stderr
 
 
+def verify_layout(oracles, plugin, work):
+    """The generator emits canonical layout: `hirsel fmt` leaves every output unchanged."""
+    protoc = oracles / "bin" / "protoc"
+    corpora = [
+        (EXAMPLE / "schemas", "", ["demo.proto", "shared.proto"]),
+        (oracles / "include", "", [f"google/protobuf/{name}.proto" for name in CONFORMANCE]),
+        (oracles / "grpc" / "examples" / "interop" / "schemas", "grpc", [
+            "health.proto", "grpc/testing/empty.proto", "grpc/testing/messages.proto",
+            "grpc/testing/test.proto",
+        ]),
+    ]
+    for schemas in sorted(ROOT.glob("examples/*/schemas")):
+        if schemas != EXAMPLE / "schemas":
+            files = sorted(str(path.relative_to(schemas)) for path in schemas.rglob("*.proto"))
+            corpora.append((schemas, "grpc", files))
+    for index, (include, option, files) in enumerate(corpora):
+        output = work / "layout" / str(index)
+        output.mkdir(parents=True)
+        run(protoc, f"-I{include}", f"-I{oracles / 'include'}", f"--plugin=protoc-gen-hirsel={plugin}",
+            f"--hirsel_out={option}:{output}" if option else f"--hirsel_out={output}", *files)
+        run("hirsel", "fmt", "--check", output)
+
+
 def main():
     oracles, work = (Path(arg).resolve() for arg in sys.argv[1:])
     sys.path.insert(0, str(oracles / "python"))
@@ -233,7 +257,7 @@ def main():
     verify_messages(executable, Demo, TestAllTypesProto3)
     verify_refusals(executable, TestAllTypesProto3)
     verify_rejections(protoc, options, work)
-    print("Pinned protoc, Python differential, binary conformance vectors and goldens passed")
+    print("Pinned protoc, Python differential, binary conformance vectors, goldens and canonical layout passed")
 
 
 if __name__ == "__main__":

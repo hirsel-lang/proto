@@ -56,7 +56,13 @@ fn emit_enum(mut out: String, item: schema.Enumeration) -> Result[(), String] {
             continue
         }
         map.insert(mut seen, value.number, true)
-        string.push(mut out, names.signed(int.widen(value.number)))
+        // Hirsel gap: `hirsel fmt` (v0.4.4-pre) prints a negative literal pattern as `- 1`.
+        if value.number < 0 {
+            string.push(mut out, "- ")
+            string.push(mut out, names.signed(-int.widen(value.number)))
+        } else {
+            string.push(mut out, names.signed(int.widen(value.number)))
+        }
         string.push(mut out, " => ")
         string.push(mut out, different_arm(value.raw_name))
         string.push(mut out, ",\n")
@@ -196,39 +202,6 @@ fn valid_path(value: String) -> bool {
     true
 }
 
-fn indent(source: String) -> String {
-    let mut output = string.with_capacity(string.byte_len(source))
-    let mut from: u64 = 0
-    let mut depth: u64 = 0
-    while let Some((line, next)) = string.next_line(source, from) {
-        let raw = string.as_bytes(line)
-        if list.len(raw) != 0 {
-            // Only emitted source is passed here. The emitted string literals are empty.
-            let leading = if raw[0] == b'}' || raw[0] == b')' {
-                depth - 1
-            } else {
-                depth
-            }
-            for _ in 0u64 .. leading {
-                string.push(mut output, "    ")
-            }
-            string.push(mut output, line)
-            if !string.starts_with(line, "//") {
-                for c in raw {
-                    if c == b'{' || c == b'(' {
-                        depth += 1
-                    } else if c == b'}' || c == b')' {
-                        depth -= 1
-                    }
-                }
-            }
-        }
-        string.push(mut output, "\n")
-        from = next
-    }
-    output
-}
-
 pub fn generate(request: descriptor.Request) -> Result[List[File], String] {
     let with_grpc = request.parameter == "grpc"
     if request.parameter != "" && !with_grpc {
@@ -279,8 +252,7 @@ pub fn generate(request: descriptor.Request) -> Result[List[File], String] {
                     names.module_name(source.package_name), service)?
             }
         }
-        list.push(mut result_files,
-            File(path: take out_path, content: indent(string.trim_ascii(content))))
+        list.push(mut result_files, File(path: take out_path, content: layout.canonical(content)))
     }
     if map.len(targets) != 0 {
         return Error("missing file descriptor for a requested file")

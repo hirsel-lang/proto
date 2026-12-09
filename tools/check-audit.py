@@ -40,7 +40,7 @@ def exports(module, names):
     return {f"{module}/{name}" for name in names.split()}
 
 
-packages = {p["id"]: p for p in json.loads(Path(sys.argv[1]).read_text())["packages"]}
+packages = {p["id"]: p for p in json.loads(Path(sys.argv[1]).read_text())["result"]["packages"]}
 if packages.keys() != {"hirsel.ai/bitpack@1", "hirsel.ai/proto@1", "hirsel.ai/protoc_gen@1"}:
     raise SystemExit(f"unexpected audited packages: {sorted(packages)}")
 

@@ -1,3 +1,5 @@
+//! Protobuf binary wire format varint, fixed, and length-delimited codecs.
+
 pub type WireType: key = Varint | I64 | Len | I32
 
 pub type Error: key =
@@ -15,8 +17,11 @@ fn boundary_of(b: Bytes, end: u64) -> u64 {
     std.order.min(end, list.len(b))
 }
 
-const VARINT: bitpack.VarintPolicy = bitpack.VarintPolicy(max_octets: 10,
-    max_value: 0xffffffffffffffffu64, minimal: false)
+const VARINT: bitpack.VarintPolicy = bitpack.VarintPolicy(
+    max_octets: 10,
+    max_value: 0xffffffffffffffffu64,
+    minimal: false,
+)
 
 pub fn read_varint(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
     let mut r = bitpack.cursor(b, at, boundary_of(b, end)) ?=> |_| Truncated(at: at)

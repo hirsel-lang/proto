@@ -82,19 +82,24 @@ pub fn read_bool(b: Bytes, mut at: u64, end: u64) -> Result[bool, Error] {
 }
 
 pub fn put_bool(mut out: Bytes, value: bool) {
-    wire.put_varint(mut out, if value {
-        1
-    } else {
-        0
-    })
+    wire.put_varint(
+        mut out,
+        if value {
+            1
+        } else {
+            0
+        },
+    )
 }
 
 pub fn bool_len(value: bool) -> u64 {
-    wire.varint_len(if value {
-        1
-    } else {
-        0
-    })
+    wire.varint_len(
+        if value {
+            1
+        } else {
+            0
+        },
+    )
 }
 
 pub fn read_fixed32(b: Bytes, mut at: u64, end: u64) -> Result[u32, Error] {

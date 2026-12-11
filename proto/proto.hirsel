@@ -1,3 +1,5 @@
+//! Bounded proto3 Protobuf message decoding, encoding, and size limits.
+
 pub type Error = wire.Error
 
 pub type Limits {
@@ -11,11 +13,13 @@ pub fn defaults() -> Limits {
 
 pub fn check_range(b: Bytes, at: u64, end: u64, limits: Limits) -> Result[(), Error] {
     if at > end || end > list.len(b) {
-        return Error(Truncated(at: if at < list.len(b) {
-            at
-        } else {
-            list.len(b)
-        }))
+        return Error(Truncated(
+            at: if at < list.len(b) {
+                at
+            } else {
+                list.len(b)
+            },
+        ))
     }
     if end - at > limits.message_max {
         return Error(TooLarge(limit: limits.message_max))

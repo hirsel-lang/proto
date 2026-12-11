@@ -21,18 +21,22 @@ fn scalar_fixture() -> protobuf_test_messages_proto3.TestAllTypesProto3 {
 
 fn scalar_match(actual: protobuf_test_messages_proto3.TestAllTypesProto3) -> bool {
     let expected = scalar_fixture()
-    actual.optional_int32 == expected.optional_int32 && actual.optional_int64 ==
-        expected.optional_int64 && actual.optional_uint32 == expected.optional_uint32 &&
-        actual.optional_uint64 == expected.optional_uint64 && actual.optional_sint32 ==
-        expected.optional_sint32 && actual.optional_sint64 == expected.optional_sint64 &&
-        actual.optional_fixed32 == expected.optional_fixed32 && actual.optional_fixed64 ==
-        expected.optional_fixed64 && actual.optional_sfixed32 == expected.optional_sfixed32 &&
-        actual.optional_sfixed64 == expected.optional_sfixed64 && float.to_bits32(
-        actual.optional_float) == float.to_bits32(expected.optional_float) && float.to_bits64(
-        actual.optional_double) == float.to_bits64(expected.optional_double) &&
-        actual.optional_bool == expected.optional_bool && actual.optional_string ==
-        expected.optional_string && actual.optional_bytes == expected.optional_bytes &&
-        actual.optional_nested_enum == expected.optional_nested_enum
+    actual.optional_int32 == expected.optional_int32
+        && actual.optional_int64 == expected.optional_int64
+        && actual.optional_uint32 == expected.optional_uint32
+        && actual.optional_uint64 == expected.optional_uint64
+        && actual.optional_sint32 == expected.optional_sint32
+        && actual.optional_sint64 == expected.optional_sint64
+        && actual.optional_fixed32 == expected.optional_fixed32
+        && actual.optional_fixed64 == expected.optional_fixed64
+        && actual.optional_sfixed32 == expected.optional_sfixed32
+        && actual.optional_sfixed64 == expected.optional_sfixed64
+        && float.to_bits32(actual.optional_float) == float.to_bits32(expected.optional_float)
+        && float.to_bits64(actual.optional_double) == float.to_bits64(expected.optional_double)
+        && actual.optional_bool == expected.optional_bool
+        && actual.optional_string == expected.optional_string
+        && actual.optional_bytes == expected.optional_bytes
+        && actual.optional_nested_enum == expected.optional_nested_enum
 }
 
 fn refusal(take e: proto.Error) -> Exit {
@@ -63,8 +67,13 @@ fn all_types(mode: String, payload: Bytes, mut encoded: Bytes) -> Result[(), Exi
     let value = if mode == "emit-scalars" {
         scalar_fixture()
     } else {
-        protobuf_test_messages_proto3.test_all_types_proto3_decode(payload, 0, list.len(payload),
-            proto.defaults()) ?=> refusal
+        protobuf_test_messages_proto3.test_all_types_proto3_decode(
+            payload,
+            0,
+            list.len(payload),
+            proto.defaults(),
+        )
+            ?=> refusal
     }
     if mode == "expect-scalars" && !scalar_match(value) {
         return Error(Exit(status: 6))

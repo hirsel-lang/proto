@@ -37,8 +37,9 @@ pub fn unknown_fields_keep_the_next_tag_aligned() -> Result[(), String] {
         let (_, kind) = read_tag(input, mut cursor, end) ?=> |_| "unknown tag"
         skip(input, mut cursor, end, kind) ?=> |_| "unknown payload"
     }
-    if read_tag(input, mut cursor, end) != Ok((1u32, Varint)) || read_varint(input, mut cursor,
-        end) != Ok(42u64) || cursor != end {
+    if read_tag(input, mut cursor, end) != Ok((1u32, Varint))
+        || read_varint(input, mut cursor, end) != Ok(42u64)
+        || cursor != end {
         return Error("skipping unknown fields lost the next known field")
     }
     Ok(())
@@ -81,9 +82,10 @@ pub fn protobuf_scalar_reference_encodings() -> Result[(), String] {
     }
     let mut cursor: u64 = 0
     let limit = list.len(reference)
-    if proto.read_int32(reference, mut cursor, limit) != Ok(-1i32) || proto.read_sint32(reference,
-        mut cursor, limit) != Ok(-2i32) || proto.read_fixed64(reference, mut cursor, limit) != Ok(
-        0x0123456789abcdefu64) || cursor != limit {
+    if proto.read_int32(reference, mut cursor, limit) != Ok(-1i32)
+        || proto.read_sint32(reference, mut cursor, limit) != Ok(-2i32)
+        || proto.read_fixed64(reference, mut cursor, limit) != Ok(0x0123456789abcdefu64)
+        || cursor != limit {
         return Error("protoc field payloads decoded incorrectly")
     }
     cursor = 0

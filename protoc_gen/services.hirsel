@@ -1,3 +1,5 @@
+//! Typed gRPC client stub and server registration codegen over hirsel.ai/grpc.
+
 // The grpc option: typed client stubs and server registration over hirsel.ai/grpc's
 // bytes API. Emitted code names the consumer's `grpc` and `proto` dependencies.
 type Names {
@@ -50,8 +52,11 @@ const DECODE_REQUEST: String =
     "@REQFN@_decode(_pb_in, 0, list.len(_pb_in), proto.Limits(message_max: list.len(_pb_in), depth_max: 100)) ?=> \x7c_\x7c grpc.status(Internal, \"the request message did not decode\")"
 
 fn emit_next(mut out: String, n: Names) {
-    line(mut out, n,
-        "pub fn @FN@_next(mut _pb_s: grpc.ClientStream) -> Result[Option[@RESP@], grpc.Status] waits {")
+    line(
+        mut out,
+        n,
+        "pub fn @FN@_next(mut _pb_s: grpc.ClientStream) -> Result[Option[@RESP@], grpc.Status] waits {",
+    )
     line(mut out, n, "match grpc.recv(mut _pb_s)? {")
     line(mut out, n, names.join(names.join("Some(_pb_in) => Ok(Some(", DECODE_RESPONSE), ")),"))
     line(mut out, n, "None => Ok(None),")
@@ -60,16 +65,22 @@ fn emit_next(mut out: String, n: Names) {
 }
 
 fn emit_send(mut out: String, n: Names) {
-    line(mut out, n,
-        "pub fn @FN@_send(mut _pb_s: grpc.ClientStream, _pb_req: @REQ@) -> Result[(), grpc.Status] waits {")
+    line(
+        mut out,
+        n,
+        "pub fn @FN@_send(mut _pb_s: grpc.ClientStream, _pb_req: @REQ@) -> Result[(), grpc.Status] waits {",
+    )
     encode_request(mut out, n)
     line(mut out, n, "grpc.send(mut _pb_s, _pb_out)")
     line(mut out, n, "}\n")
 }
 
 fn emit_open(mut out: String, n: Names) {
-    line(mut out, n,
-        "pub fn @FN@(_pb_ch: grpc.Channel, _pb_o: grpc.CallOptions) -> Result[grpc.ClientStream, grpc.Status] waits {")
+    line(
+        mut out,
+        n,
+        "pub fn @FN@(_pb_ch: grpc.Channel, _pb_o: grpc.CallOptions) -> Result[grpc.ClientStream, grpc.Status] waits {",
+    )
     line(mut out, n, "grpc.open(_pb_ch, \"@PATH@\", _pb_o)")
     line(mut out, n, "}\n")
 }
@@ -81,22 +92,31 @@ fn emit_client(mut out: String, n: Names, method: descriptor.Method) {
         if method.server_streaming {
             emit_next(mut out, n)
         } else {
-            line(mut out, n,
-                "pub fn @FN@_finish(mut _pb_s: grpc.ClientStream) -> Result[@RESP@, grpc.Status] waits {")
+            line(
+                mut out,
+                n,
+                "pub fn @FN@_finish(mut _pb_s: grpc.ClientStream) -> Result[@RESP@, grpc.Status] waits {",
+            )
             line(mut out, n, "let _pb_in = grpc.close_and_recv(mut _pb_s)?")
             line(mut out, n, names.join(names.join("Ok(", DECODE_RESPONSE), ")"))
             line(mut out, n, "}\n")
         }
     } else if method.server_streaming {
-        line(mut out, n,
-            "pub fn @FN@(_pb_ch: grpc.Channel, _pb_req: @REQ@, _pb_o: grpc.CallOptions) -> Result[grpc.ClientStream, grpc.Status] waits {")
+        line(
+            mut out,
+            n,
+            "pub fn @FN@(_pb_ch: grpc.Channel, _pb_req: @REQ@, _pb_o: grpc.CallOptions) -> Result[grpc.ClientStream, grpc.Status] waits {",
+        )
         encode_request(mut out, n)
         line(mut out, n, "grpc.server_stream(_pb_ch, \"@PATH@\", _pb_out, _pb_o)")
         line(mut out, n, "}\n")
         emit_next(mut out, n)
     } else {
-        line(mut out, n,
-            "pub fn @FN@(_pb_ch: grpc.Channel, _pb_req: @REQ@, _pb_o: grpc.CallOptions) -> Result[@RESP@, grpc.Status] waits {")
+        line(
+            mut out,
+            n,
+            "pub fn @FN@(_pb_ch: grpc.Channel, _pb_req: @REQ@, _pb_o: grpc.CallOptions) -> Result[@RESP@, grpc.Status] waits {",
+        )
         encode_request(mut out, n)
         line(mut out, n, "let _pb_in = grpc.unary(_pb_ch, \"@PATH@\", _pb_out, _pb_o)?")
         line(mut out, n, names.join(names.join("Ok(", DECODE_RESPONSE), ")"))
@@ -107,8 +127,11 @@ fn emit_client(mut out: String, n: Names, method: descriptor.Method) {
 /// The helpers a streaming handler reads requests and writes responses with.
 fn emit_server_helpers(mut out: String, n: Names, method: descriptor.Method) {
     if method.client_streaming {
-        line(mut out, n,
-            "pub fn @FN@_receive(mut _pb_s: grpc.ServerStream) -> Result[Option[@REQ@], grpc.Status] waits {")
+        line(
+            mut out,
+            n,
+            "pub fn @FN@_receive(mut _pb_s: grpc.ServerStream) -> Result[Option[@REQ@], grpc.Status] waits {",
+        )
         line(mut out, n, "match grpc.receive(mut _pb_s)? {")
         line(mut out, n, names.join(names.join("Some(_pb_in) => Ok(Some(", DECODE_REQUEST), ")),"))
         line(mut out, n, "None => Ok(None),")
@@ -116,8 +139,11 @@ fn emit_server_helpers(mut out: String, n: Names, method: descriptor.Method) {
         line(mut out, n, "}\n")
     }
     if method.server_streaming {
-        line(mut out, n,
-            "pub fn @FN@_reply(mut _pb_s: grpc.ServerStream, _pb_resp: @RESP@) -> Result[(), grpc.Status] waits {")
+        line(
+            mut out,
+            n,
+            "pub fn @FN@_reply(mut _pb_s: grpc.ServerStream, _pb_resp: @RESP@) -> Result[(), grpc.Status] waits {",
+        )
         encode_response(mut out, n)
         line(mut out, n, "grpc.reply(mut _pb_s, _pb_out)")
         line(mut out, n, "}\n")
@@ -126,14 +152,23 @@ fn emit_server_helpers(mut out: String, n: Names, method: descriptor.Method) {
 
 fn emit_handler_field(mut out: String, n: Names, method: descriptor.Method) {
     if method.client_streaming && method.server_streaming {
-        line(mut out, n,
-            "@M@: fn(S, mut grpc.ServerStream, grpc.Context) -> Result[(), grpc.Status] waits,")
+        line(
+            mut out,
+            n,
+            "@M@: fn(S, mut grpc.ServerStream, grpc.Context) -> Result[(), grpc.Status] waits,",
+        )
     } else if method.client_streaming {
-        line(mut out, n,
-            "@M@: fn(S, mut grpc.ServerStream, grpc.Context) -> Result[@RESP@, grpc.Status] waits,")
+        line(
+            mut out,
+            n,
+            "@M@: fn(S, mut grpc.ServerStream, grpc.Context) -> Result[@RESP@, grpc.Status] waits,",
+        )
     } else if method.server_streaming {
-        line(mut out, n,
-            "@M@: fn(S, @REQ@, mut grpc.ServerStream, grpc.Context) -> Result[(), grpc.Status] waits,")
+        line(
+            mut out,
+            n,
+            "@M@: fn(S, @REQ@, mut grpc.ServerStream, grpc.Context) -> Result[(), grpc.Status] waits,",
+        )
     } else {
         line(mut out, n, "@M@: fn(S, @REQ@, grpc.Context) -> Result[@RESP@, grpc.Status] waits,")
     }
@@ -162,20 +197,33 @@ fn emit_dispatch_arm(mut out: String, n: Names, method: descriptor.Method) {
     line(mut out, n, "}")
 }
 
-fn resolve(index: schema.Index, full: String, use_site: String, owner: String) -> Result[(String,
-    String), String] {
+fn resolve(
+    index: schema.Index,
+    full: String,
+    use_site: String,
+    owner: String,
+) -> Result[(String, String), String] {
     let Some(item) = schema.message(index, full) else {
-        return Error(
-            names.join(names.join("unknown message type ", full), names.join(" in ", owner)))
+        return Error(names.join(
+            names.join("unknown message type ", full),
+            names.join(" in ", owner),
+        ))
     }
-    Ok((names.qualified(item.module_out, use_site, item.name_out), names.qualified(item.module_out,
-        use_site, names.snake(item.name_out))))
+    Ok((
+        names.qualified(item.module_out, use_site, item.name_out),
+        names.qualified(item.module_out, use_site, names.snake(item.name_out)),
+    ))
 }
 
 /// Emits one service: its client stubs, the handler record, the dispatch function and
 /// the registration function, methods in descriptor order.
-pub fn emit(mut out: String, mut index: schema.Index, package_name: String, module_out: String,
-    service: descriptor.Service) -> Result[(), String] {
+pub fn emit(
+    mut out: String,
+    mut index: schema.Index,
+    package_name: String,
+    module_out: String,
+    service: descriptor.Service,
+) -> Result[(), String] {
     let full = if package_name == "" {
         string.from(service.raw_name)
     } else {
@@ -188,8 +236,12 @@ pub fn emit(mut out: String, mut index: schema.Index, package_name: String, modu
     let service_fn = names.snake(service.raw_name)
     schema.reserve_name(mut index.output_names, module_out, handlers, full)?
     for suffix in ["_dispatch", "_register"] {
-        schema.reserve_name(mut index.function_names, module_out, names.join(service_fn, suffix),
-            full)?
+        schema.reserve_name(
+            mut index.function_names,
+            module_out,
+            names.join(service_fn, suffix),
+            full,
+        )?
     }
     let mut plan: List[Names] = list.new()
     for method in service.methods {
@@ -200,19 +252,42 @@ pub fn emit(mut out: String, mut index: schema.Index, package_name: String, modu
         let field = names.snake(method.raw_name)
         let stub = names.join(names.join(service_fn, "_"), field)
         for suffix in ["", "_next", "_send", "_finish", "_receive", "_reply"] {
-            schema.reserve_name(mut index.function_names, module_out, names.join(stub, suffix),
-                method_full)?
+            schema.reserve_name(
+                mut index.function_names,
+                module_out,
+                names.join(stub, suffix),
+                method_full,
+            )?
         }
         let (request, request_fn) = resolve(index, method.input, module_out, method_full)?
         let (response, response_fn) = resolve(index, method.output, module_out, method_full)?
         let path = names.join(names.join(names.join("/", full), "/"), method.raw_name)
-        list.push(mut plan, Names(stub: take stub, field: take field, path: take path,
-            request: take request, request_fn: take request_fn, response: take response,
-            response_fn: take response_fn, handlers: string.from(handlers),
-            service_fn: string.from(service_fn)))
+        list.push(
+            mut plan,
+            Names(
+                stub: take stub,
+                field: take field,
+                path: take path,
+                request: take request,
+                request_fn: take request_fn,
+                response: take response,
+                response_fn: take response_fn,
+                handlers: string.from(handlers),
+                service_fn: string.from(service_fn),
+            ),
+        )
     }
-    let head = Names(stub: "", field: "", path: "", request: "", request_fn: "", response: "",
-        response_fn: "", handlers: take handlers, service_fn: take service_fn)
+    let head = Names(
+        stub: "",
+        field: "",
+        path: "",
+        request: "",
+        request_fn: "",
+        response: "",
+        response_fn: "",
+        handlers: take handlers,
+        service_fn: take service_fn,
+    )
     for i in 0u64 .. list.len(plan) {
         emit_client(mut out, plan[i], service.methods[i])
     }
@@ -224,15 +299,21 @@ pub fn emit(mut out: String, mut index: schema.Index, package_name: String, modu
     for i in 0u64 .. list.len(plan) {
         emit_server_helpers(mut out, plan[i], service.methods[i])
     }
-    line(mut out, head,
-        "pub fn @SVCFN@_dispatch[S](_pb_h: @HANDLERS@[S], _pb_state: S, mut _pb_s: grpc.ServerStream, _pb_ctx: grpc.Context) -> Result[(), grpc.Status] waits {")
+    line(
+        mut out,
+        head,
+        "pub fn @SVCFN@_dispatch[S](_pb_h: @HANDLERS@[S], _pb_state: S, mut _pb_s: grpc.ServerStream, _pb_ctx: grpc.Context) -> Result[(), grpc.Status] waits {",
+    )
     for i in 0u64 .. list.len(plan) {
         emit_dispatch_arm(mut out, plan[i], service.methods[i])
     }
     line(mut out, head, "Error(grpc.status(Unimplemented, \"unknown method\"))")
     line(mut out, head, "}\n")
-    line(mut out, head,
-        "pub fn @SVCFN@_register[S](mut _pb_r: grpc.Router[S], _pb_serve: fn(S, mut grpc.ServerStream, grpc.Context) -> Result[(), grpc.Status] waits) {")
+    line(
+        mut out,
+        head,
+        "pub fn @SVCFN@_register[S](mut _pb_r: grpc.Router[S], _pb_serve: fn(S, mut grpc.ServerStream, grpc.Context) -> Result[(), grpc.Status] waits) {",
+    )
     for i in 0u64 .. list.len(plan) {
         line(mut out, plan[i], "grpc.stream_method(mut _pb_r, \"@PATH@\", _pb_serve)")
     }

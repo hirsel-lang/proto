@@ -1,3 +1,5 @@
+//! Protobuf FileDescriptorSet and CodeGeneratorRequest descriptor model.
+
 pub type Field {
     raw_name: String,
     number: u32,
@@ -69,16 +71,23 @@ fn sub(b: Bytes, mut c: Cursor) -> Result[Cursor, proto.Error] {
     Ok(nested)
 }
 
-fn want_wire(actual: proto.wire.WireType, expected: proto.wire.WireType, at: u64) -> Result[(),
-    proto.Error] {
+fn want_wire(
+    actual: proto.wire.WireType,
+    expected: proto.wire.WireType,
+    at: u64,
+) -> Result[(), proto.Error] {
     if actual != expected {
         return Error(BadTag(at: at))
     }
     Ok(())
 }
 
-fn text(b: Bytes, mut c: Cursor, kind: proto.wire.WireType, tag: u32) -> Result[String,
-    proto.Error] {
+fn text(
+    b: Bytes,
+    mut c: Cursor,
+    kind: proto.wire.WireType,
+    tag: u32,
+) -> Result[String, proto.Error] {
     want_wire(kind, Len, c.at)?
     proto.read_string(b, mut c.at, c.end, tag)
 }
@@ -108,8 +117,16 @@ fn option_flag(b: Bytes, mut c: Cursor, wanted: u32) -> Result[Option[bool], pro
 }
 
 fn read_field(b: Bytes, mut c: Cursor) -> Result[Field, proto.Error] {
-    let mut result_field = Field(raw_name: "", number: 0, kind: 0, label: 0, target: "",
-        oneof: None, optional: false, packed: None)
+    let mut result_field = Field(
+        raw_name: "",
+        number: 0,
+        kind: 0,
+        label: 0,
+        target: "",
+        oneof: None,
+        optional: false,
+        packed: None,
+    )
     while c.at < c.end {
         let (tag, kind) = proto.wire.read_tag(b, mut c.at, c.end)?
         match tag {
@@ -193,8 +210,14 @@ fn read_enum(b: Bytes, mut c: Cursor) -> Result[Enum, proto.Error] {
 }
 
 fn read_message(b: Bytes, mut c: Cursor) -> Result[Message, proto.Error] {
-    let mut message = Message(raw_name: "", fields: list.new(), messages: list.new(),
-        enums: list.new(), groups: list.new(), map_entry: false)
+    let mut message = Message(
+        raw_name: "",
+        fields: list.new(),
+        messages: list.new(),
+        enums: list.new(),
+        groups: list.new(),
+        map_entry: false,
+    )
     while c.at < c.end {
         let (tag, kind) = proto.wire.read_tag(b, mut c.at, c.end)?
         match tag {
@@ -230,8 +253,13 @@ fn read_message(b: Bytes, mut c: Cursor) -> Result[Message, proto.Error] {
 }
 
 fn read_method(b: Bytes, mut c: Cursor) -> Result[Method, proto.Error] {
-    let mut method = Method(raw_name: "", input: "", output: "", client_streaming: false,
-        server_streaming: false)
+    let mut method = Method(
+        raw_name: "",
+        input: "",
+        output: "",
+        client_streaming: false,
+        server_streaming: false,
+    )
     while c.at < c.end {
         let (tag, kind) = proto.wire.read_tag(b, mut c.at, c.end)?
         match tag {
@@ -275,8 +303,14 @@ fn read_service(b: Bytes, mut c: Cursor) -> Result[Service, proto.Error] {
 }
 
 fn read_file(b: Bytes, mut c: Cursor) -> Result[File, proto.Error] {
-    let mut file = File(path: "", package_name: "", syntax: "proto2", messages: list.new(),
-        enums: list.new(), services: list.new())
+    let mut file = File(
+        path: "",
+        package_name: "",
+        syntax: "proto2",
+        messages: list.new(),
+        enums: list.new(),
+        services: list.new(),
+    )
     while c.at < c.end {
         let (tag, kind) = proto.wire.read_tag(b, mut c.at, c.end)?
         match tag {

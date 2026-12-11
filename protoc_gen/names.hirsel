@@ -1,3 +1,5 @@
+//! Protobuf-to-Hirsel identifier escaping and module path naming helpers.
+
 pub fn join(a: String, b: String) -> String {
     let mut out = string.from(a)
     string.push(mut out, b)
@@ -110,8 +112,12 @@ pub fn snake(value: String) -> String {
     for i in 0u64 .. end {
         let c = raw[i]
         if upper(c) {
-            if i > 0 && (lower(raw[i - 1]) || int.is_ascii_digit(raw[i - 1]) || (upper(raw[i -
-                1]) && i + 1 < end && lower(raw[i + 1]))) {
+            if i > 0
+                && (
+                    lower(raw[i - 1])
+                        || int.is_ascii_digit(raw[i - 1])
+                        || (upper(raw[i - 1]) && i + 1 < end && lower(raw[i + 1]))
+                ) {
                 list.push(mut out, b'_')
             }
             list.push(mut out, c + 32)
@@ -130,11 +136,14 @@ pub fn camel(value: String) -> String {
         if c == b'_' && !at_start {
             at_start = true
         } else {
-            list.push(mut out, if at_start && lower(c) {
-                c - 32
-            } else {
-                c
-            })
+            list.push(
+                mut out,
+                if at_start && lower(c) {
+                    c - 32
+                } else {
+                    c
+                },
+            )
             at_start = false
         }
     }

@@ -1,3 +1,5 @@
+//! Resolved proto3 schema graph of messages, enums, and service definitions.
+
 pub type Message {
     full: String,
     name_out: String,
@@ -29,39 +31,70 @@ fn full_name(parent: String, name_value: String) -> String {
     names.join(names.join(parent, "."), name_value)
 }
 
-pub fn reserve_name(mut known: Map[String, String], module_out: String, name_out: String,
-    full: String) -> Result[(), String] {
+pub fn reserve_name(
+    mut known: Map[String, String],
+    module_out: String,
+    name_out: String,
+    full: String,
+) -> Result[(), String] {
     let output_key = full_name(module_out, name_out)
     if let Some(old) = map.get(known, output_key) {
-        return Error(
-            names.join(names.join(names.join("generated name collision: ", old), " and "), full))
+        return Error(names.join(
+            names.join(names.join("generated name collision: ", old), " and "),
+            full,
+        ))
     }
     map.insert(mut known, take output_key, string.from(full))
     Ok(())
 }
 
-fn index_enum(mut index: Index, source: descriptor.Enum, parent: String, prefix: String,
-    module_out: String, file_index: u64) -> Result[(), String] {
-    if !names.valid(source.raw_name) || list.len(source.values) == 0 || source.values[0].number !=
-        0 {
+fn index_enum(
+    mut index: Index,
+    source: descriptor.Enum,
+    parent: String,
+    prefix: String,
+    module_out: String,
+    file_index: u64,
+) -> Result[(), String] {
+    if !names.valid(source.raw_name)
+        || list.len(source.values) == 0
+        || source.values[0].number != 0 {
         return Error(names.join("invalid proto3 enum ", full_name(parent, source.raw_name)))
     }
     let full = full_name(parent, source.raw_name)
     let name_out = names.escaped(names.join(prefix, source.raw_name))
     reserve_name(mut index.output_names, module_out, name_out, full)?
     for suffix in ["_from_number", "_number"] {
-        reserve_name(mut index.function_names, module_out, names.join(names.snake(name_out),
-            suffix), full)?
+        reserve_name(
+            mut index.function_names,
+            module_out,
+            names.join(names.snake(name_out), suffix),
+            full,
+        )?
     }
     let ordinal = list.len(index.enums)
     map.insert(mut index.enum_id, string.from(full), ordinal)
-    list.push(mut index.enums, Enumeration(full: take full, name_out: take name_out,
-        module_out: string.from(module_out), file_index: file_index, values: clone(source.values)))
+    list.push(
+        mut index.enums,
+        Enumeration(
+            full: take full,
+            name_out: take name_out,
+            module_out: string.from(module_out),
+            file_index: file_index,
+            values: clone(source.values),
+        ),
+    )
     Ok(())
 }
 
-fn index_message(mut index: Index, source: descriptor.Message, parent: String, prefix: String,
-    module_out: String, file_index: u64) -> Result[(), String] {
+fn index_message(
+    mut index: Index,
+    source: descriptor.Message,
+    parent: String,
+    prefix: String,
+    module_out: String,
+    file_index: u64,
+) -> Result[(), String] {
     if !names.valid(source.raw_name) {
         return Error(names.join("invalid message name ", full_name(parent, source.raw_name)))
     }
@@ -82,8 +115,8 @@ fn index_message(mut index: Index, source: descriptor.Message, parent: String, p
                         return Error(names.join("invalid oneof index in ", full))
                     }
                     let group_decl = source.groups[g]
-                    let group_name = names.escaped(
-                        names.join(name_out, names.camel(names.escaped(group_decl))))
+                    let group_name = names
+                        .escaped(names.join(name_out, names.camel(names.escaped(group_decl))))
                     let group_full = full_name(full, group_decl)
                     let group_key = full_name(module_out, group_name)
                     let seen_same = match map.get(index.output_names, group_key) {
@@ -99,9 +132,18 @@ fn index_message(mut index: Index, source: descriptor.Message, parent: String, p
     }
     let ordinal = list.len(index.messages)
     map.insert(mut index.message_id, string.from(full), ordinal)
-    list.push(mut index.messages, Message(full: string.from(full), name_out: take name_out,
-        module_out: string.from(module_out), file_index: file_index, fields: clone(source.fields),
-        groups: clone(source.groups), map_entry: source.map_entry))
+    list.push(
+        mut index.messages,
+        Message(
+            full: string.from(full),
+            name_out: take name_out,
+            module_out: string.from(module_out),
+            file_index: file_index,
+            fields: clone(source.fields),
+            groups: clone(source.groups),
+            map_entry: source.map_entry,
+        ),
+    )
     for sub in source.messages {
         index_message(mut index, sub, full, just_name, module_out, file_index)?
     }
@@ -112,8 +154,14 @@ fn index_message(mut index: Index, source: descriptor.Message, parent: String, p
 }
 
 pub fn build(files: List[descriptor.File]) -> Result[Index, String] {
-    let mut index = Index(messages: list.new(), enums: list.new(), message_id: map.new(),
-        enum_id: map.new(), output_names: map.new(), function_names: map.new())
+    let mut index = Index(
+        messages: list.new(),
+        enums: list.new(),
+        message_id: map.new(),
+        enum_id: map.new(),
+        output_names: map.new(),
+        function_names: map.new(),
+    )
     for i in 0u64 .. list.len(files) {
         let file = files[i]
         if file.syntax != "proto3" {

@@ -1,3 +1,5 @@
+//! Canonical Hirsel source formatting printer for generated protobuf code.
+
 // Canonical layout for generated sources. This is the `hirsel fmt` printer of the
 // qualified toolchain (v0.4.4-pre), restricted to the shapes the emitters write.
 // Emitters write one declaration, field, statement, arm or labelled entry per
@@ -60,9 +62,18 @@ fn punctuation(raw: Bytes, at: u64) -> u64 {
 fn tokenize(text: String) -> Line {
     let raw = string.as_bytes(text)
     let n = list.len(raw)
-    let mut l = Line(text: string.from(text), starts: list.new(), ends: list.new(),
-        spaced: list.new(), wrap: list.new(), extent: list.new(), chain_start: list.new(),
-        chain_last: list.new(), separator: list.new(), at: 0)
+    let mut l = Line(
+        text: string.from(text),
+        starts: list.new(),
+        ends: list.new(),
+        spaced: list.new(),
+        wrap: list.new(),
+        extent: list.new(),
+        chain_start: list.new(),
+        chain_last: list.new(),
+        separator: list.new(),
+        at: 0,
+    )
     let mut at: u64 = 0
     let mut spaced = false
     while at < n {
@@ -565,8 +576,9 @@ fn print(mut out: String, l: Line, depth: u64) {
                 if l.extent[point.3] != 0 {
                     for candidate in outer {
                         let end = candidate.3 + l.extent[candidate.3]
-                        if candidate.3 < point.3 && i < end && fits(l, candidate.3, end,
-                            room(padding), false) {
+                        if candidate.3 < point.3
+                            && i < end
+                            && fits(l, candidate.3, end, room(padding), false) {
                             chosen = candidate
                             break
                         }
@@ -577,8 +589,10 @@ fn print(mut out: String, l: Line, depth: u64) {
                 string.push(mut broken, string.slice(text, 0, chosen.0))
                 string.push(mut broken, "\n")
                 string.push_repeat(mut broken, " ", padding)
-                string.push(mut broken,
-                    string.slice(text, chosen.0 + chosen.1, string.byte_len(text)))
+                string.push(
+                    mut broken,
+                    string.slice(text, chosen.0 + chosen.1, string.byte_len(text)),
+                )
                 text = take broken
                 list.clear(mut outer)
             }
@@ -596,8 +610,11 @@ fn print(mut out: String, l: Line, depth: u64) {
 }
 
 fn opens_empty(text: String, next: String) -> bool {
-    !string.starts_with(text, "//") && (string.ends_with(text, "{") && string.starts_with(next,
-        "}") || string.ends_with(text, "(") && string.starts_with(next, ")"))
+    !string.starts_with(text, "//")
+        && (
+            string.ends_with(text, "{") && string.starts_with(next, "}")
+                || string.ends_with(text, "(") && string.starts_with(next, ")")
+        )
 }
 
 pub fn canonical(source: String) -> String {

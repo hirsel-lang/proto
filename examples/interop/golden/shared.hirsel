@@ -5,9 +5,7 @@ pub type Partner {
 }
 
 pub fn partner() -> Partner {
-    Partner(
-        name: "",
-    )
+    Partner(name: "")
 }
 
 pub fn partner_size(_pb_m: Partner) -> u64 {
@@ -24,15 +22,24 @@ pub fn partner_encode(_pb_m: Partner, mut _pb_out: Bytes) {
     }
 }
 
-pub fn partner_decode(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Limits) -> Result[
-    Partner, proto.Error] {
+pub fn partner_decode(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_limits: proto.Limits,
+) -> Result[Partner, proto.Error] {
     let mut _pb_result_message = partner()
     partner_merge(_pb_b, _pb_at, _pb_end, _pb_limits, mut _pb_result_message)?
     Ok(take _pb_result_message)
 }
 
-pub fn partner_merge(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Limits,
-    mut _pb_m: Partner) -> Result[(), proto.Error] {
+pub fn partner_merge(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_limits: proto.Limits,
+    mut _pb_m: Partner,
+) -> Result[(), proto.Error] {
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {

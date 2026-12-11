@@ -1,3 +1,5 @@
+//! Proto3 field type mapping to Hirsel types and wire codec atoms.
+
 pub type Atom {
     kind: u32,
     type_name: String,
@@ -44,37 +46,63 @@ fn scalar(kind: u32) -> (String, String, String) {
     }
 }
 
-fn resolve(index: schema.Index, owner: schema.Message, source: descriptor.Field, boxed: bool) ->
-    Result[Atom, String] {
+fn resolve(
+    index: schema.Index,
+    owner: schema.Message,
+    source: descriptor.Field,
+    boxed: bool,
+) -> Result[Atom, String] {
     let kind = source.kind
     if kind == 11 {
         let Some(target) = schema.message(index, source.target) else {
             return Error(names.join("missing proto3 message ", source.target))
         }
-        return Ok(Atom(kind: kind,
+        return Ok(Atom(
+            kind: kind,
             type_name: names.qualified(target.module_out, owner.module_out, target.name_out),
-            codec: names.qualified(target.module_out, owner.module_out,
-            names.snake(target.name_out)), wire_name: "Len", boxed: boxed))
+            codec: names.qualified(
+                target.module_out,
+                owner.module_out,
+                names.snake(target.name_out),
+            ),
+            wire_name: "Len",
+            boxed: boxed,
+        ))
     }
     if kind == 14 {
         let Some(target) = schema.enumeration(index, source.target) else {
             return Error(names.join("missing proto3 enum ", source.target))
         }
-        return Ok(Atom(kind: kind,
+        return Ok(Atom(
+            kind: kind,
             type_name: names.qualified(target.module_out, owner.module_out, target.name_out),
-            codec: names.qualified(target.module_out, owner.module_out,
-            names.snake(target.name_out)), wire_name: "Varint", boxed: false))
+            codec: names.qualified(
+                target.module_out,
+                owner.module_out,
+                names.snake(target.name_out),
+            ),
+            wire_name: "Varint",
+            boxed: false,
+        ))
     }
     let (take type_name, take codec, take wire_name) = scalar(kind)
     if type_name == "" {
         return Error(names.join("unsupported field type in ", owner.full))
     }
-    Ok(Atom(kind: kind, type_name: take type_name, codec: take codec, wire_name: take wire_name,
-        boxed: false))
+    Ok(Atom(
+        kind: kind,
+        type_name: take type_name,
+        codec: take codec,
+        wire_name: take wire_name,
+        boxed: false,
+    ))
 }
 
-fn entry_of(index: schema.Index, owner: schema.Message, source: descriptor.Field) -> Result[Option[
-    Entry], String] {
+fn entry_of(
+    index: schema.Index,
+    owner: schema.Message,
+    source: descriptor.Field,
+) -> Result[Option[Entry], String] {
     if source.kind != 11 || source.label != 3 {
         return Ok(None)
     }
@@ -84,8 +112,9 @@ fn entry_of(index: schema.Index, owner: schema.Message, source: descriptor.Field
     if !target.map_entry {
         return Ok(None)
     }
-    if list.len(target.fields) != 2 || target.fields[0].number != 1 || target.fields[1].number !=
-        2 {
+    if list.len(target.fields) != 2
+        || target.fields[0].number != 1
+        || target.fields[1].number != 2 {
         return Error(names.join("invalid map entry ", target.full))
     }
     let key_atom = resolve(index, owner, target.fields[0], false)?
@@ -119,8 +148,12 @@ pub fn plan(index: schema.Index, owner: schema.Message) -> Result[List[Field], S
         }
     }
     for source in owner.fields {
-        if !names.valid(source.raw_name) || source.number == 0 || source.number > 0x1fffffff ||
-            source.label == 0 || source.label > 3 || source.label == 2 {
+        if !names.valid(source.raw_name)
+            || source.number == 0
+            || source.number > 0x1fffffff
+            || source.label == 0
+            || source.label > 3
+            || source.label == 2 {
             return Error(names.join("invalid proto3 field in ", owner.full))
         }
         let name_out = names.escaped(source.raw_name)
@@ -135,14 +168,26 @@ pub fn plan(index: schema.Index, owner: schema.Message) -> Result[List[Field], S
         map.insert(mut field_names, string.from(name_out), true)
         let repeated = source.label == 3
         let entry = entry_of(index, owner, source)?
-        let boxed = source.kind == 11 && !repeated && schema.recursive(index, owner.full,
-            source.target)
+        let boxed = source.kind == 11
+            && !repeated
+            && schema.recursive(index, owner.full, source.target)
         let atom = resolve(index, owner, source, boxed)?
         let packed = repeated && atom.wire_name != "Len" && source.packed != Some(false)
         let present = !repeated && (source.kind == 11 || source.optional || group != "")
-        list.push(mut output, Field(number: source.number, name_out: take name_out,
-            group: take group, arm: names.camel(source.raw_name), atom: take atom,
-            repeated: repeated, present: present, packed: packed, entry: take entry))
+        list.push(
+            mut output,
+            Field(
+                number: source.number,
+                name_out: take name_out,
+                group: take group,
+                arm: names.camel(source.raw_name),
+                atom: take atom,
+                repeated: repeated,
+                present: present,
+                packed: packed,
+                entry: take entry,
+            ),
+        )
     }
     Ok(take output)
 }
@@ -169,8 +214,10 @@ fn wrap(prefix: String, inner: String) -> String {
 
 pub fn field_type(field: Field) -> String {
     if let Some(entry) = field.entry {
-        let types = names.join(names.join(entry.key_atom.type_name, ", "),
-            entry.value_atom.type_name)
+        let types = names.join(
+            names.join(entry.key_atom.type_name, ", "),
+            entry.value_atom.type_name,
+        )
         return names.join(names.join("List[(", types), ")]")
     }
     let payload = payload_type(field.atom)

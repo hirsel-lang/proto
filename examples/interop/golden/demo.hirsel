@@ -8,7 +8,7 @@ pub fn mood_from_number(_pb_code: i32) -> Mood {
     match _pb_code {
         0 => MOOD_UNSPECIFIED,
         1 => HAPPY,
-        - 1 => NEGATIVE,
+        -1 => NEGATIVE,
         _ => Unrecognized(_pb_code),
     }
 }
@@ -35,15 +35,24 @@ pub fn empty_size(_pb_m: Empty) -> u64 {
 
 pub fn empty_encode(_pb_m: Empty, mut _pb_out: Bytes) {}
 
-pub fn empty_decode(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Limits) -> Result[
-    Empty, proto.Error] {
+pub fn empty_decode(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_limits: proto.Limits,
+) -> Result[Empty, proto.Error] {
     let mut _pb_result_message = empty()
     empty_merge(_pb_b, _pb_at, _pb_end, _pb_limits, mut _pb_result_message)?
     Ok(take _pb_result_message)
 }
 
-pub fn empty_merge(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Limits,
-    mut _pb_m: Empty) -> Result[(), proto.Error] {
+pub fn empty_merge(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_limits: proto.Limits,
+    mut _pb_m: Empty,
+) -> Result[(), proto.Error] {
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
@@ -62,11 +71,7 @@ pub type Child {
 }
 
 pub fn child() -> Child {
-    Child(
-        x: 0i32,
-        next: None,
-        y: 0i32,
-    )
+    Child(x: 0i32, next: None, y: 0i32)
 }
 
 pub fn child_size(_pb_m: Child) -> u64 {
@@ -98,15 +103,24 @@ pub fn child_encode(_pb_m: Child, mut _pb_out: Bytes) {
     }
 }
 
-pub fn child_decode(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Limits) -> Result[
-    Child, proto.Error] {
+pub fn child_decode(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_limits: proto.Limits,
+) -> Result[Child, proto.Error] {
     let mut _pb_result_message = child()
     child_merge(_pb_b, _pb_at, _pb_end, _pb_limits, mut _pb_result_message)?
     Ok(take _pb_result_message)
 }
 
-pub fn child_merge(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Limits,
-    mut _pb_m: Child) -> Result[(), proto.Error] {
+pub fn child_merge(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_limits: proto.Limits,
+    mut _pb_m: Child,
+) -> Result[(), proto.Error] {
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
@@ -121,8 +135,10 @@ pub fn child_merge(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Li
                 if let Some(mut _pb_nested) = _pb_m.next {
                     child_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit, mut _pb_nested)?
                 } else {
-                    _pb_m.next = Some(
-                        box.new(child_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?))
+                    _pb_m
+                        .next = Some(box.new(
+                        child_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?,
+                    ))
                 }
                 _pb_cursor = _pb_stop
             },
@@ -180,8 +196,8 @@ pub fn demo_size(_pb_m: Demo) -> u64 {
         _pb_total += proto.length_size(2, _pb_packed_len)
     }
     for _pb_entry_value in _pb_m.values {
-        let _pb_entry_len: u64 = proto.length_size(1, string.byte_len(_pb_entry_value.0)) +
-            proto.length_size(1, child_size(_pb_entry_value.1))
+        let _pb_entry_len: u64 = proto.length_size(1, string.byte_len(_pb_entry_value.0))
+            + proto.length_size(1, child_size(_pb_entry_value.1))
         _pb_total += proto.length_size(3, _pb_entry_len)
     }
     if let Some(_pb_v) = _pb_m.item {
@@ -233,8 +249,8 @@ pub fn demo_encode(_pb_m: Demo, mut _pb_out: Bytes) {
         }
     }
     for _pb_entry_value in _pb_m.values {
-        let _pb_entry_len: u64 = proto.length_size(1, string.byte_len(_pb_entry_value.0)) +
-            proto.length_size(1, child_size(_pb_entry_value.1))
+        let _pb_entry_len: u64 = proto.length_size(1, string.byte_len(_pb_entry_value.0))
+            + proto.length_size(1, child_size(_pb_entry_value.1))
         proto.put_length(mut _pb_out, 3, _pb_entry_len)
         proto.write_string(mut _pb_out, 1, _pb_entry_value.0)
         proto.put_length(mut _pb_out, 2, child_size(_pb_entry_value.1))
@@ -279,15 +295,24 @@ pub fn demo_encode(_pb_m: Demo, mut _pb_out: Bytes) {
     }
 }
 
-pub fn demo_decode(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Limits) -> Result[
-    Demo, proto.Error] {
+pub fn demo_decode(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_limits: proto.Limits,
+) -> Result[Demo, proto.Error] {
     let mut _pb_result_message = demo()
     demo_merge(_pb_b, _pb_at, _pb_end, _pb_limits, mut _pb_result_message)?
     Ok(take _pb_result_message)
 }
 
-pub fn demo_merge(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Limits,
-    mut _pb_m: Demo) -> Result[(), proto.Error] {
+pub fn demo_merge(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_limits: proto.Limits,
+    mut _pb_m: Demo,
+) -> Result[(), proto.Error] {
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
@@ -300,12 +325,16 @@ pub fn demo_merge(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Lim
                 if _pb_kind == Len {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                     while _pb_cursor < _pb_packed_end {
-                        list.push(mut _pb_m.packed_values,
-                            proto.read_sint64(_pb_b, mut _pb_cursor, _pb_packed_end)?)
+                        list.push(
+                            mut _pb_m.packed_values,
+                            proto.read_sint64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
+                        )
                     }
                 } else {
-                    list.push(mut _pb_m.packed_values,
-                        proto.read_sint64(_pb_b, mut _pb_cursor, _pb_end)?)
+                    list.push(
+                        mut _pb_m.packed_values,
+                        proto.read_sint64(_pb_b, mut _pb_cursor, _pb_end)?,
+                    )
                 }
             },
             3 if _pb_kind == Len => {
@@ -314,20 +343,34 @@ pub fn demo_merge(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Lim
                 let mut _pb_entry_key: String = ""
                 let mut _pb_entry_value: Child = child()
                 while _pb_cursor < _pb_entry_end {
-                    let (_pb_entry_tag, _pb_entry_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor,
-                        _pb_entry_end)?
+                    let (
+                        _pb_entry_tag,
+                        _pb_entry_kind,
+                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
                         1 if _pb_entry_kind == Len => {
-                            _pb_entry_key = proto.read_string(_pb_b, mut _pb_cursor, _pb_entry_end,
-                                1)?
+                            _pb_entry_key = proto.read_string(
+                                _pb_b,
+                                mut _pb_cursor,
+                                _pb_entry_end,
+                                1,
+                            )?
                         },
                         2 if _pb_entry_kind == Len => {
                             {
-                                let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor,
-                                    _pb_entry_end)?
+                                let _pb_stop = proto.wire.length_end(
+                                    _pb_b,
+                                    mut _pb_cursor,
+                                    _pb_entry_end,
+                                )?
                                 let _pb_child_limit = proto.descend(_pb_entry_limit, _pb_cursor)?
-                                child_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit,
-                                    mut _pb_entry_value)?
+                                child_merge(
+                                    _pb_b,
+                                    _pb_cursor,
+                                    _pb_stop,
+                                    _pb_child_limit,
+                                    mut _pb_entry_value,
+                                )?
                                 _pb_cursor = _pb_stop
                             }
                         },
@@ -352,8 +395,10 @@ pub fn demo_merge(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Lim
                 if let Some(Child(mut _pb_nested)) = _pb_m.choice {
                     child_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit, mut _pb_nested)?
                 } else {
-                    _pb_m.choice = Some(
-                        Child(child_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?))
+                    _pb_m
+                        .choice = Some(Child(
+                        child_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?,
+                    ))
                 }
                 _pb_cursor = _pb_stop
             },
@@ -363,8 +408,10 @@ pub fn demo_merge(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Lim
                 if let Some(Empty(mut _pb_nested)) = _pb_m.choice {
                     empty_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit, mut _pb_nested)?
                 } else {
-                    _pb_m.choice = Some(
-                        Empty(empty_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?))
+                    _pb_m
+                        .choice = Some(Empty(
+                        empty_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?,
+                    ))
                 }
                 _pb_cursor = _pb_stop
             },
@@ -375,12 +422,16 @@ pub fn demo_merge(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Lim
                 if _pb_kind == Len {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                     while _pb_cursor < _pb_packed_end {
-                        list.push(mut _pb_m.unpacked_values,
-                            proto.read_int32(_pb_b, mut _pb_cursor, _pb_packed_end)?)
+                        list.push(
+                            mut _pb_m.unpacked_values,
+                            proto.read_int32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
+                        )
                     }
                 } else {
-                    list.push(mut _pb_m.unpacked_values,
-                        proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?)
+                    list.push(
+                        mut _pb_m.unpacked_values,
+                        proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?,
+                    )
                 }
             },
             8 if _pb_kind == Len => {
@@ -399,11 +450,18 @@ pub fn demo_merge(_pb_b: Bytes, _pb_at: u64, _pb_end: u64, _pb_limits: proto.Lim
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.partner {
-                    shared_v1.partner_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit,
-                        mut _pb_nested)?
+                    shared_v1.partner_merge(
+                        _pb_b,
+                        _pb_cursor,
+                        _pb_stop,
+                        _pb_child_limit,
+                        mut _pb_nested,
+                    )?
                 } else {
-                    _pb_m.partner = Some(
-                        shared_v1.partner_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?)
+                    _pb_m
+                        .partner = Some(
+                        shared_v1.partner_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?,
+                    )
                 }
                 _pb_cursor = _pb_stop
             },

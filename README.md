@@ -93,9 +93,7 @@ gRPC interoperability test service (its `examples/interop`).
 ```sh
 hirsel test proto --locked --rerun --test-timeout 300 -j 2
 hirsel laws check proto
-tools/stage-audit.sh /path/to/audit-workspace
-hirsel audit /path/to/audit-workspace --json > audit.json
-python3 tools/check-audit.py audit.json
+hirsel audit proto --frozen
 ```
 
 The interop job pins protoc and the Python runtime and compares native Hirsel

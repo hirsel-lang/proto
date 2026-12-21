@@ -1,0 +1,57 @@
+// The proto3 binary rows of the upstream conformance suite, run through the codecs
+// protoc-gen-hirsel generates for TestAllTypesProto3.
+fn encoded(m: protobuf_test_messages_proto3.TestAllTypesProto3) -> Bytes {
+    let mut out: Bytes = list.new()
+    protobuf_test_messages_proto3.test_all_types_proto3_encode(m, mut out)
+    out
+}
+
+fn verdict(c: upstream.Case) -> Option[String] {
+    let decoded = protobuf_test_messages_proto3.test_all_types_proto3_decode(
+        c.input,
+        0,
+        list.len(c.input),
+        proto.defaults(),
+    )
+    match c.expect {
+        Skipped(_) => None,
+        Refuse => match decoded {
+            Error(_) => None,
+            Ok(_) => Some("accepted"),
+        },
+        Same(wire) => match decoded {
+            Error(_) => Some("refused"),
+            Ok(m) => if encoded(m) == wire {
+                None
+            } else {
+                Some("re-encoded differently")
+            },
+        },
+        Equal(wire) => match decoded {
+            Error(_) => Some("refused"),
+            Ok(m) => if encoded(m) == wire {
+                None
+            } else {
+                Some("decoded to a different message")
+            },
+        },
+    }
+}
+
+@test
+pub fn upstream_proto3_binary_conformance() -> Result[(), String] {
+    let mut failed = 0u64
+    let mut report = ""
+    for c in upstream.cases() {
+        if let Some(why) = verdict(c) {
+            failed += 1
+            if failed <= 12 {
+                report = "\(report)\n\(c.name): \(why)"
+            }
+        }
+    }
+    if failed != 0 {
+        return Error("\(failed) upstream cases failed:\(report)")
+    }
+    Ok(())
+}

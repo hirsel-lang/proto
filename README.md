@@ -93,11 +93,28 @@ gRPC interoperability test service (its `examples/interop`).
 ```sh
 cd proto && hirsel test . --all --frozen --rerun -j 2
 cd ../protoc_gen && hirsel test . --all --frozen --rerun -j 2
+cd ../conformance && hirsel test . --all --frozen --rerun -j 2
 ```
+
+`conformance/` runs the upstream binary conformance suite natively, offline. It holds
+the codecs protoc-gen-hirsel generates for `TestAllTypesProto3` and every proto3
+binary-input, binary-output row of `binary_json_conformance_suite.cc` at
+protocolbuffers/protobuf `424e1b0a184baa5a3c75061a1febd5f60a0a3707`, with the
+upstream test names and the suite's own expectations. Of the suite's 5,649 rows:
+
+| Rows | Count | Disposition |
+| --- | ---: | --- |
+| proto3 binary, refused input | 199 | checked: decode must fail |
+| proto3 binary, exact wire output | 206 | checked: re-encoding is byte-identical |
+| proto3 binary, equivalent message | 282 | checked: re-encoding equals the reference serialization |
+| proto3 binary, duplicate map keys | 18 | skipped: maps decode as wire-order entry lists, keeping duplicates |
+| proto3 binary, unknown-field retention | 2 | skipped: decode drops unknown fields |
+| proto2, editions and Edition2023/Unstable binary | 2,128 | refused: the plugin generates proto3 only |
+| JSON input or output | 2,814 | skipped: no JSON codec |
 
 The interop job pins protoc and the Python runtime and compares native Hirsel
 outputs with the generated Python codecs. It uses the upstream proto3 conformance
-schema and selected upstream binary inputs for refusal and merge behavior.
+schema and checks that the committed conformance codecs match fresh generator output.
 The generator lays out its output with the toolchain's own printer
 (`hirsel.ai/format`, pinned to the seed's source revision), and the job checks that
 `hirsel fmt` leaves the output unchanged for every schema under `examples/` and for

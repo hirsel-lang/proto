@@ -23,7 +23,14 @@ jobs:
       paths: |-
         proto
         protoc_gen
-      tests: proto
+        conformance
+      tests: |-
+        proto
+        protoc_gen
+        conformance
+      floors: '{"proto": 8, "protoc_gen": 3, "conformance": 1}'
+      required: |-
+        hirsel.ai/proto_conformance@0/laws/upstream_proto3_binary_conformance
 
   interop:
     runs-on: ubuntu-24.04

@@ -44,6 +44,11 @@ def stage(oracles, work):
         relative = source.relative_to(generated)
         assert source.read_bytes() == (repeated / relative).read_bytes(), f"{relative} is nondeterministic"
 
+    # conformance/ runs the upstream binary suite natively over committed codecs.
+    for source in sorted((generated / "google" / "protobuf").glob("*.hirsel")):
+        committed = ROOT / "conformance" / "google" / "protobuf" / source.name
+        assert source.read_bytes() == committed.read_bytes(), f"conformance/{source.name} is stale"
+
     manifest = (EXAMPLE / "hirsel.hdata.in").read_text()
     sources = []
     for path in sorted(generated.rglob("*.hirsel")):
@@ -82,40 +87,6 @@ def varint(number):
 def field(number, wire, payload):
     tag = varint(number * 8 + wire)
     return tag + (varint(len(payload)) if wire == 2 else b"") + payload
-
-
-def verify_refusals(executable, all_types):
-    from google.protobuf.message import DecodeError
-
-    # Ported from the binary paths in upstream TestPrematureEOFForType,
-    # TestUnknownWireType and the proto3 string validation tests.
-    truncated = [(1, 0, b"\x80"), (8, 1, b"abcdefg"), (14, 2, b"\x80"), (7, 5, b"abc")]
-    for number, wire, tail in truncated:
-        for tag in (number, 1000):
-            for payload in (b"", tail):
-                encoded = varint(tag * 8 + wire) + payload
-                refuse(executable, all_types, encoded, 20, DecodeError)
-    for wire in (6, 7):
-        for number in range(4):
-            for payload in range(4):
-                encoded = bytes((number * 8 + wire, payload))
-                refuse(executable, all_types, encoded, 22, DecodeError)
-    refuse(executable, all_types, b"\x00\x01", 22, DecodeError)
-    refuse(executable, all_types, field(14, 2, b"\xff"), 26, DecodeError)
-    refuse(executable, all_types, b"\x72\x04x", 24, DecodeError)
-    for encoded, status in ((b"\x08" + b"\x80" * 10 + b"\x00", 21), (b"\x0b\x0c", 23)):
-        assert subprocess.run([executable, "roundtrip"], input=encoded).returncode == status
-
-
-def refuse(executable, all_types, encoded, status, decode_error):
-    try:
-        all_types.FromString(encoded)
-    except (decode_error, UnicodeDecodeError):
-        pass
-    else:
-        raise AssertionError(f"Python accepted {encoded.hex()}")
-    result = subprocess.run([executable, "roundtrip"], input=encoded, capture_output=True)
-    assert result.returncode == status and not result.stdout, (encoded.hex(), result.returncode)
 
 
 def verify_messages(executable, demo, all_types):
@@ -254,9 +225,8 @@ def main():
     from test_messages_proto3_pb2 import TestAllTypesProto3
 
     verify_messages(executable, Demo, TestAllTypesProto3)
-    verify_refusals(executable, TestAllTypesProto3)
     verify_rejections(protoc, options, work)
-    print("Pinned protoc, Python differential, binary conformance vectors and canonical layout passed")
+    print("Pinned protoc, Python differential, committed conformance codecs and canonical layout passed")
 
 
 if __name__ == "__main__":

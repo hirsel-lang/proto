@@ -1,0 +1,3774 @@
+// Generated from protocolbuffers/protobuf 424e1b0a184baa5a3c75061a1febd5f60a0a3707
+// conformance/binary_json_conformance_suite.cc (BSD-3-Clause): every proto3 binary
+// input with binary output. Expectations are the suite's own: the reference parse of
+// its equivalent text (Equal), the exact wire bytes it requires (Same), or a parse
+// failure (Refuse). Names are the upstream test names.
+
+// Skip names the documented runtime semantic a row needs and this runtime does not have.
+pub type Skip = DuplicateMapKeysKept | UnknownFieldsDropped
+
+pub type Expect = Refuse | Equal(Bytes) | Same(Bytes) | Skipped(Skip)
+
+pub type Case {
+    name: String,
+    input: Bytes,
+    expect: Expect,
+}
+
+pub fn cases() -> List[Case] {
+    [
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.OneofZeroBool.ProtobufOutput",
+            input: b"\x98\x07\x00",
+            expect: Equal(b"\x98\x07\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.OneofZeroBytes.ProtobufOutput",
+            input: b"\x92\x07\x00",
+            expect: Equal(b"\x92\x07\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.OneofZeroDouble.ProtobufOutput",
+            input: b"\xb1\x07\x00\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(b"\xb1\x07\x00\x00\x00\x00\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.OneofZeroEnum.ProtobufOutput",
+            input: b"\xb8\x07\x00",
+            expect: Equal(b"\xb8\x07\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.OneofZeroFloat.ProtobufOutput",
+            input: b"\xad\x07\x00\x00\x00\x00",
+            expect: Equal(b"\xad\x07\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.OneofZeroMessage.ProtobufOutput",
+            input: b"\x82\x07\x00",
+            expect: Equal(b"\x82\x07\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.OneofZeroMessageSetTwice.ProtobufOutput",
+            input: b"\x82\x07\x02\x08\x01",
+            expect: Equal(b"\x82\x07\x02\x08\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.OneofZeroString.ProtobufOutput",
+            input: b"\x8a\x07\x00",
+            expect: Equal(b"\x8a\x07\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.OneofZeroUint32.ProtobufOutput",
+            input: b"\xf8\x06\x00",
+            expect: Equal(b"\xf8\x06\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.OneofZeroUint64.ProtobufOutput",
+            input: b"\xa0\x07\x00",
+            expect: Equal(b"\xa0\x07\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.RejectInvalidUtf8.String.MapKey",
+            input: b"\xaa\x04\x0b\x0a\x04\xa0\xb0\xc0\xd0\x12\x03\x66\x6f\x6f",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.RejectInvalidUtf8.String.MapValue",
+            input: b"\xaa\x04\x0b\x0a\x03\x66\x6f\x6f\x12\x04\xa0\xb0\xc0\xd0",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.RejectInvalidUtf8.String.Oneof",
+            input: b"\x8a\x07\x04\xa0\xb0\xc0\xd0",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.RejectInvalidUtf8.String.Repeated",
+            input: b"\xe2\x02\x04\xa0\xb0\xc0\xd0",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.RejectInvalidUtf8.String.Singular",
+            input: b"\x72\x04\xa0\xb0\xc0\xd0",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.BOOL.DefaultValue.ProtobufOutput",
+            input: b"\x98\x07\x00",
+            expect: Same(b"\x98\x07\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.BOOL.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\x98\x07\x01",
+            expect: Same(b"\x98\x07\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.BOOL.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\x98\x07\x00\x98\x07\x01",
+            expect: Same(b"\x98\x07\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.BOOL.NonDefaultValue.ProtobufOutput",
+            input: b"\x98\x07\x01",
+            expect: Same(b"\x98\x07\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.BYTES.DefaultValue.ProtobufOutput",
+            input: b"\x92\x07\x00",
+            expect: Same(b"\x92\x07\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.BYTES.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\x92\x07\x01\x61",
+            expect: Same(b"\x92\x07\x01\x61"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.BYTES.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\x92\x07\x00\x92\x07\x01\x61",
+            expect: Same(b"\x92\x07\x01\x61"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.BYTES.NonDefaultValue.ProtobufOutput",
+            input: b"\x92\x07\x01\x61",
+            expect: Same(b"\x92\x07\x01\x61"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.DOUBLE.DefaultValue.ProtobufOutput",
+            input: b"\xb1\x07\x00\x00\x00\x00\x00\x00\x00\x00",
+            expect: Same(b"\xb1\x07\x00\x00\x00\x00\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.DOUBLE.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\xb1\x07\x00\x00\x00\x00\x00\x00\xf0\x3f",
+            expect: Same(b"\xb1\x07\x00\x00\x00\x00\x00\x00\xf0\x3f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.DOUBLE.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\xb1\x07\x00\x00\x00\x00\x00\x00\x00\x00\xb1\x07\x00\x00\x00\x00\x00\x00\xf0\x3f",
+            expect: Same(b"\xb1\x07\x00\x00\x00\x00\x00\x00\xf0\x3f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.DOUBLE.NonDefaultValue.ProtobufOutput",
+            input: b"\xb1\x07\x00\x00\x00\x00\x00\x00\xf0\x3f",
+            expect: Same(b"\xb1\x07\x00\x00\x00\x00\x00\x00\xf0\x3f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.ENUM.DefaultValue.ProtobufOutput",
+            input: b"\xb8\x07\x00",
+            expect: Same(b"\xb8\x07\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.ENUM.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\xb8\x07\x01",
+            expect: Same(b"\xb8\x07\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.ENUM.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\xb8\x07\x00\xb8\x07\x01",
+            expect: Same(b"\xb8\x07\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.ENUM.NonDefaultValue.ProtobufOutput",
+            input: b"\xb8\x07\x01",
+            expect: Same(b"\xb8\x07\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.FLOAT.DefaultValue.ProtobufOutput",
+            input: b"\xad\x07\x00\x00\x00\x00",
+            expect: Same(b"\xad\x07\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.FLOAT.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\xad\x07\x00\x00\x80\x3f",
+            expect: Same(b"\xad\x07\x00\x00\x80\x3f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.FLOAT.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\xad\x07\x00\x00\x00\x00\xad\x07\x00\x00\x80\x3f",
+            expect: Same(b"\xad\x07\x00\x00\x80\x3f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.FLOAT.NonDefaultValue.ProtobufOutput",
+            input: b"\xad\x07\x00\x00\x80\x3f",
+            expect: Same(b"\xad\x07\x00\x00\x80\x3f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.MESSAGE.DefaultValue.ProtobufOutput",
+            input: b"\x82\x07\x00",
+            expect: Same(b"\x82\x07\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.MESSAGE.Merge.ProtobufOutput",
+            input: b"\x82\x07\x09\x12\x07\x08\x01\x10\x01\xc8\x05\x01\x82\x07\x07\x12\x05\x10\x01\xc8\x05\x01",
+            expect: Same(b"\x82\x07\x0c\x12\x0a\x08\x01\x10\x01\xc8\x05\x01\xc8\x05\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.MESSAGE.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\x82\x07\x03\x08\xd2\x09",
+            expect: Same(b"\x82\x07\x03\x08\xd2\x09"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.MESSAGE.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\x82\x07\x00\x82\x07\x03\x08\xd2\x09",
+            expect: Same(b"\x82\x07\x03\x08\xd2\x09"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.MESSAGE.NonDefaultValue.ProtobufOutput",
+            input: b"\x82\x07\x03\x08\xd2\x09",
+            expect: Same(b"\x82\x07\x03\x08\xd2\x09"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.STRING.DefaultValue.ProtobufOutput",
+            input: b"\x8a\x07\x00",
+            expect: Same(b"\x8a\x07\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.STRING.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\x8a\x07\x01\x61",
+            expect: Same(b"\x8a\x07\x01\x61"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.STRING.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\x8a\x07\x00\x8a\x07\x01\x61",
+            expect: Same(b"\x8a\x07\x01\x61"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.STRING.NonDefaultValue.ProtobufOutput",
+            input: b"\x8a\x07\x01\x61",
+            expect: Same(b"\x8a\x07\x01\x61"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.UINT32.DefaultValue.ProtobufOutput",
+            input: b"\xf8\x06\x00",
+            expect: Same(b"\xf8\x06\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.UINT32.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\x82\x07\x00\xf8\x06\x01",
+            expect: Same(b"\xf8\x06\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.UINT32.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\xf8\x06\x00\xf8\x06\x01",
+            expect: Same(b"\xf8\x06\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.UINT32.NonDefaultValue.ProtobufOutput",
+            input: b"\xf8\x06\x01",
+            expect: Same(b"\xf8\x06\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.UINT64.DefaultValue.ProtobufOutput",
+            input: b"\xa0\x07\x00",
+            expect: Same(b"\xa0\x07\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.UINT64.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\xa0\x07\x01",
+            expect: Same(b"\xa0\x07\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.UINT64.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\xa0\x07\x00\xa0\x07\x01",
+            expect: Same(b"\xa0\x07\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataOneofBinary.UINT64.NonDefaultValue.ProtobufOutput",
+            input: b"\xa0\x07\x01",
+            expect: Same(b"\xa0\x07\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.BOOL.PackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xda\x02\x28\x00\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xce\xc2\xf1\x05\x80\x80\x80\x80\x20\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(b"\xda\x02\x07\x00\x01\x01\x01\x01\x01\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.BOOL.PackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xda\x02\x28\x00\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xce\xc2\xf1\x05\x80\x80\x80\x80\x20\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(b"\xda\x02\x07\x00\x01\x01\x01\x01\x01\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.BOOL.PackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xaa\x06\x28\x00\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xce\xc2\xf1\x05\x80\x80\x80\x80\x20\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\xa8\x06\x00\xa8\x06\x01\xa8\x06\x01\xa8\x06\x01\xa8\x06\x01\xa8\x06\x01\xa8\x06\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.BOOL.UnpackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xd8\x02\x00\xd8\x02\x01\xd8\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xd8\x02\xce\xc2\xf1\x05\xd8\x02\x80\x80\x80\x80\x20\xd8\x02\xff\xff\xff\xff\xff\xff\xff\xff\x7f\xd8\x02\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(b"\xda\x02\x07\x00\x01\x01\x01\x01\x01\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.BOOL.UnpackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xd8\x02\x00\xd8\x02\x01\xd8\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xd8\x02\xce\xc2\xf1\x05\xd8\x02\x80\x80\x80\x80\x20\xd8\x02\xff\xff\xff\xff\xff\xff\xff\xff\x7f\xd8\x02\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(b"\xda\x02\x07\x00\x01\x01\x01\x01\x01\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.BOOL.UnpackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xa8\x06\x00\xa8\x06\x01\xa8\x06\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xa8\x06\xce\xc2\xf1\x05\xa8\x06\x80\x80\x80\x80\x20\xa8\x06\xff\xff\xff\xff\xff\xff\xff\xff\x7f\xa8\x06\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\xa8\x06\x00\xa8\x06\x01\xa8\x06\x01\xa8\x06\x01\xa8\x06\x01\xa8\x06\x01\xa8\x06\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.DOUBLE.PackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xd2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x9a\x99\x99\x99\x99\x99\xb9\x3f\xff\xff\xff\xff\xff\xff\xef\x7f\x00\x00\x00\x00\x00\x00\x10\x00",
+            expect: Same(
+                b"\xd2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x9a\x99\x99\x99\x99\x99\xb9\x3f\xff\xff\xff\xff\xff\xff\xef\x7f\x00\x00\x00\x00\x00\x00\x10\x00",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.DOUBLE.PackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xd2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x9a\x99\x99\x99\x99\x99\xb9\x3f\xff\xff\xff\xff\xff\xff\xef\x7f\x00\x00\x00\x00\x00\x00\x10\x00",
+            expect: Same(
+                b"\xd2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x9a\x99\x99\x99\x99\x99\xb9\x3f\xff\xff\xff\xff\xff\xff\xef\x7f\x00\x00\x00\x00\x00\x00\x10\x00",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.DOUBLE.PackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xa2\x06\x20\x00\x00\x00\x00\x00\x00\x00\x00\x9a\x99\x99\x99\x99\x99\xb9\x3f\xff\xff\xff\xff\xff\xff\xef\x7f\x00\x00\x00\x00\x00\x00\x10\x00",
+            expect: Same(
+                b"\xa1\x06\x00\x00\x00\x00\x00\x00\x00\x00\xa1\x06\x9a\x99\x99\x99\x99\x99\xb9\x3f\xa1\x06\xff\xff\xff\xff\xff\xff\xef\x7f\xa1\x06\x00\x00\x00\x00\x00\x00\x10\x00",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.DOUBLE.UnpackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xd1\x02\x00\x00\x00\x00\x00\x00\x00\x00\xd1\x02\x9a\x99\x99\x99\x99\x99\xb9\x3f\xd1\x02\xff\xff\xff\xff\xff\xff\xef\x7f\xd1\x02\x00\x00\x00\x00\x00\x00\x10\x00",
+            expect: Same(
+                b"\xd2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x9a\x99\x99\x99\x99\x99\xb9\x3f\xff\xff\xff\xff\xff\xff\xef\x7f\x00\x00\x00\x00\x00\x00\x10\x00",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.DOUBLE.UnpackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xd1\x02\x00\x00\x00\x00\x00\x00\x00\x00\xd1\x02\x9a\x99\x99\x99\x99\x99\xb9\x3f\xd1\x02\xff\xff\xff\xff\xff\xff\xef\x7f\xd1\x02\x00\x00\x00\x00\x00\x00\x10\x00",
+            expect: Same(
+                b"\xd2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x9a\x99\x99\x99\x99\x99\xb9\x3f\xff\xff\xff\xff\xff\xff\xef\x7f\x00\x00\x00\x00\x00\x00\x10\x00",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.DOUBLE.UnpackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xa1\x06\x00\x00\x00\x00\x00\x00\x00\x00\xa1\x06\x9a\x99\x99\x99\x99\x99\xb9\x3f\xa1\x06\xff\xff\xff\xff\xff\xff\xef\x7f\xa1\x06\x00\x00\x00\x00\x00\x00\x10\x00",
+            expect: Same(
+                b"\xa1\x06\x00\x00\x00\x00\x00\x00\x00\x00\xa1\x06\x9a\x99\x99\x99\x99\x99\xb9\x3f\xa1\x06\xff\xff\xff\xff\xff\xff\xef\x7f\xa1\x06\x00\x00\x00\x00\x00\x00\x10\x00",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.ENUM.PackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\x9a\x03\x20\x00\x01\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\x9a\x03\x18\x00\x01\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.ENUM.PackedInput.PackedOutput.ProtobufOutput",
+            input: b"\x9a\x03\x20\x00\x01\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\x9a\x03\x18\x00\x01\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.ENUM.PackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xb2\x06\x20\x00\x01\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\xb0\x06\x00\xb0\x06\x01\xb0\x06\x02\xb0\x06\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xb0\x06\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xb0\x06\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.ENUM.UnpackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\x98\x03\x00\x98\x03\x01\x98\x03\x02\x98\x03\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x98\x03\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x98\x03\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\x9a\x03\x18\x00\x01\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.ENUM.UnpackedInput.PackedOutput.ProtobufOutput",
+            input: b"\x98\x03\x00\x98\x03\x01\x98\x03\x02\x98\x03\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x98\x03\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x98\x03\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\x9a\x03\x18\x00\x01\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.ENUM.UnpackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xb0\x06\x00\xb0\x06\x01\xb0\x06\x02\xb0\x06\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xb0\x06\xff\xff\xff\xff\xff\xff\xff\xff\x7f\xb0\x06\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\xb0\x06\x00\xb0\x06\x01\xb0\x06\x02\xb0\x06\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xb0\x06\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xb0\x06\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FIXED32.PackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xaa\x02\x0c\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\xff",
+            expect: Same(b"\xaa\x02\x0c\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\xff"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FIXED32.PackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xaa\x02\x0c\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\xff",
+            expect: Same(b"\xaa\x02\x0c\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\xff"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FIXED32.PackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xfa\x05\x0c\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\xff",
+            expect: Same(
+                b"\xfd\x05\x00\x00\x00\x00\xfd\x05\x39\x30\x00\x00\xfd\x05\xff\xff\xff\xff",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FIXED32.UnpackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xad\x02\x00\x00\x00\x00\xad\x02\x39\x30\x00\x00\xad\x02\xff\xff\xff\xff",
+            expect: Same(b"\xaa\x02\x0c\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\xff"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FIXED32.UnpackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xad\x02\x00\x00\x00\x00\xad\x02\x39\x30\x00\x00\xad\x02\xff\xff\xff\xff",
+            expect: Same(b"\xaa\x02\x0c\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\xff"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FIXED32.UnpackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xfd\x05\x00\x00\x00\x00\xfd\x05\x39\x30\x00\x00\xfd\x05\xff\xff\xff\xff",
+            expect: Same(
+                b"\xfd\x05\x00\x00\x00\x00\xfd\x05\x39\x30\x00\x00\xfd\x05\xff\xff\xff\xff",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FIXED64.PackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xb2\x02\x18\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff",
+            expect: Same(
+                b"\xb2\x02\x18\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FIXED64.PackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xb2\x02\x18\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff",
+            expect: Same(
+                b"\xb2\x02\x18\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FIXED64.PackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\x82\x06\x18\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff",
+            expect: Same(
+                b"\x81\x06\x00\x00\x00\x00\x00\x00\x00\x00\x81\x06\x39\x30\x00\x00\x00\x00\x00\x00\x81\x06\xff\xff\xff\xff\xff\xff\xff\xff",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FIXED64.UnpackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xb1\x02\x00\x00\x00\x00\x00\x00\x00\x00\xb1\x02\x39\x30\x00\x00\x00\x00\x00\x00\xb1\x02\xff\xff\xff\xff\xff\xff\xff\xff",
+            expect: Same(
+                b"\xb2\x02\x18\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FIXED64.UnpackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xb1\x02\x00\x00\x00\x00\x00\x00\x00\x00\xb1\x02\x39\x30\x00\x00\x00\x00\x00\x00\xb1\x02\xff\xff\xff\xff\xff\xff\xff\xff",
+            expect: Same(
+                b"\xb2\x02\x18\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FIXED64.UnpackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\x81\x06\x00\x00\x00\x00\x00\x00\x00\x00\x81\x06\x39\x30\x00\x00\x00\x00\x00\x00\x81\x06\xff\xff\xff\xff\xff\xff\xff\xff",
+            expect: Same(
+                b"\x81\x06\x00\x00\x00\x00\x00\x00\x00\x00\x81\x06\x39\x30\x00\x00\x00\x00\x00\x00\x81\x06\xff\xff\xff\xff\xff\xff\xff\xff",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FLOAT.PackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xca\x02\x14\x00\x00\x00\x00\xcd\xcc\xcc\x3d\x2d\x24\xaa\x03\xfd\xff\x7f\x7f\x00\x00\x80\x00",
+            expect: Same(
+                b"\xca\x02\x14\x00\x00\x00\x00\xcd\xcc\xcc\x3d\x2d\x24\xaa\x03\xfd\xff\x7f\x7f\x00\x00\x80\x00",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FLOAT.PackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xca\x02\x14\x00\x00\x00\x00\xcd\xcc\xcc\x3d\x2d\x24\xaa\x03\xfd\xff\x7f\x7f\x00\x00\x80\x00",
+            expect: Same(
+                b"\xca\x02\x14\x00\x00\x00\x00\xcd\xcc\xcc\x3d\x2d\x24\xaa\x03\xfd\xff\x7f\x7f\x00\x00\x80\x00",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FLOAT.PackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\x9a\x06\x14\x00\x00\x00\x00\xcd\xcc\xcc\x3d\x2d\x24\xaa\x03\xfd\xff\x7f\x7f\x00\x00\x80\x00",
+            expect: Same(
+                b"\x9d\x06\x00\x00\x00\x00\x9d\x06\xcd\xcc\xcc\x3d\x9d\x06\x2d\x24\xaa\x03\x9d\x06\xfd\xff\x7f\x7f\x9d\x06\x00\x00\x80\x00",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FLOAT.UnpackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xcd\x02\x00\x00\x00\x00\xcd\x02\xcd\xcc\xcc\x3d\xcd\x02\x2d\x24\xaa\x03\xcd\x02\xfd\xff\x7f\x7f\xcd\x02\x00\x00\x80\x00",
+            expect: Same(
+                b"\xca\x02\x14\x00\x00\x00\x00\xcd\xcc\xcc\x3d\x2d\x24\xaa\x03\xfd\xff\x7f\x7f\x00\x00\x80\x00",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FLOAT.UnpackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xcd\x02\x00\x00\x00\x00\xcd\x02\xcd\xcc\xcc\x3d\xcd\x02\x2d\x24\xaa\x03\xcd\x02\xfd\xff\x7f\x7f\xcd\x02\x00\x00\x80\x00",
+            expect: Same(
+                b"\xca\x02\x14\x00\x00\x00\x00\xcd\xcc\xcc\x3d\x2d\x24\xaa\x03\xfd\xff\x7f\x7f\x00\x00\x80\x00",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.FLOAT.UnpackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\x9d\x06\x00\x00\x00\x00\x9d\x06\xcd\xcc\xcc\x3d\x9d\x06\x2d\x24\xaa\x03\x9d\x06\xfd\xff\x7f\x7f\x9d\x06\x00\x00\x80\x00",
+            expect: Same(
+                b"\x9d\x06\x00\x00\x00\x00\x9d\x06\xcd\xcc\xcc\x3d\x9d\x06\x2d\x24\xaa\x03\x9d\x06\xfd\xff\x7f\x7f\x9d\x06\x00\x00\x80\x00",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.INT32.PackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xfa\x01\x3c\x00\xb9\x60\xb9\xe0\x80\x00\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\xff\xff\xff\xff\x07\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\x80\x80\x80\x80\x20\xff\xff\xff\xff\x1f\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\xfa\x01\x2c\x00\xb9\x60\xb9\x60\xb9\x60\xff\xff\xff\xff\x07\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\x00\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.INT32.PackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xfa\x01\x3c\x00\xb9\x60\xb9\xe0\x80\x00\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\xff\xff\xff\xff\x07\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\x80\x80\x80\x80\x20\xff\xff\xff\xff\x1f\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\xfa\x01\x2c\x00\xb9\x60\xb9\x60\xb9\x60\xff\xff\xff\xff\x07\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\x00\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.INT32.PackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xca\x05\x3c\x00\xb9\x60\xb9\xe0\x80\x00\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\xff\xff\xff\xff\x07\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\x80\x80\x80\x80\x20\xff\xff\xff\xff\x1f\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\xc8\x05\x00\xc8\x05\xb9\x60\xc8\x05\xb9\x60\xc8\x05\xb9\x60\xc8\x05\xff\xff\xff\xff\x07\xc8\x05\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\xc8\x05\x00\xc8\x05\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xc8\x05\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xc8\x05\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.INT32.UnpackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xf8\x01\x00\xf8\x01\xb9\x60\xf8\x01\xb9\xe0\x80\x00\xf8\x01\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\xf8\x01\xff\xff\xff\xff\x07\xf8\x01\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\xf8\x01\x80\x80\x80\x80\x20\xf8\x01\xff\xff\xff\xff\x1f\xf8\x01\xff\xff\xff\xff\xff\xff\xff\xff\x7f\xf8\x01\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\xfa\x01\x2c\x00\xb9\x60\xb9\x60\xb9\x60\xff\xff\xff\xff\x07\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\x00\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.INT32.UnpackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xf8\x01\x00\xf8\x01\xb9\x60\xf8\x01\xb9\xe0\x80\x00\xf8\x01\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\xf8\x01\xff\xff\xff\xff\x07\xf8\x01\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\xf8\x01\x80\x80\x80\x80\x20\xf8\x01\xff\xff\xff\xff\x1f\xf8\x01\xff\xff\xff\xff\xff\xff\xff\xff\x7f\xf8\x01\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\xfa\x01\x2c\x00\xb9\x60\xb9\x60\xb9\x60\xff\xff\xff\xff\x07\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\x00\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.INT32.UnpackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xc8\x05\x00\xc8\x05\xb9\x60\xc8\x05\xb9\xe0\x80\x00\xc8\x05\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\xc8\x05\xff\xff\xff\xff\x07\xc8\x05\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\xc8\x05\x80\x80\x80\x80\x20\xc8\x05\xff\xff\xff\xff\x1f\xc8\x05\xff\xff\xff\xff\xff\xff\xff\xff\x7f\xc8\x05\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\xc8\x05\x00\xc8\x05\xb9\x60\xc8\x05\xb9\x60\xc8\x05\xb9\x60\xc8\x05\xff\xff\xff\xff\x07\xc8\x05\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\xc8\x05\x00\xc8\x05\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xc8\x05\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xc8\x05\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.INT64.PackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\x82\x02\x16\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\x82\x02\x16\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.INT64.PackedInput.PackedOutput.ProtobufOutput",
+            input: b"\x82\x02\x16\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\x82\x02\x16\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.INT64.PackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xd2\x05\x16\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\xd0\x05\x00\xd0\x05\xb9\x60\xd0\x05\xff\xff\xff\xff\xff\xff\xff\xff\x7f\xd0\x05\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.INT64.UnpackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\x80\x02\x00\x80\x02\xb9\x60\x80\x02\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x02\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\x82\x02\x16\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.INT64.UnpackedInput.PackedOutput.ProtobufOutput",
+            input: b"\x80\x02\x00\x80\x02\xb9\x60\x80\x02\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x02\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\x82\x02\x16\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.INT64.UnpackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xd0\x05\x00\xd0\x05\xb9\x60\xd0\x05\xff\xff\xff\xff\xff\xff\xff\xff\x7f\xd0\x05\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\xd0\x05\x00\xd0\x05\xb9\x60\xd0\x05\xff\xff\xff\xff\xff\xff\xff\xff\x7f\xd0\x05\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SFIXED32.PackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xba\x02\x10\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\x7f\x00\x00\x00\x80",
+            expect: Same(
+                b"\xba\x02\x10\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\x7f\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SFIXED32.PackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xba\x02\x10\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\x7f\x00\x00\x00\x80",
+            expect: Same(
+                b"\xba\x02\x10\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\x7f\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SFIXED32.PackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\x8a\x06\x10\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\x7f\x00\x00\x00\x80",
+            expect: Same(
+                b"\x8d\x06\x00\x00\x00\x00\x8d\x06\x39\x30\x00\x00\x8d\x06\xff\xff\xff\x7f\x8d\x06\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SFIXED32.UnpackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xbd\x02\x00\x00\x00\x00\xbd\x02\x39\x30\x00\x00\xbd\x02\xff\xff\xff\x7f\xbd\x02\x00\x00\x00\x80",
+            expect: Same(
+                b"\xba\x02\x10\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\x7f\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SFIXED32.UnpackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xbd\x02\x00\x00\x00\x00\xbd\x02\x39\x30\x00\x00\xbd\x02\xff\xff\xff\x7f\xbd\x02\x00\x00\x00\x80",
+            expect: Same(
+                b"\xba\x02\x10\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\x7f\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SFIXED32.UnpackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\x8d\x06\x00\x00\x00\x00\x8d\x06\x39\x30\x00\x00\x8d\x06\xff\xff\xff\x7f\x8d\x06\x00\x00\x00\x80",
+            expect: Same(
+                b"\x8d\x06\x00\x00\x00\x00\x8d\x06\x39\x30\x00\x00\x8d\x06\xff\xff\xff\x7f\x8d\x06\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SFIXED64.PackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xc2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\x7f\x00\x00\x00\x00\x00\x00\x00\x80",
+            expect: Same(
+                b"\xc2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\x7f\x00\x00\x00\x00\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SFIXED64.PackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xc2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\x7f\x00\x00\x00\x00\x00\x00\x00\x80",
+            expect: Same(
+                b"\xc2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\x7f\x00\x00\x00\x00\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SFIXED64.PackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\x92\x06\x20\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\x7f\x00\x00\x00\x00\x00\x00\x00\x80",
+            expect: Same(
+                b"\x91\x06\x00\x00\x00\x00\x00\x00\x00\x00\x91\x06\x39\x30\x00\x00\x00\x00\x00\x00\x91\x06\xff\xff\xff\xff\xff\xff\xff\x7f\x91\x06\x00\x00\x00\x00\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SFIXED64.UnpackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xc1\x02\x00\x00\x00\x00\x00\x00\x00\x00\xc1\x02\x39\x30\x00\x00\x00\x00\x00\x00\xc1\x02\xff\xff\xff\xff\xff\xff\xff\x7f\xc1\x02\x00\x00\x00\x00\x00\x00\x00\x80",
+            expect: Same(
+                b"\xc2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\x7f\x00\x00\x00\x00\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SFIXED64.UnpackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xc1\x02\x00\x00\x00\x00\x00\x00\x00\x00\xc1\x02\x39\x30\x00\x00\x00\x00\x00\x00\xc1\x02\xff\xff\xff\xff\xff\xff\xff\x7f\xc1\x02\x00\x00\x00\x00\x00\x00\x00\x80",
+            expect: Same(
+                b"\xc2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\x7f\x00\x00\x00\x00\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SFIXED64.UnpackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\x91\x06\x00\x00\x00\x00\x00\x00\x00\x00\x91\x06\x39\x30\x00\x00\x00\x00\x00\x00\x91\x06\xff\xff\xff\xff\xff\xff\xff\x7f\x91\x06\x00\x00\x00\x00\x00\x00\x00\x80",
+            expect: Same(
+                b"\x91\x06\x00\x00\x00\x00\x00\x00\x00\x00\x91\x06\x39\x30\x00\x00\x00\x00\x00\x00\x91\x06\xff\xff\xff\xff\xff\xff\xff\x7f\x91\x06\x00\x00\x00\x00\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SINT32.PackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\x9a\x02\x13\x00\xf2\xc0\x01\xfe\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x82\x80\x80\x80\x10",
+            expect: Same(
+                b"\x9a\x02\x0f\x00\xf2\xc0\x01\xfe\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x02",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SINT32.PackedInput.PackedOutput.ProtobufOutput",
+            input: b"\x9a\x02\x13\x00\xf2\xc0\x01\xfe\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x82\x80\x80\x80\x10",
+            expect: Same(
+                b"\x9a\x02\x0f\x00\xf2\xc0\x01\xfe\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x02",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SINT32.PackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xea\x05\x13\x00\xf2\xc0\x01\xfe\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x82\x80\x80\x80\x10",
+            expect: Same(
+                b"\xe8\x05\x00\xe8\x05\xf2\xc0\x01\xe8\x05\xfe\xff\xff\xff\x0f\xe8\x05\xff\xff\xff\xff\x0f\xe8\x05\x02",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SINT32.UnpackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\x98\x02\x00\x98\x02\xf2\xc0\x01\x98\x02\xfe\xff\xff\xff\x0f\x98\x02\xff\xff\xff\xff\x0f\x98\x02\x82\x80\x80\x80\x10",
+            expect: Same(
+                b"\x9a\x02\x0f\x00\xf2\xc0\x01\xfe\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x02",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SINT32.UnpackedInput.PackedOutput.ProtobufOutput",
+            input: b"\x98\x02\x00\x98\x02\xf2\xc0\x01\x98\x02\xfe\xff\xff\xff\x0f\x98\x02\xff\xff\xff\xff\x0f\x98\x02\x82\x80\x80\x80\x10",
+            expect: Same(
+                b"\x9a\x02\x0f\x00\xf2\xc0\x01\xfe\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x02",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SINT32.UnpackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xe8\x05\x00\xe8\x05\xf2\xc0\x01\xe8\x05\xfe\xff\xff\xff\x0f\xe8\x05\xff\xff\xff\xff\x0f\xe8\x05\x82\x80\x80\x80\x10",
+            expect: Same(
+                b"\xe8\x05\x00\xe8\x05\xf2\xc0\x01\xe8\x05\xfe\xff\xff\xff\x0f\xe8\x05\xff\xff\xff\xff\x0f\xe8\x05\x02",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SINT64.PackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xa2\x02\x18\x00\xf2\xc0\x01\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(
+                b"\xa2\x02\x18\x00\xf2\xc0\x01\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SINT64.PackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xa2\x02\x18\x00\xf2\xc0\x01\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(
+                b"\xa2\x02\x18\x00\xf2\xc0\x01\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SINT64.PackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xf2\x05\x18\x00\xf2\xc0\x01\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(
+                b"\xf0\x05\x00\xf0\x05\xf2\xc0\x01\xf0\x05\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xf0\x05\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SINT64.UnpackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\xa0\x02\x00\xa0\x02\xf2\xc0\x01\xa0\x02\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xa0\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(
+                b"\xa2\x02\x18\x00\xf2\xc0\x01\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SINT64.UnpackedInput.PackedOutput.ProtobufOutput",
+            input: b"\xa0\x02\x00\xa0\x02\xf2\xc0\x01\xa0\x02\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xa0\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(
+                b"\xa2\x02\x18\x00\xf2\xc0\x01\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.SINT64.UnpackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xf0\x05\x00\xf0\x05\xf2\xc0\x01\xf0\x05\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xf0\x05\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(
+                b"\xf0\x05\x00\xf0\x05\xf2\xc0\x01\xf0\x05\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xf0\x05\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.UINT32.PackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\x8a\x02\x37\x00\xb9\x60\xb9\xe0\x80\x00\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\xff\xff\xff\xff\x0f\x80\x80\x80\x80\x20\x81\x80\x80\x80\x20\xff\xff\xff\xff\x1f\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\x8a\x02\x19\x00\xb9\x60\xb9\x60\xb9\x60\xff\xff\xff\xff\x0f\x00\x01\xff\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.UINT32.PackedInput.PackedOutput.ProtobufOutput",
+            input: b"\x8a\x02\x37\x00\xb9\x60\xb9\xe0\x80\x00\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\xff\xff\xff\xff\x0f\x80\x80\x80\x80\x20\x81\x80\x80\x80\x20\xff\xff\xff\xff\x1f\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\x8a\x02\x19\x00\xb9\x60\xb9\x60\xb9\x60\xff\xff\xff\xff\x0f\x00\x01\xff\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.UINT32.PackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xda\x05\x37\x00\xb9\x60\xb9\xe0\x80\x00\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\xff\xff\xff\xff\x0f\x80\x80\x80\x80\x20\x81\x80\x80\x80\x20\xff\xff\xff\xff\x1f\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\xd8\x05\x00\xd8\x05\xb9\x60\xd8\x05\xb9\x60\xd8\x05\xb9\x60\xd8\x05\xff\xff\xff\xff\x0f\xd8\x05\x00\xd8\x05\x01\xd8\x05\xff\xff\xff\xff\x0f\xd8\x05\xff\xff\xff\xff\x0f\xd8\x05\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.UINT32.UnpackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\x88\x02\x00\x88\x02\xb9\x60\x88\x02\xb9\xe0\x80\x00\x88\x02\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\x88\x02\xff\xff\xff\xff\x0f\x88\x02\x80\x80\x80\x80\x20\x88\x02\x81\x80\x80\x80\x20\x88\x02\xff\xff\xff\xff\x1f\x88\x02\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x88\x02\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\x8a\x02\x19\x00\xb9\x60\xb9\x60\xb9\x60\xff\xff\xff\xff\x0f\x00\x01\xff\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.UINT32.UnpackedInput.PackedOutput.ProtobufOutput",
+            input: b"\x88\x02\x00\x88\x02\xb9\x60\x88\x02\xb9\xe0\x80\x00\x88\x02\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\x88\x02\xff\xff\xff\xff\x0f\x88\x02\x80\x80\x80\x80\x20\x88\x02\x81\x80\x80\x80\x20\x88\x02\xff\xff\xff\xff\x1f\x88\x02\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x88\x02\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\x8a\x02\x19\x00\xb9\x60\xb9\x60\xb9\x60\xff\xff\xff\xff\x0f\x00\x01\xff\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.UINT32.UnpackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xd8\x05\x00\xd8\x05\xb9\x60\xd8\x05\xb9\xe0\x80\x00\xd8\x05\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\xd8\x05\xff\xff\xff\xff\x0f\xd8\x05\x80\x80\x80\x80\x20\xd8\x05\x81\x80\x80\x80\x20\xd8\x05\xff\xff\xff\xff\x1f\xd8\x05\xff\xff\xff\xff\xff\xff\xff\xff\x7f\xd8\x05\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(
+                b"\xd8\x05\x00\xd8\x05\xb9\x60\xd8\x05\xb9\x60\xd8\x05\xb9\x60\xd8\x05\xff\xff\xff\xff\x0f\xd8\x05\x00\xd8\x05\x01\xd8\x05\xff\xff\xff\xff\x0f\xd8\x05\xff\xff\xff\xff\x0f\xd8\x05\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.UINT64.PackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\x92\x02\x0d\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(b"\x92\x02\x0d\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.UINT64.PackedInput.PackedOutput.ProtobufOutput",
+            input: b"\x92\x02\x0d\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(b"\x92\x02\x0d\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.UINT64.PackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xe2\x05\x0d\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(
+                b"\xe0\x05\x00\xe0\x05\xb9\x60\xe0\x05\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.UINT64.UnpackedInput.DefaultOutput.ProtobufOutput",
+            input: b"\x90\x02\x00\x90\x02\xb9\x60\x90\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(b"\x92\x02\x0d\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.UINT64.UnpackedInput.PackedOutput.ProtobufOutput",
+            input: b"\x90\x02\x00\x90\x02\xb9\x60\x90\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(b"\x92\x02\x0d\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataRepeated.UINT64.UnpackedInput.UnpackedOutput.ProtobufOutput",
+            input: b"\xe0\x05\x00\xe0\x05\xb9\x60\xe0\x05\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(
+                b"\xe0\x05\x00\xe0\x05\xb9\x60\xe0\x05\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            ),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.BOOL[0].ProtobufOutput",
+            input: b"\x68\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.BOOL[1].ProtobufOutput",
+            input: b"\x68\x01",
+            expect: Same(b"\x68\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.BOOL[2].ProtobufOutput",
+            input: b"\x68\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(b"\x68\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.BOOL[3].ProtobufOutput",
+            input: b"\x68\xce\xc2\xf1\x05",
+            expect: Same(b"\x68\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.BOOL[4].ProtobufOutput",
+            input: b"\x68\x80\x80\x80\x80\x20",
+            expect: Same(b"\x68\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.BOOL[5].ProtobufOutput",
+            input: b"\x68\xff\xff\xff\xff\xff\xff\xff\xff\x7f",
+            expect: Same(b"\x68\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.BOOL[6].ProtobufOutput",
+            input: b"\x68\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(b"\x68\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.BYTES[0].ProtobufOutput",
+            input: b"\x7a\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.BYTES[1].ProtobufOutput",
+            input: b"\x7a\x0c\x48\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\x21",
+            expect: Same(b"\x7a\x0c\x48\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\x21"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.BYTES[2].ProtobufOutput",
+            input: b"\x7a\x02\x01\x02",
+            expect: Same(b"\x7a\x02\x01\x02"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.BYTES[3].ProtobufOutput",
+            input: b"\x7a\x01\xfb",
+            expect: Same(b"\x7a\x01\xfb"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.DOUBLE[0].ProtobufOutput",
+            input: b"\x61\x00\x00\x00\x00\x00\x00\x00\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.DOUBLE[1].ProtobufOutput",
+            input: b"\x61\x9a\x99\x99\x99\x99\x99\xb9\x3f",
+            expect: Same(b"\x61\x9a\x99\x99\x99\x99\x99\xb9\x3f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.DOUBLE[2].ProtobufOutput",
+            input: b"\x61\xff\xff\xff\xff\xff\xff\xef\x7f",
+            expect: Same(b"\x61\xff\xff\xff\xff\xff\xff\xef\x7f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.DOUBLE[3].ProtobufOutput",
+            input: b"\x61\x00\x00\x00\x00\x00\x00\x10\x00",
+            expect: Same(b"\x61\x00\x00\x00\x00\x00\x00\x10\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.ENUM[0].ProtobufOutput",
+            input: b"\xa8\x01\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.ENUM[1].ProtobufOutput",
+            input: b"\xa8\x01\x01",
+            expect: Same(b"\xa8\x01\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.ENUM[2].ProtobufOutput",
+            input: b"\xa8\x01\x02",
+            expect: Same(b"\xa8\x01\x02"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.ENUM[3].ProtobufOutput",
+            input: b"\xa8\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(b"\xa8\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.ENUM[4].ProtobufOutput",
+            input: b"\xa8\x01\xff\xff\xff\xff\xff\xff\xff\xff\x7f",
+            expect: Same(b"\xa8\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.ENUM[5].ProtobufOutput",
+            input: b"\xa8\x01\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(b"\xa8\x01\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.FIXED32[0].ProtobufOutput",
+            input: b"\x3d\x00\x00\x00\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.FIXED32[1].ProtobufOutput",
+            input: b"\x3d\x39\x30\x00\x00",
+            expect: Same(b"\x3d\x39\x30\x00\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.FIXED32[2].ProtobufOutput",
+            input: b"\x3d\xff\xff\xff\xff",
+            expect: Same(b"\x3d\xff\xff\xff\xff"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.FIXED64[0].ProtobufOutput",
+            input: b"\x41\x00\x00\x00\x00\x00\x00\x00\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.FIXED64[1].ProtobufOutput",
+            input: b"\x41\x39\x30\x00\x00\x00\x00\x00\x00",
+            expect: Same(b"\x41\x39\x30\x00\x00\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.FIXED64[2].ProtobufOutput",
+            input: b"\x41\xff\xff\xff\xff\xff\xff\xff\xff",
+            expect: Same(b"\x41\xff\xff\xff\xff\xff\xff\xff\xff"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.FLOAT[0].ProtobufOutput",
+            input: b"\x5d\x00\x00\x00\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.FLOAT[1].ProtobufOutput",
+            input: b"\x5d\xcd\xcc\xcc\x3d",
+            expect: Same(b"\x5d\xcd\xcc\xcc\x3d"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.FLOAT[2].ProtobufOutput",
+            input: b"\x5d\x2d\x24\xaa\x03",
+            expect: Same(b"\x5d\x2d\x24\xaa\x03"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.FLOAT[3].ProtobufOutput",
+            input: b"\x5d\xfd\xff\x7f\x7f",
+            expect: Same(b"\x5d\xfd\xff\x7f\x7f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.FLOAT[4].ProtobufOutput",
+            input: b"\x5d\x00\x00\x80\x00",
+            expect: Same(b"\x5d\x00\x00\x80\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.INT32[0].ProtobufOutput",
+            input: b"\x08\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.INT32[1].ProtobufOutput",
+            input: b"\x08\xb9\x60",
+            expect: Same(b"\x08\xb9\x60"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.INT32[2].ProtobufOutput",
+            input: b"\x08\xb9\xe0\x80\x00",
+            expect: Same(b"\x08\xb9\x60"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.INT32[3].ProtobufOutput",
+            input: b"\x08\xb9\xe0\x80\x80\x80\x80\x80\x80\x00",
+            expect: Same(b"\x08\xb9\x60"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.INT32[4].ProtobufOutput",
+            input: b"\x08\xff\xff\xff\xff\x07",
+            expect: Same(b"\x08\xff\xff\xff\xff\x07"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.INT32[5].ProtobufOutput",
+            input: b"\x08\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01",
+            expect: Same(b"\x08\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.INT32[6].ProtobufOutput",
+            input: b"\x08\x80\x80\x80\x80\x20",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.INT32[7].ProtobufOutput",
+            input: b"\x08\xff\xff\xff\xff\x1f",
+            expect: Same(b"\x08\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.INT32[8].ProtobufOutput",
+            input: b"\x08\xff\xff\xff\xff\xff\xff\xff\xff\x7f",
+            expect: Same(b"\x08\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.INT32[9].ProtobufOutput",
+            input: b"\x08\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(b"\x08\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.INT64[0].ProtobufOutput",
+            input: b"\x10\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.INT64[1].ProtobufOutput",
+            input: b"\x10\xb9\x60",
+            expect: Same(b"\x10\xb9\x60"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.INT64[2].ProtobufOutput",
+            input: b"\x10\xff\xff\xff\xff\xff\xff\xff\xff\x7f",
+            expect: Same(b"\x10\xff\xff\xff\xff\xff\xff\xff\xff\x7f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.INT64[3].ProtobufOutput",
+            input: b"\x10\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(b"\x10\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.MESSAGE[0].ProtobufOutput",
+            input: b"\x92\x01\x00",
+            expect: Same(b"\x92\x01\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.MESSAGE[1].ProtobufOutput",
+            input: b"\x92\x01\x03\x08\xd2\x09",
+            expect: Same(b"\x92\x01\x03\x08\xd2\x09"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SFIXED32[0].ProtobufOutput",
+            input: b"\x4d\x00\x00\x00\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SFIXED32[1].ProtobufOutput",
+            input: b"\x4d\x39\x30\x00\x00",
+            expect: Same(b"\x4d\x39\x30\x00\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SFIXED32[2].ProtobufOutput",
+            input: b"\x4d\xff\xff\xff\x7f",
+            expect: Same(b"\x4d\xff\xff\xff\x7f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SFIXED32[3].ProtobufOutput",
+            input: b"\x4d\x00\x00\x00\x80",
+            expect: Same(b"\x4d\x00\x00\x00\x80"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SFIXED64[0].ProtobufOutput",
+            input: b"\x51\x00\x00\x00\x00\x00\x00\x00\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SFIXED64[1].ProtobufOutput",
+            input: b"\x51\x39\x30\x00\x00\x00\x00\x00\x00",
+            expect: Same(b"\x51\x39\x30\x00\x00\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SFIXED64[2].ProtobufOutput",
+            input: b"\x51\xff\xff\xff\xff\xff\xff\xff\x7f",
+            expect: Same(b"\x51\xff\xff\xff\xff\xff\xff\xff\x7f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SFIXED64[3].ProtobufOutput",
+            input: b"\x51\x00\x00\x00\x00\x00\x00\x00\x80",
+            expect: Same(b"\x51\x00\x00\x00\x00\x00\x00\x00\x80"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SINT32[0].ProtobufOutput",
+            input: b"\x28\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SINT32[1].ProtobufOutput",
+            input: b"\x28\xf2\xc0\x01",
+            expect: Same(b"\x28\xf2\xc0\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SINT32[2].ProtobufOutput",
+            input: b"\x28\xfe\xff\xff\xff\x0f",
+            expect: Same(b"\x28\xfe\xff\xff\xff\x0f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SINT32[3].ProtobufOutput",
+            input: b"\x28\xff\xff\xff\xff\x0f",
+            expect: Same(b"\x28\xff\xff\xff\xff\x0f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SINT32[4].ProtobufOutput",
+            input: b"\x28\x82\x80\x80\x80\x10",
+            expect: Same(b"\x28\x02"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SINT64[0].ProtobufOutput",
+            input: b"\x30\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SINT64[1].ProtobufOutput",
+            input: b"\x30\xf2\xc0\x01",
+            expect: Same(b"\x30\xf2\xc0\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SINT64[2].ProtobufOutput",
+            input: b"\x30\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(b"\x30\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.SINT64[3].ProtobufOutput",
+            input: b"\x30\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(b"\x30\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.STRING[0].ProtobufOutput",
+            input: b"\x72\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.STRING[1].ProtobufOutput",
+            input: b"\x72\x0c\x48\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\x21",
+            expect: Same(b"\x72\x0c\x48\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\x21"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.STRING[2].ProtobufOutput",
+            input: b"\x72\x0b\x27\x22\x3f\x5c\x07\x08\x0c\x0a\x0d\x09\x0b",
+            expect: Same(b"\x72\x0b\x27\x22\x3f\x5c\x07\x08\x0c\x0a\x0d\x09\x0b"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.STRING[3].ProtobufOutput",
+            input: b"\x72\x06\xe8\xb0\xb7\xe6\xad\x8c",
+            expect: Same(b"\x72\x06\xe8\xb0\xb7\xe6\xad\x8c"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.STRING[4].ProtobufOutput",
+            input: b"\x72\x06\xe8\xb0\xb7\xe6\xad\x8c",
+            expect: Same(b"\x72\x06\xe8\xb0\xb7\xe6\xad\x8c"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.STRING[5].ProtobufOutput",
+            input: b"\x72\x06\xe8\xb0\xb7\xe6\xad\x8c",
+            expect: Same(b"\x72\x06\xe8\xb0\xb7\xe6\xad\x8c"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.STRING[6].ProtobufOutput",
+            input: b"\x72\x04\xf0\x9f\x98\x81",
+            expect: Same(b"\x72\x04\xf0\x9f\x98\x81"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.UINT32[0].ProtobufOutput",
+            input: b"\x18\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.UINT32[1].ProtobufOutput",
+            input: b"\x18\xb9\x60",
+            expect: Same(b"\x18\xb9\x60"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.UINT32[2].ProtobufOutput",
+            input: b"\x18\xb9\xe0\x80\x00",
+            expect: Same(b"\x18\xb9\x60"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.UINT32[3].ProtobufOutput",
+            input: b"\x18\xb9\xe0\x80\x80\x80\x80\x80\x80\x00",
+            expect: Same(b"\x18\xb9\x60"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.UINT32[4].ProtobufOutput",
+            input: b"\x18\xff\xff\xff\xff\x0f",
+            expect: Same(b"\x18\xff\xff\xff\xff\x0f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.UINT32[5].ProtobufOutput",
+            input: b"\x18\x80\x80\x80\x80\x20",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.UINT32[6].ProtobufOutput",
+            input: b"\x18\x81\x80\x80\x80\x20",
+            expect: Same(b"\x18\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.UINT32[7].ProtobufOutput",
+            input: b"\x18\xff\xff\xff\xff\x1f",
+            expect: Same(b"\x18\xff\xff\xff\xff\x0f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.UINT32[8].ProtobufOutput",
+            input: b"\x18\xff\xff\xff\xff\xff\xff\xff\xff\x7f",
+            expect: Same(b"\x18\xff\xff\xff\xff\x0f"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.UINT32[9].ProtobufOutput",
+            input: b"\x18\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Same(b"\x18\x01"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.UINT64[0].ProtobufOutput",
+            input: b"\x20\x00",
+            expect: Same(b""),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.UINT64[1].ProtobufOutput",
+            input: b"\x20\xb9\x60",
+            expect: Same(b"\x20\xb9\x60"),
+        ),
+        Case(
+            name: "Recommended.Proto3.ProtobufInput.ValidDataScalarBinary.UINT64[2].ProtobufOutput",
+            input: b"\x20\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Same(b"\x20\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.BadTag_FieldNumberSlightlyTooHigh",
+            input: b"\x88\x80\x80\x80\x40\xd2\x09",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.BadTag_FieldNumberTooHigh",
+            input: b"\x88\x80\x80\x80\x80\x80\x0f\xd2\x09",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.BadTag_OverlongVarint",
+            input: b"\x88\x80\x80\x80\x80\x80\x80\x80\x00\xd2\x09",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.BadTag_VarintMoreThanTenBytes",
+            input: b"\x88\x80\x80\x80\x80\x80\x80\x80\x80\x80\x80\x80\x00\xd2\x09",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.IllegalZeroFieldNum_Case_0",
+            input: b"\x01\x44\x45\x41\x44\x42\x45\x45\x46",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.IllegalZeroFieldNum_Case_1",
+            input: b"\x02\x01\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.IllegalZeroFieldNum_Case_2",
+            input: b"\x03\x04",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.IllegalZeroFieldNum_Case_3",
+            input: b"\x05\x44\x45\x41\x44",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.MismatchedGroupTags",
+            input: b"\xcb\x0c\x12\x0b\x68\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\xd4\x0c",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.MismatchedNestedGroupTags",
+            input: b"\xcb\x0c\xd3\x0c\x12\x0b\x68\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\xdc\x0c\xcc\x0c",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.BOOL",
+            input: b"\x68",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.BYTES",
+            input: b"\x7a",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.DOUBLE",
+            input: b"\x61",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.ENUM",
+            input: b"\xa8\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.FIXED32",
+            input: b"\x3d",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.FIXED64",
+            input: b"\x41",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.FLOAT",
+            input: b"\x5d",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.INT32",
+            input: b"\x08",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.INT64",
+            input: b"\x10",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.MESSAGE",
+            input: b"\x92\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.SFIXED32",
+            input: b"\x4d",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.SFIXED64",
+            input: b"\x51",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.SINT32",
+            input: b"\x28",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.SINT64",
+            input: b"\x30",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.STRING",
+            input: b"\x72",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.UINT32",
+            input: b"\x18",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownNonRepeatedValue.UINT64",
+            input: b"\x20",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.BOOL",
+            input: b"\xd8\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.BYTES",
+            input: b"\xea\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.DOUBLE",
+            input: b"\xd1\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.ENUM",
+            input: b"\x98\x03",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.FIXED32",
+            input: b"\xad\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.FIXED64",
+            input: b"\xb1\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.FLOAT",
+            input: b"\xcd\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.INT32",
+            input: b"\xf8\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.INT64",
+            input: b"\x80\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.MESSAGE",
+            input: b"\x82\x03",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.SFIXED32",
+            input: b"\xbd\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.SFIXED64",
+            input: b"\xc1\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.SINT32",
+            input: b"\x98\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.SINT64",
+            input: b"\xa0\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.STRING",
+            input: b"\xe2\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.UINT32",
+            input: b"\x88\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeKnownRepeatedValue.UINT64",
+            input: b"\x90\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.BOOL",
+            input: b"\xd0\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.BYTES",
+            input: b"\xd2\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.DOUBLE",
+            input: b"\xd1\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.ENUM",
+            input: b"\xd0\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.FIXED32",
+            input: b"\xd5\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.FIXED64",
+            input: b"\xd1\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.FLOAT",
+            input: b"\xd5\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.INT32",
+            input: b"\xd0\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.INT64",
+            input: b"\xd0\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.MESSAGE",
+            input: b"\xd2\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.SFIXED32",
+            input: b"\xd5\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.SFIXED64",
+            input: b"\xd1\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.SINT32",
+            input: b"\xd0\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.SINT64",
+            input: b"\xd0\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.STRING",
+            input: b"\xd2\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.UINT32",
+            input: b"\xd0\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofBeforeUnknownValue.UINT64",
+            input: b"\xd0\x29",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInDelimitedDataForKnownNonRepeatedValue.BYTES",
+            input: b"\x7a\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInDelimitedDataForKnownNonRepeatedValue.MESSAGE",
+            input: b"\x92\x01\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInDelimitedDataForKnownNonRepeatedValue.STRING",
+            input: b"\x72\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInDelimitedDataForKnownRepeatedValue.BYTES",
+            input: b"\xea\x02\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInDelimitedDataForKnownRepeatedValue.MESSAGE",
+            input: b"\x82\x03\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInDelimitedDataForKnownRepeatedValue.STRING",
+            input: b"\xe2\x02\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInDelimitedDataForUnknownValue.BYTES",
+            input: b"\xd2\x29\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInDelimitedDataForUnknownValue.MESSAGE",
+            input: b"\xd2\x29\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInDelimitedDataForUnknownValue.STRING",
+            input: b"\xd2\x29\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedField.BOOL",
+            input: b"\xda\x02\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedField.DOUBLE",
+            input: b"\xd2\x02\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedField.ENUM",
+            input: b"\x9a\x03\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedField.FIXED32",
+            input: b"\xaa\x02\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedField.FIXED64",
+            input: b"\xb2\x02\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedField.FLOAT",
+            input: b"\xca\x02\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedField.INT32",
+            input: b"\xfa\x01\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedField.INT64",
+            input: b"\x82\x02\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedField.SFIXED32",
+            input: b"\xba\x02\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedField.SFIXED64",
+            input: b"\xc2\x02\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedField.SINT32",
+            input: b"\x9a\x02\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedField.SINT64",
+            input: b"\xa2\x02\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedField.UINT32",
+            input: b"\x8a\x02\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedField.UINT64",
+            input: b"\x92\x02\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedFieldValue.BOOL",
+            input: b"\xda\x02\x01\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedFieldValue.DOUBLE",
+            input: b"\xd2\x02\x07\x61\x62\x63\x64\x65\x66\x67",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedFieldValue.ENUM",
+            input: b"\x9a\x03\x01\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedFieldValue.FIXED32",
+            input: b"\xaa\x02\x03\x61\x62\x63",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedFieldValue.FIXED64",
+            input: b"\xb2\x02\x07\x61\x62\x63\x64\x65\x66\x67",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedFieldValue.FLOAT",
+            input: b"\xca\x02\x03\x61\x62\x63",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedFieldValue.INT32",
+            input: b"\xfa\x01\x01\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedFieldValue.INT64",
+            input: b"\x82\x02\x01\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedFieldValue.SFIXED32",
+            input: b"\xba\x02\x03\x61\x62\x63",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedFieldValue.SFIXED64",
+            input: b"\xc2\x02\x07\x61\x62\x63\x64\x65\x66\x67",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedFieldValue.SINT32",
+            input: b"\x9a\x02\x01\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedFieldValue.SINT64",
+            input: b"\xa2\x02\x01\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedFieldValue.UINT32",
+            input: b"\x8a\x02\x01\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInPackedFieldValue.UINT64",
+            input: b"\x92\x02\x01\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInSubmessageValue.MESSAGE",
+            input: b"\x92\x01\x02\x28\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.BOOL",
+            input: b"\x68\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.BYTES",
+            input: b"\x7a\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.DOUBLE",
+            input: b"\x61\x61\x62\x63\x64\x65\x66\x67",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.ENUM",
+            input: b"\xa8\x01\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.FIXED32",
+            input: b"\x3d\x61\x62\x63",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.FIXED64",
+            input: b"\x41\x61\x62\x63\x64\x65\x66\x67",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.FLOAT",
+            input: b"\x5d\x61\x62\x63",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.INT32",
+            input: b"\x08\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.INT64",
+            input: b"\x10\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.MESSAGE",
+            input: b"\x92\x01\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.SFIXED32",
+            input: b"\x4d\x61\x62\x63",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.SFIXED64",
+            input: b"\x51\x61\x62\x63\x64\x65\x66\x67",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.SINT32",
+            input: b"\x28\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.SINT64",
+            input: b"\x30\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.STRING",
+            input: b"\x72\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.UINT32",
+            input: b"\x18\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownNonRepeatedValue.UINT64",
+            input: b"\x20\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.BOOL",
+            input: b"\xd8\x02\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.BYTES",
+            input: b"\xea\x02\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.DOUBLE",
+            input: b"\xd1\x02\x61\x62\x63\x64\x65\x66\x67",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.ENUM",
+            input: b"\x98\x03\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.FIXED32",
+            input: b"\xad\x02\x61\x62\x63",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.FIXED64",
+            input: b"\xb1\x02\x61\x62\x63\x64\x65\x66\x67",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.FLOAT",
+            input: b"\xcd\x02\x61\x62\x63",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.INT32",
+            input: b"\xf8\x01\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.INT64",
+            input: b"\x80\x02\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.MESSAGE",
+            input: b"\x82\x03\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.SFIXED32",
+            input: b"\xbd\x02\x61\x62\x63",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.SFIXED64",
+            input: b"\xc1\x02\x61\x62\x63\x64\x65\x66\x67",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.SINT32",
+            input: b"\x98\x02\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.SINT64",
+            input: b"\xa0\x02\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.STRING",
+            input: b"\xe2\x02\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.UINT32",
+            input: b"\x88\x02\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideKnownRepeatedValue.UINT64",
+            input: b"\x90\x02\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.BOOL",
+            input: b"\xd0\x29\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.BYTES",
+            input: b"\xd2\x29\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.DOUBLE",
+            input: b"\xd1\x29\x61\x62\x63\x64\x65\x66\x67",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.ENUM",
+            input: b"\xd0\x29\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.FIXED32",
+            input: b"\xd5\x29\x61\x62\x63",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.FIXED64",
+            input: b"\xd1\x29\x61\x62\x63\x64\x65\x66\x67",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.FLOAT",
+            input: b"\xd5\x29\x61\x62\x63",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.INT32",
+            input: b"\xd0\x29\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.INT64",
+            input: b"\xd0\x29\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.MESSAGE",
+            input: b"\xd2\x29\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.SFIXED32",
+            input: b"\xd5\x29\x61\x62\x63",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.SFIXED64",
+            input: b"\xd1\x29\x61\x62\x63\x64\x65\x66\x67",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.SINT32",
+            input: b"\xd0\x29\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.SINT64",
+            input: b"\xd0\x29\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.STRING",
+            input: b"\xd2\x29\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.UINT32",
+            input: b"\xd0\x29\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.PrematureEofInsideUnknownValue.UINT64",
+            input: b"\xd0\x29\x80",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarMessageMerge.ProtobufOutput",
+            input: b"\x92\x01\x0c\x12\x0a\x08\xd2\x09\x10\xd2\x09\xf8\x01\xd2\x09\x92\x01\x0c\x12\x0a\x08\xe1\x21\x18\xe1\x21\xf8\x01\xe1\x21",
+            expect: Equal(
+                b"\x92\x01\x12\x12\x10\x08\xe1\x21\x10\xd2\x09\x18\xe1\x21\xfa\x01\x04\xd2\x09\xe1\x21",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.BOOL.ProtobufOutput",
+            input: b"\x68\x00\x68\x01\x68\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x68\xce\xc2\xf1\x05\x68\x80\x80\x80\x80\x20\x68\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x68\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(b"\x68\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.BYTES.ProtobufOutput",
+            input: b"\x7a\x00\x7a\x0c\x48\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\x21\x7a\x02\x01\x02\x7a\x01\xfb",
+            expect: Equal(b"\x7a\x01\xfb"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.DOUBLE.ProtobufOutput",
+            input: b"\x61\x00\x00\x00\x00\x00\x00\x00\x00\x61\x9a\x99\x99\x99\x99\x99\xb9\x3f\x61\xff\xff\xff\xff\xff\xff\xef\x7f\x61\x00\x00\x00\x00\x00\x00\x10\x00",
+            expect: Equal(b"\x61\x00\x00\x00\x00\x00\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.ENUM.ProtobufOutput",
+            input: b"\xa8\x01\x00\xa8\x01\x01\xa8\x01\x02\xa8\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xa8\x01\xff\xff\xff\xff\xff\xff\xff\xff\x7f\xa8\x01\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(b"\xa8\x01\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.FIXED32.ProtobufOutput",
+            input: b"\x3d\x00\x00\x00\x00\x3d\x39\x30\x00\x00\x3d\xff\xff\xff\xff",
+            expect: Equal(b"\x3d\xff\xff\xff\xff"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.FIXED64.ProtobufOutput",
+            input: b"\x41\x00\x00\x00\x00\x00\x00\x00\x00\x41\x39\x30\x00\x00\x00\x00\x00\x00\x41\xff\xff\xff\xff\xff\xff\xff\xff",
+            expect: Equal(b"\x41\xff\xff\xff\xff\xff\xff\xff\xff"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.FLOAT.ProtobufOutput",
+            input: b"\x5d\x00\x00\x00\x00\x5d\xcd\xcc\xcc\x3d\x5d\x2d\x24\xaa\x03\x5d\xfd\xff\x7f\x7f\x5d\x00\x00\x80\x00",
+            expect: Equal(b"\x5d\x00\x00\x80\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.INT32.ProtobufOutput",
+            input: b"\x08\x00\x08\xb9\x60\x08\xb9\xe0\x80\x00\x08\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\x08\xff\xff\xff\xff\x07\x08\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\x08\x80\x80\x80\x80\x20\x08\xff\xff\xff\xff\x1f\x08\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x08\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(b"\x08\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.INT64.ProtobufOutput",
+            input: b"\x10\x00\x10\xb9\x60\x10\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x10\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(b"\x10\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.SFIXED32.ProtobufOutput",
+            input: b"\x4d\x00\x00\x00\x00\x4d\x39\x30\x00\x00\x4d\xff\xff\xff\x7f\x4d\x00\x00\x00\x80",
+            expect: Equal(b"\x4d\x00\x00\x00\x80"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.SFIXED64.ProtobufOutput",
+            input: b"\x51\x00\x00\x00\x00\x00\x00\x00\x00\x51\x39\x30\x00\x00\x00\x00\x00\x00\x51\xff\xff\xff\xff\xff\xff\xff\x7f\x51\x00\x00\x00\x00\x00\x00\x00\x80",
+            expect: Equal(b"\x51\x00\x00\x00\x00\x00\x00\x00\x80"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.SINT32.ProtobufOutput",
+            input: b"\x28\x00\x28\xf2\xc0\x01\x28\xfe\xff\xff\xff\x0f\x28\xff\xff\xff\xff\x0f\x28\x82\x80\x80\x80\x10",
+            expect: Equal(b"\x28\x02"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.SINT64.ProtobufOutput",
+            input: b"\x30\x00\x30\xf2\xc0\x01\x30\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\x30\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Equal(b"\x30\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.STRING.ProtobufOutput",
+            input: b"\x72\x00\x72\x0c\x48\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\x21\x72\x0b\x27\x22\x3f\x5c\x07\x08\x0c\x0a\x0d\x09\x0b\x72\x06\xe8\xb0\xb7\xe6\xad\x8c\x72\x06\xe8\xb0\xb7\xe6\xad\x8c\x72\x06\xe8\xb0\xb7\xe6\xad\x8c\x72\x04\xf0\x9f\x98\x81",
+            expect: Equal(b"\x72\x04\xf0\x9f\x98\x81"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.UINT32.ProtobufOutput",
+            input: b"\x18\x00\x18\xb9\x60\x18\xb9\xe0\x80\x00\x18\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\x18\xff\xff\xff\xff\x0f\x18\x80\x80\x80\x80\x20\x18\x81\x80\x80\x80\x20\x18\xff\xff\xff\xff\x1f\x18\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x18\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(b"\x18\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.RepeatedScalarSelectsLast.UINT64.ProtobufOutput",
+            input: b"\x20\x00\x20\xb9\x60\x20\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Equal(b"\x20\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownOrdering.ProtobufOutput",
+            input: b"\xd2\x29\x03\x61\x62\x63\xd0\x29\x7b\xd2\x29\x03\x64\x65\x66\xd0\x29\xc8\x03",
+            expect: Skipped(UnknownFieldsDropped),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownVarint.ProtobufOutput",
+            input: b"\xa8\x1f\x01",
+            expect: Skipped(UnknownFieldsDropped),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field0_Version0",
+            input: b"\x06\x00",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field0_Version1",
+            input: b"\x06\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field0_Version2",
+            input: b"\x06\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field0_Version3",
+            input: b"\x06\x03",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field1_Version0",
+            input: b"\x0e\x00",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field1_Version1",
+            input: b"\x0e\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field1_Version2",
+            input: b"\x0e\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field1_Version3",
+            input: b"\x0e\x03",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field2_Version0",
+            input: b"\x16\x00",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field2_Version1",
+            input: b"\x16\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field2_Version2",
+            input: b"\x16\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field2_Version3",
+            input: b"\x16\x03",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field3_Version0",
+            input: b"\x1e\x00",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field3_Version1",
+            input: b"\x1e\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field3_Version2",
+            input: b"\x1e\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType6_Field3_Version3",
+            input: b"\x1e\x03",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field0_Version0",
+            input: b"\x07\x00",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field0_Version1",
+            input: b"\x07\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field0_Version2",
+            input: b"\x07\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field0_Version3",
+            input: b"\x07\x03",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field1_Version0",
+            input: b"\x0f\x00",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field1_Version1",
+            input: b"\x0f\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field1_Version2",
+            input: b"\x0f\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field1_Version3",
+            input: b"\x0f\x03",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field2_Version0",
+            input: b"\x17\x00",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field2_Version1",
+            input: b"\x17\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field2_Version2",
+            input: b"\x17\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field2_Version3",
+            input: b"\x17\x03",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field3_Version0",
+            input: b"\x1f\x00",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field3_Version1",
+            input: b"\x1f\x01",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field3_Version2",
+            input: b"\x1f\x02",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnknownWireType7_Field3_Version3",
+            input: b"\x1f\x03",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnmatchedEndGroup",
+            input: b"\xcc\x0c",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnmatchedEndGroupNested",
+            input: b"\xcb\x0c\xd4\x0c\xcc\x0c",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnmatchedEndGroupNestedLen",
+            input: b"\x92\x01\x02\x94\x4d",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnmatchedEndGroupUnknown",
+            input: b"\x94\x4d",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnmatchedEndGroupWithData",
+            input: b"\x0c\x12\x0b\x68\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnmatchedEndGroupWrongType",
+            input: b"\x0c",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnmatchedStartGroup",
+            input: b"\xcb\x0c",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnmatchedStartGroupNested",
+            input: b"\xcb\x0c\xd3\x0c\xcc\x0c",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnmatchedStartGroupNestedLen",
+            input: b"\x92\x01\x02\x93\x4d",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnmatchedStartGroupUnknown",
+            input: b"\x93\x4d",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnmatchedStartGroupWithData",
+            input: b"\x0b\x12\x0b\x68\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.UnmatchedStartGroupWrongType",
+            input: b"\x0b",
+            expect: Refuse,
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.BOOL.BOOL.Default.ProtobufOutput",
+            input: b"\xa2\x04\x04\x08\x00\x10\x00",
+            expect: Equal(b"\xa2\x04\x04\x08\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.BOOL.BOOL.DuplicateKey.ProtobufOutput",
+            input: b"\xa2\x04\x04\x08\x01\x10\x00\xa2\x04\x04\x08\x01\x10\x01",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.BOOL.BOOL.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\xa2\x04\x06\x08\x00\x08\x01\x10\x01",
+            expect: Equal(b"\xa2\x04\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.BOOL.BOOL.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\xa2\x04\x06\x08\x01\x10\x00\x10\x01",
+            expect: Equal(b"\xa2\x04\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.BOOL.BOOL.MissingDefault.ProtobufOutput",
+            input: b"\xa2\x04\x00",
+            expect: Equal(b"\xa2\x04\x04\x08\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.BOOL.BOOL.NonDefault.ProtobufOutput",
+            input: b"\xa2\x04\x04\x08\x01\x10\x01",
+            expect: Equal(b"\xa2\x04\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.BOOL.BOOL.Unordered.ProtobufOutput",
+            input: b"\xa2\x04\x04\x10\x01\x08\x01",
+            expect: Equal(b"\xa2\x04\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.FIXED32.FIXED32.Default.ProtobufOutput",
+            input: b"\xf2\x03\x0a\x0d\x00\x00\x00\x00\x15\x00\x00\x00\x00",
+            expect: Equal(b"\xf2\x03\x0a\x0d\x00\x00\x00\x00\x15\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.FIXED32.FIXED32.DuplicateKey.ProtobufOutput",
+            input: b"\xf2\x03\x0a\x0d\x01\x00\x00\x00\x15\x00\x00\x00\x00\xf2\x03\x0a\x0d\x01\x00\x00\x00\x15\x01\x00\x00\x00",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.FIXED32.FIXED32.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\xf2\x03\x0f\x0d\x00\x00\x00\x00\x0d\x01\x00\x00\x00\x15\x01\x00\x00\x00",
+            expect: Equal(b"\xf2\x03\x0a\x0d\x01\x00\x00\x00\x15\x01\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.FIXED32.FIXED32.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\xf2\x03\x0f\x0d\x01\x00\x00\x00\x15\x00\x00\x00\x00\x15\x01\x00\x00\x00",
+            expect: Equal(b"\xf2\x03\x0a\x0d\x01\x00\x00\x00\x15\x01\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.FIXED32.FIXED32.MissingDefault.ProtobufOutput",
+            input: b"\xf2\x03\x00",
+            expect: Equal(b"\xf2\x03\x0a\x0d\x00\x00\x00\x00\x15\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.FIXED32.FIXED32.NonDefault.ProtobufOutput",
+            input: b"\xf2\x03\x0a\x0d\x01\x00\x00\x00\x15\x01\x00\x00\x00",
+            expect: Equal(b"\xf2\x03\x0a\x0d\x01\x00\x00\x00\x15\x01\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.FIXED32.FIXED32.Unordered.ProtobufOutput",
+            input: b"\xf2\x03\x0a\x15\x01\x00\x00\x00\x0d\x01\x00\x00\x00",
+            expect: Equal(b"\xf2\x03\x0a\x0d\x01\x00\x00\x00\x15\x01\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.FIXED64.FIXED64.Default.ProtobufOutput",
+            input: b"\xfa\x03\x12\x09\x00\x00\x00\x00\x00\x00\x00\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(
+                b"\xfa\x03\x12\x09\x00\x00\x00\x00\x00\x00\x00\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.FIXED64.FIXED64.DuplicateKey.ProtobufOutput",
+            input: b"\xfa\x03\x12\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00\xfa\x03\x12\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.FIXED64.FIXED64.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\xfa\x03\x1b\x09\x00\x00\x00\x00\x00\x00\x00\x00\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(
+                b"\xfa\x03\x12\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.FIXED64.FIXED64.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\xfa\x03\x1b\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(
+                b"\xfa\x03\x12\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.FIXED64.FIXED64.MissingDefault.ProtobufOutput",
+            input: b"\xfa\x03\x00",
+            expect: Equal(
+                b"\xfa\x03\x12\x09\x00\x00\x00\x00\x00\x00\x00\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.FIXED64.FIXED64.NonDefault.ProtobufOutput",
+            input: b"\xfa\x03\x12\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(
+                b"\xfa\x03\x12\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.FIXED64.FIXED64.Unordered.ProtobufOutput",
+            input: b"\xfa\x03\x12\x11\x01\x00\x00\x00\x00\x00\x00\x00\x09\x01\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(
+                b"\xfa\x03\x12\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.DOUBLE.Default.ProtobufOutput",
+            input: b"\x9a\x04\x0b\x08\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(b"\x9a\x04\x0b\x08\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.DOUBLE.DuplicateKey.ProtobufOutput",
+            input: b"\x9a\x04\x0b\x08\x01\x11\x00\x00\x00\x00\x00\x00\x00\x00\x9a\x04\x0b\x08\x01\x11\x00\x00\x00\x00\x00\x00\xf0\x3f",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.DOUBLE.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\x9a\x04\x0d\x08\x00\x08\x01\x11\x00\x00\x00\x00\x00\x00\xf0\x3f",
+            expect: Equal(b"\x9a\x04\x0b\x08\x01\x11\x00\x00\x00\x00\x00\x00\xf0\x3f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.DOUBLE.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\x9a\x04\x14\x08\x01\x11\x00\x00\x00\x00\x00\x00\x00\x00\x11\x00\x00\x00\x00\x00\x00\xf0\x3f",
+            expect: Equal(b"\x9a\x04\x0b\x08\x01\x11\x00\x00\x00\x00\x00\x00\xf0\x3f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.DOUBLE.MissingDefault.ProtobufOutput",
+            input: b"\x9a\x04\x00",
+            expect: Equal(b"\x9a\x04\x0b\x08\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.DOUBLE.NonDefault.ProtobufOutput",
+            input: b"\x9a\x04\x0b\x08\x01\x11\x00\x00\x00\x00\x00\x00\xf0\x3f",
+            expect: Equal(b"\x9a\x04\x0b\x08\x01\x11\x00\x00\x00\x00\x00\x00\xf0\x3f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.DOUBLE.Unordered.ProtobufOutput",
+            input: b"\x9a\x04\x0b\x11\x00\x00\x00\x00\x00\x00\xf0\x3f\x08\x01",
+            expect: Equal(b"\x9a\x04\x0b\x08\x01\x11\x00\x00\x00\x00\x00\x00\xf0\x3f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.FLOAT.Default.ProtobufOutput",
+            input: b"\x92\x04\x07\x08\x00\x15\x00\x00\x00\x00",
+            expect: Equal(b"\x92\x04\x07\x08\x00\x15\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.FLOAT.DuplicateKey.ProtobufOutput",
+            input: b"\x92\x04\x07\x08\x01\x15\x00\x00\x00\x00\x92\x04\x07\x08\x01\x15\x00\x00\x80\x3f",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.FLOAT.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\x92\x04\x09\x08\x00\x08\x01\x15\x00\x00\x80\x3f",
+            expect: Equal(b"\x92\x04\x07\x08\x01\x15\x00\x00\x80\x3f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.FLOAT.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\x92\x04\x0c\x08\x01\x15\x00\x00\x00\x00\x15\x00\x00\x80\x3f",
+            expect: Equal(b"\x92\x04\x07\x08\x01\x15\x00\x00\x80\x3f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.FLOAT.MissingDefault.ProtobufOutput",
+            input: b"\x92\x04\x00",
+            expect: Equal(b"\x92\x04\x07\x08\x00\x15\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.FLOAT.NonDefault.ProtobufOutput",
+            input: b"\x92\x04\x07\x08\x01\x15\x00\x00\x80\x3f",
+            expect: Equal(b"\x92\x04\x07\x08\x01\x15\x00\x00\x80\x3f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.FLOAT.Unordered.ProtobufOutput",
+            input: b"\x92\x04\x07\x15\x00\x00\x80\x3f\x08\x01",
+            expect: Equal(b"\x92\x04\x07\x08\x01\x15\x00\x00\x80\x3f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.INT32.Default.ProtobufOutput",
+            input: b"\xc2\x03\x04\x08\x00\x10\x00",
+            expect: Equal(b"\xc2\x03\x04\x08\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.INT32.DuplicateKey.ProtobufOutput",
+            input: b"\xc2\x03\x04\x08\x01\x10\x00\xc2\x03\x04\x08\x01\x10\x01",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.INT32.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\xc2\x03\x06\x08\x00\x08\x01\x10\x01",
+            expect: Equal(b"\xc2\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.INT32.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\xc2\x03\x06\x08\x01\x10\x00\x10\x01",
+            expect: Equal(b"\xc2\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.INT32.MissingDefault.ProtobufOutput",
+            input: b"\xc2\x03\x00",
+            expect: Equal(b"\xc2\x03\x04\x08\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.INT32.NonDefault.ProtobufOutput",
+            input: b"\xc2\x03\x04\x08\x01\x10\x01",
+            expect: Equal(b"\xc2\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT32.INT32.Unordered.ProtobufOutput",
+            input: b"\xc2\x03\x04\x10\x01\x08\x01",
+            expect: Equal(b"\xc2\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT64.INT64.Default.ProtobufOutput",
+            input: b"\xca\x03\x04\x08\x00\x10\x00",
+            expect: Equal(b"\xca\x03\x04\x08\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT64.INT64.DuplicateKey.ProtobufOutput",
+            input: b"\xca\x03\x04\x08\x01\x10\x00\xca\x03\x04\x08\x01\x10\x01",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT64.INT64.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\xca\x03\x06\x08\x00\x08\x01\x10\x01",
+            expect: Equal(b"\xca\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT64.INT64.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\xca\x03\x06\x08\x01\x10\x00\x10\x01",
+            expect: Equal(b"\xca\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT64.INT64.MissingDefault.ProtobufOutput",
+            input: b"\xca\x03\x00",
+            expect: Equal(b"\xca\x03\x04\x08\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT64.INT64.NonDefault.ProtobufOutput",
+            input: b"\xca\x03\x04\x08\x01\x10\x01",
+            expect: Equal(b"\xca\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.INT64.INT64.Unordered.ProtobufOutput",
+            input: b"\xca\x03\x04\x10\x01\x08\x01",
+            expect: Equal(b"\xca\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SFIXED32.SFIXED32.Default.ProtobufOutput",
+            input: b"\x82\x04\x0a\x0d\x00\x00\x00\x00\x15\x00\x00\x00\x00",
+            expect: Equal(b"\x82\x04\x0a\x0d\x00\x00\x00\x00\x15\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SFIXED32.SFIXED32.DuplicateKey.ProtobufOutput",
+            input: b"\x82\x04\x0a\x0d\x01\x00\x00\x00\x15\x00\x00\x00\x00\x82\x04\x0a\x0d\x01\x00\x00\x00\x15\x01\x00\x00\x00",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SFIXED32.SFIXED32.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\x82\x04\x0f\x0d\x00\x00\x00\x00\x0d\x01\x00\x00\x00\x15\x01\x00\x00\x00",
+            expect: Equal(b"\x82\x04\x0a\x0d\x01\x00\x00\x00\x15\x01\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SFIXED32.SFIXED32.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\x82\x04\x0f\x0d\x01\x00\x00\x00\x15\x00\x00\x00\x00\x15\x01\x00\x00\x00",
+            expect: Equal(b"\x82\x04\x0a\x0d\x01\x00\x00\x00\x15\x01\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SFIXED32.SFIXED32.MissingDefault.ProtobufOutput",
+            input: b"\x82\x04\x00",
+            expect: Equal(b"\x82\x04\x0a\x0d\x00\x00\x00\x00\x15\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SFIXED32.SFIXED32.NonDefault.ProtobufOutput",
+            input: b"\x82\x04\x0a\x0d\x01\x00\x00\x00\x15\x01\x00\x00\x00",
+            expect: Equal(b"\x82\x04\x0a\x0d\x01\x00\x00\x00\x15\x01\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SFIXED32.SFIXED32.Unordered.ProtobufOutput",
+            input: b"\x82\x04\x0a\x15\x01\x00\x00\x00\x0d\x01\x00\x00\x00",
+            expect: Equal(b"\x82\x04\x0a\x0d\x01\x00\x00\x00\x15\x01\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SFIXED64.SFIXED64.Default.ProtobufOutput",
+            input: b"\x8a\x04\x12\x09\x00\x00\x00\x00\x00\x00\x00\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(
+                b"\x8a\x04\x12\x09\x00\x00\x00\x00\x00\x00\x00\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SFIXED64.SFIXED64.DuplicateKey.ProtobufOutput",
+            input: b"\x8a\x04\x12\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00\x8a\x04\x12\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SFIXED64.SFIXED64.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\x8a\x04\x1b\x09\x00\x00\x00\x00\x00\x00\x00\x00\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(
+                b"\x8a\x04\x12\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SFIXED64.SFIXED64.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\x8a\x04\x1b\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(
+                b"\x8a\x04\x12\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SFIXED64.SFIXED64.MissingDefault.ProtobufOutput",
+            input: b"\x8a\x04\x00",
+            expect: Equal(
+                b"\x8a\x04\x12\x09\x00\x00\x00\x00\x00\x00\x00\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SFIXED64.SFIXED64.NonDefault.ProtobufOutput",
+            input: b"\x8a\x04\x12\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(
+                b"\x8a\x04\x12\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SFIXED64.SFIXED64.Unordered.ProtobufOutput",
+            input: b"\x8a\x04\x12\x11\x01\x00\x00\x00\x00\x00\x00\x00\x09\x01\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(
+                b"\x8a\x04\x12\x09\x01\x00\x00\x00\x00\x00\x00\x00\x11\x01\x00\x00\x00\x00\x00\x00\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SINT32.SINT32.Default.ProtobufOutput",
+            input: b"\xe2\x03\x04\x08\x00\x10\x00",
+            expect: Equal(b"\xe2\x03\x04\x08\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SINT32.SINT32.DuplicateKey.ProtobufOutput",
+            input: b"\xe2\x03\x04\x08\x02\x10\x00\xe2\x03\x04\x08\x02\x10\x02",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SINT32.SINT32.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\xe2\x03\x06\x08\x00\x08\x02\x10\x02",
+            expect: Equal(b"\xe2\x03\x04\x08\x02\x10\x02"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SINT32.SINT32.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\xe2\x03\x06\x08\x02\x10\x00\x10\x02",
+            expect: Equal(b"\xe2\x03\x04\x08\x02\x10\x02"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SINT32.SINT32.MissingDefault.ProtobufOutput",
+            input: b"\xe2\x03\x00",
+            expect: Equal(b"\xe2\x03\x04\x08\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SINT32.SINT32.NonDefault.ProtobufOutput",
+            input: b"\xe2\x03\x04\x08\x02\x10\x02",
+            expect: Equal(b"\xe2\x03\x04\x08\x02\x10\x02"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SINT32.SINT32.Unordered.ProtobufOutput",
+            input: b"\xe2\x03\x04\x10\x02\x08\x02",
+            expect: Equal(b"\xe2\x03\x04\x08\x02\x10\x02"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SINT64.SINT64.Default.ProtobufOutput",
+            input: b"\xea\x03\x04\x08\x00\x10\x00",
+            expect: Equal(b"\xea\x03\x04\x08\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SINT64.SINT64.DuplicateKey.ProtobufOutput",
+            input: b"\xea\x03\x04\x08\x02\x10\x00\xea\x03\x04\x08\x02\x10\x02",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SINT64.SINT64.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\xea\x03\x06\x08\x00\x08\x02\x10\x02",
+            expect: Equal(b"\xea\x03\x04\x08\x02\x10\x02"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SINT64.SINT64.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\xea\x03\x06\x08\x02\x10\x00\x10\x02",
+            expect: Equal(b"\xea\x03\x04\x08\x02\x10\x02"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SINT64.SINT64.MissingDefault.ProtobufOutput",
+            input: b"\xea\x03\x00",
+            expect: Equal(b"\xea\x03\x04\x08\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SINT64.SINT64.NonDefault.ProtobufOutput",
+            input: b"\xea\x03\x04\x08\x02\x10\x02",
+            expect: Equal(b"\xea\x03\x04\x08\x02\x10\x02"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.SINT64.SINT64.Unordered.ProtobufOutput",
+            input: b"\xea\x03\x04\x10\x02\x08\x02",
+            expect: Equal(b"\xea\x03\x04\x08\x02\x10\x02"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.BYTES.Default.ProtobufOutput",
+            input: b"\xb2\x04\x04\x0a\x00\x12\x00",
+            expect: Equal(b"\xb2\x04\x04\x0a\x00\x12\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.BYTES.DuplicateKey.ProtobufOutput",
+            input: b"\xb2\x04\x05\x0a\x01\x61\x12\x00\xb2\x04\x06\x0a\x01\x61\x12\x01\x61",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.BYTES.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\xb2\x04\x08\x0a\x00\x0a\x01\x61\x12\x01\x61",
+            expect: Equal(b"\xb2\x04\x06\x0a\x01\x61\x12\x01\x61"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.BYTES.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\xb2\x04\x08\x0a\x01\x61\x12\x00\x12\x01\x61",
+            expect: Equal(b"\xb2\x04\x06\x0a\x01\x61\x12\x01\x61"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.BYTES.MissingDefault.ProtobufOutput",
+            input: b"\xb2\x04\x00",
+            expect: Equal(b"\xb2\x04\x04\x0a\x00\x12\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.BYTES.NonDefault.ProtobufOutput",
+            input: b"\xb2\x04\x06\x0a\x01\x61\x12\x01\x61",
+            expect: Equal(b"\xb2\x04\x06\x0a\x01\x61\x12\x01\x61"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.BYTES.Unordered.ProtobufOutput",
+            input: b"\xb2\x04\x06\x12\x01\x61\x0a\x01\x61",
+            expect: Equal(b"\xb2\x04\x06\x0a\x01\x61\x12\x01\x61"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.ENUM.Default.ProtobufOutput",
+            input: b"\xca\x04\x04\x0a\x00\x10\x00",
+            expect: Equal(b"\xca\x04\x04\x0a\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.ENUM.DuplicateKey.ProtobufOutput",
+            input: b"\xca\x04\x05\x0a\x01\x61\x10\x00\xca\x04\x05\x0a\x01\x61\x10\x01",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.ENUM.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\xca\x04\x07\x0a\x00\x0a\x01\x61\x10\x01",
+            expect: Equal(b"\xca\x04\x05\x0a\x01\x61\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.ENUM.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\xca\x04\x07\x0a\x01\x61\x10\x00\x10\x01",
+            expect: Equal(b"\xca\x04\x05\x0a\x01\x61\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.ENUM.MissingDefault.ProtobufOutput",
+            input: b"\xca\x04\x00",
+            expect: Equal(b"\xca\x04\x04\x0a\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.ENUM.NonDefault.ProtobufOutput",
+            input: b"\xca\x04\x05\x0a\x01\x61\x10\x01",
+            expect: Equal(b"\xca\x04\x05\x0a\x01\x61\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.ENUM.Unordered.ProtobufOutput",
+            input: b"\xca\x04\x05\x10\x01\x0a\x01\x61",
+            expect: Equal(b"\xca\x04\x05\x0a\x01\x61\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.MESSAGE.Default.ProtobufOutput",
+            input: b"\xba\x04\x04\x0a\x00\x12\x00",
+            expect: Equal(b"\xba\x04\x04\x0a\x00\x12\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.MESSAGE.DuplicateKey.ProtobufOutput",
+            input: b"\xba\x04\x05\x0a\x01\x61\x12\x00\xba\x04\x08\x0a\x01\x61\x12\x03\x08\xd2\x09",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.MESSAGE.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\xba\x04\x0a\x0a\x00\x0a\x01\x61\x12\x03\x08\xd2\x09",
+            expect: Equal(b"\xba\x04\x08\x0a\x01\x61\x12\x03\x08\xd2\x09"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.MESSAGE.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\xba\x04\x0a\x0a\x01\x61\x12\x00\x12\x03\x08\xd2\x09",
+            expect: Equal(b"\xba\x04\x08\x0a\x01\x61\x12\x03\x08\xd2\x09"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.MESSAGE.MergeValue.ProtobufOutput",
+            input: b"\xba\x04\x0b\x0a\x00\x12\x07\x12\x05\x08\x01\xf8\x01\x01\xba\x04\x0b\x0a\x00\x12\x07\x12\x05\x10\x01\xf8\x01\x01",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.MESSAGE.MissingDefault.ProtobufOutput",
+            input: b"\xba\x04\x00",
+            expect: Equal(b"\xba\x04\x04\x0a\x00\x12\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.MESSAGE.NonDefault.ProtobufOutput",
+            input: b"\xba\x04\x08\x0a\x01\x61\x12\x03\x08\xd2\x09",
+            expect: Equal(b"\xba\x04\x08\x0a\x01\x61\x12\x03\x08\xd2\x09"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.MESSAGE.Unordered.ProtobufOutput",
+            input: b"\xba\x04\x08\x12\x03\x08\xd2\x09\x0a\x01\x61",
+            expect: Equal(b"\xba\x04\x08\x0a\x01\x61\x12\x03\x08\xd2\x09"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.STRING.Default.ProtobufOutput",
+            input: b"\xaa\x04\x04\x0a\x00\x12\x00",
+            expect: Equal(b"\xaa\x04\x04\x0a\x00\x12\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.STRING.DuplicateKey.ProtobufOutput",
+            input: b"\xaa\x04\x05\x0a\x01\x61\x12\x00\xaa\x04\x06\x0a\x01\x61\x12\x01\x61",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.STRING.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\xaa\x04\x08\x0a\x00\x0a\x01\x61\x12\x01\x61",
+            expect: Equal(b"\xaa\x04\x06\x0a\x01\x61\x12\x01\x61"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.STRING.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\xaa\x04\x08\x0a\x01\x61\x12\x00\x12\x01\x61",
+            expect: Equal(b"\xaa\x04\x06\x0a\x01\x61\x12\x01\x61"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.STRING.MissingDefault.ProtobufOutput",
+            input: b"\xaa\x04\x00",
+            expect: Equal(b"\xaa\x04\x04\x0a\x00\x12\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.STRING.NonDefault.ProtobufOutput",
+            input: b"\xaa\x04\x06\x0a\x01\x61\x12\x01\x61",
+            expect: Equal(b"\xaa\x04\x06\x0a\x01\x61\x12\x01\x61"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.STRING.Unordered.ProtobufOutput",
+            input: b"\xaa\x04\x06\x12\x01\x61\x0a\x01\x61",
+            expect: Equal(b"\xaa\x04\x06\x0a\x01\x61\x12\x01\x61"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.UINT32.UINT32.Default.ProtobufOutput",
+            input: b"\xd2\x03\x04\x08\x00\x10\x00",
+            expect: Equal(b"\xd2\x03\x04\x08\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.UINT32.UINT32.DuplicateKey.ProtobufOutput",
+            input: b"\xd2\x03\x04\x08\x01\x10\x00\xd2\x03\x04\x08\x01\x10\x01",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.UINT32.UINT32.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\xd2\x03\x06\x08\x00\x08\x01\x10\x01",
+            expect: Equal(b"\xd2\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.UINT32.UINT32.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\xd2\x03\x06\x08\x01\x10\x00\x10\x01",
+            expect: Equal(b"\xd2\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.UINT32.UINT32.MissingDefault.ProtobufOutput",
+            input: b"\xd2\x03\x00",
+            expect: Equal(b"\xd2\x03\x04\x08\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.UINT32.UINT32.NonDefault.ProtobufOutput",
+            input: b"\xd2\x03\x04\x08\x01\x10\x01",
+            expect: Equal(b"\xd2\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.UINT32.UINT32.Unordered.ProtobufOutput",
+            input: b"\xd2\x03\x04\x10\x01\x08\x01",
+            expect: Equal(b"\xd2\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.UINT64.UINT64.Default.ProtobufOutput",
+            input: b"\xda\x03\x04\x08\x00\x10\x00",
+            expect: Equal(b"\xda\x03\x04\x08\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.UINT64.UINT64.DuplicateKey.ProtobufOutput",
+            input: b"\xda\x03\x04\x08\x01\x10\x00\xda\x03\x04\x08\x01\x10\x01",
+            expect: Skipped(DuplicateMapKeysKept),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.UINT64.UINT64.DuplicateKeyInMapEntry.ProtobufOutput",
+            input: b"\xda\x03\x06\x08\x00\x08\x01\x10\x01",
+            expect: Equal(b"\xda\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.UINT64.UINT64.DuplicateValueInMapEntry.ProtobufOutput",
+            input: b"\xda\x03\x06\x08\x01\x10\x00\x10\x01",
+            expect: Equal(b"\xda\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.UINT64.UINT64.MissingDefault.ProtobufOutput",
+            input: b"\xda\x03\x00",
+            expect: Equal(b"\xda\x03\x04\x08\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.UINT64.UINT64.NonDefault.ProtobufOutput",
+            input: b"\xda\x03\x04\x08\x01\x10\x01",
+            expect: Equal(b"\xda\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataMap.UINT64.UINT64.Unordered.ProtobufOutput",
+            input: b"\xda\x03\x04\x10\x01\x08\x01",
+            expect: Equal(b"\xda\x03\x04\x08\x01\x10\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.BOOL.DefaultValue.ProtobufOutput",
+            input: b"\x98\x07\x00",
+            expect: Equal(b"\x98\x07\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.BOOL.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\x98\x07\x01",
+            expect: Equal(b"\x98\x07\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.BOOL.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\x98\x07\x00\x98\x07\x01",
+            expect: Equal(b"\x98\x07\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.BOOL.NonDefaultValue.ProtobufOutput",
+            input: b"\x98\x07\x01",
+            expect: Equal(b"\x98\x07\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.BYTES.DefaultValue.ProtobufOutput",
+            input: b"\x92\x07\x00",
+            expect: Equal(b"\x92\x07\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.BYTES.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\x92\x07\x01\x61",
+            expect: Equal(b"\x92\x07\x01\x61"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.BYTES.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\x92\x07\x00\x92\x07\x01\x61",
+            expect: Equal(b"\x92\x07\x01\x61"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.BYTES.NonDefaultValue.ProtobufOutput",
+            input: b"\x92\x07\x01\x61",
+            expect: Equal(b"\x92\x07\x01\x61"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.DOUBLE.DefaultValue.ProtobufOutput",
+            input: b"\xb1\x07\x00\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(b"\xb1\x07\x00\x00\x00\x00\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.DOUBLE.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\xb1\x07\x00\x00\x00\x00\x00\x00\xf0\x3f",
+            expect: Equal(b"\xb1\x07\x00\x00\x00\x00\x00\x00\xf0\x3f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.DOUBLE.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\xb1\x07\x00\x00\x00\x00\x00\x00\x00\x00\xb1\x07\x00\x00\x00\x00\x00\x00\xf0\x3f",
+            expect: Equal(b"\xb1\x07\x00\x00\x00\x00\x00\x00\xf0\x3f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.DOUBLE.NonDefaultValue.ProtobufOutput",
+            input: b"\xb1\x07\x00\x00\x00\x00\x00\x00\xf0\x3f",
+            expect: Equal(b"\xb1\x07\x00\x00\x00\x00\x00\x00\xf0\x3f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.ENUM.DefaultValue.ProtobufOutput",
+            input: b"\xb8\x07\x00",
+            expect: Equal(b"\xb8\x07\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.ENUM.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\xb8\x07\x01",
+            expect: Equal(b"\xb8\x07\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.ENUM.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\xb8\x07\x00\xb8\x07\x01",
+            expect: Equal(b"\xb8\x07\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.ENUM.NonDefaultValue.ProtobufOutput",
+            input: b"\xb8\x07\x01",
+            expect: Equal(b"\xb8\x07\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.FLOAT.DefaultValue.ProtobufOutput",
+            input: b"\xad\x07\x00\x00\x00\x00",
+            expect: Equal(b"\xad\x07\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.FLOAT.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\xad\x07\x00\x00\x80\x3f",
+            expect: Equal(b"\xad\x07\x00\x00\x80\x3f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.FLOAT.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\xad\x07\x00\x00\x00\x00\xad\x07\x00\x00\x80\x3f",
+            expect: Equal(b"\xad\x07\x00\x00\x80\x3f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.FLOAT.NonDefaultValue.ProtobufOutput",
+            input: b"\xad\x07\x00\x00\x80\x3f",
+            expect: Equal(b"\xad\x07\x00\x00\x80\x3f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.MESSAGE.DefaultValue.ProtobufOutput",
+            input: b"\x82\x07\x00",
+            expect: Equal(b"\x82\x07\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.MESSAGE.Merge.ProtobufOutput",
+            input: b"\x82\x07\x09\x12\x07\x08\x01\x10\x01\xc8\x05\x01\x82\x07\x07\x12\x05\x10\x01\xc8\x05\x01",
+            expect: Equal(b"\x82\x07\x0c\x12\x0a\x08\x01\x10\x01\xc8\x05\x01\xc8\x05\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.MESSAGE.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\x82\x07\x03\x08\xd2\x09",
+            expect: Equal(b"\x82\x07\x03\x08\xd2\x09"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.MESSAGE.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\x82\x07\x00\x82\x07\x03\x08\xd2\x09",
+            expect: Equal(b"\x82\x07\x03\x08\xd2\x09"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.MESSAGE.NonDefaultValue.ProtobufOutput",
+            input: b"\x82\x07\x03\x08\xd2\x09",
+            expect: Equal(b"\x82\x07\x03\x08\xd2\x09"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.STRING.DefaultValue.ProtobufOutput",
+            input: b"\x8a\x07\x00",
+            expect: Equal(b"\x8a\x07\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.STRING.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\x8a\x07\x01\x61",
+            expect: Equal(b"\x8a\x07\x01\x61"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.STRING.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\x8a\x07\x00\x8a\x07\x01\x61",
+            expect: Equal(b"\x8a\x07\x01\x61"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.STRING.NonDefaultValue.ProtobufOutput",
+            input: b"\x8a\x07\x01\x61",
+            expect: Equal(b"\x8a\x07\x01\x61"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.UINT32.DefaultValue.ProtobufOutput",
+            input: b"\xf8\x06\x00",
+            expect: Equal(b"\xf8\x06\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.UINT32.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\x82\x07\x00\xf8\x06\x01",
+            expect: Equal(b"\xf8\x06\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.UINT32.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\xf8\x06\x00\xf8\x06\x01",
+            expect: Equal(b"\xf8\x06\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.UINT32.NonDefaultValue.ProtobufOutput",
+            input: b"\xf8\x06\x01",
+            expect: Equal(b"\xf8\x06\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.UINT64.DefaultValue.ProtobufOutput",
+            input: b"\xa0\x07\x00",
+            expect: Equal(b"\xa0\x07\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.UINT64.MultipleValuesForDifferentField.ProtobufOutput",
+            input: b"\xf8\x06\x00\xa0\x07\x01",
+            expect: Equal(b"\xa0\x07\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.UINT64.MultipleValuesForSameField.ProtobufOutput",
+            input: b"\xa0\x07\x00\xa0\x07\x01",
+            expect: Equal(b"\xa0\x07\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataOneof.UINT64.NonDefaultValue.ProtobufOutput",
+            input: b"\xa0\x07\x01",
+            expect: Equal(b"\xa0\x07\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.BOOL.PackedInput.ProtobufOutput",
+            input: b"\xda\x02\x28\x00\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xce\xc2\xf1\x05\x80\x80\x80\x80\x20\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(b"\xda\x02\x07\x00\x01\x01\x01\x01\x01\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.BOOL.UnpackedInput.ProtobufOutput",
+            input: b"\xd8\x02\x00\xd8\x02\x01\xd8\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xd8\x02\xce\xc2\xf1\x05\xd8\x02\x80\x80\x80\x80\x20\xd8\x02\xff\xff\xff\xff\xff\xff\xff\xff\x7f\xd8\x02\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(b"\xda\x02\x07\x00\x01\x01\x01\x01\x01\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.BYTES.ProtobufOutput",
+            input: b"\xea\x02\x00\xea\x02\x0c\x48\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\x21\xea\x02\x02\x01\x02\xea\x02\x01\xfb",
+            expect: Equal(
+                b"\xea\x02\x00\xea\x02\x0c\x48\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\x21\xea\x02\x02\x01\x02\xea\x02\x01\xfb",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.DOUBLE.PackedInput.ProtobufOutput",
+            input: b"\xd2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x9a\x99\x99\x99\x99\x99\xb9\x3f\xff\xff\xff\xff\xff\xff\xef\x7f\x00\x00\x00\x00\x00\x00\x10\x00",
+            expect: Equal(
+                b"\xd2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x9a\x99\x99\x99\x99\x99\xb9\x3f\xff\xff\xff\xff\xff\xff\xef\x7f\x00\x00\x00\x00\x00\x00\x10\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.DOUBLE.UnpackedInput.ProtobufOutput",
+            input: b"\xd1\x02\x00\x00\x00\x00\x00\x00\x00\x00\xd1\x02\x9a\x99\x99\x99\x99\x99\xb9\x3f\xd1\x02\xff\xff\xff\xff\xff\xff\xef\x7f\xd1\x02\x00\x00\x00\x00\x00\x00\x10\x00",
+            expect: Equal(
+                b"\xd2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x9a\x99\x99\x99\x99\x99\xb9\x3f\xff\xff\xff\xff\xff\xff\xef\x7f\x00\x00\x00\x00\x00\x00\x10\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.ENUM.PackedInput.ProtobufOutput",
+            input: b"\x9a\x03\x20\x00\x01\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(
+                b"\x9a\x03\x18\x00\x01\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x01",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.ENUM.UnpackedInput.ProtobufOutput",
+            input: b"\x98\x03\x00\x98\x03\x01\x98\x03\x02\x98\x03\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x98\x03\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x98\x03\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(
+                b"\x9a\x03\x18\x00\x01\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x01",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.FIXED32.PackedInput.ProtobufOutput",
+            input: b"\xaa\x02\x0c\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\xff",
+            expect: Equal(b"\xaa\x02\x0c\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\xff"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.FIXED32.UnpackedInput.ProtobufOutput",
+            input: b"\xad\x02\x00\x00\x00\x00\xad\x02\x39\x30\x00\x00\xad\x02\xff\xff\xff\xff",
+            expect: Equal(b"\xaa\x02\x0c\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\xff"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.FIXED64.PackedInput.ProtobufOutput",
+            input: b"\xb2\x02\x18\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff",
+            expect: Equal(
+                b"\xb2\x02\x18\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.FIXED64.UnpackedInput.ProtobufOutput",
+            input: b"\xb1\x02\x00\x00\x00\x00\x00\x00\x00\x00\xb1\x02\x39\x30\x00\x00\x00\x00\x00\x00\xb1\x02\xff\xff\xff\xff\xff\xff\xff\xff",
+            expect: Equal(
+                b"\xb2\x02\x18\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.FLOAT.PackedInput.ProtobufOutput",
+            input: b"\xca\x02\x14\x00\x00\x00\x00\xcd\xcc\xcc\x3d\x2d\x24\xaa\x03\xfd\xff\x7f\x7f\x00\x00\x80\x00",
+            expect: Equal(
+                b"\xca\x02\x14\x00\x00\x00\x00\xcd\xcc\xcc\x3d\x2d\x24\xaa\x03\xfd\xff\x7f\x7f\x00\x00\x80\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.FLOAT.UnpackedInput.ProtobufOutput",
+            input: b"\xcd\x02\x00\x00\x00\x00\xcd\x02\xcd\xcc\xcc\x3d\xcd\x02\x2d\x24\xaa\x03\xcd\x02\xfd\xff\x7f\x7f\xcd\x02\x00\x00\x80\x00",
+            expect: Equal(
+                b"\xca\x02\x14\x00\x00\x00\x00\xcd\xcc\xcc\x3d\x2d\x24\xaa\x03\xfd\xff\x7f\x7f\x00\x00\x80\x00",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.INT32.PackedInput.ProtobufOutput",
+            input: b"\xfa\x01\x3c\x00\xb9\x60\xb9\xe0\x80\x00\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\xff\xff\xff\xff\x07\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\x80\x80\x80\x80\x20\xff\xff\xff\xff\x1f\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(
+                b"\xfa\x01\x2c\x00\xb9\x60\xb9\x60\xb9\x60\xff\xff\xff\xff\x07\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\x00\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x01",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.INT32.UnpackedInput.ProtobufOutput",
+            input: b"\xf8\x01\x00\xf8\x01\xb9\x60\xf8\x01\xb9\xe0\x80\x00\xf8\x01\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\xf8\x01\xff\xff\xff\xff\x07\xf8\x01\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\xf8\x01\x80\x80\x80\x80\x20\xf8\x01\xff\xff\xff\xff\x1f\xf8\x01\xff\xff\xff\xff\xff\xff\xff\xff\x7f\xf8\x01\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(
+                b"\xfa\x01\x2c\x00\xb9\x60\xb9\x60\xb9\x60\xff\xff\xff\xff\x07\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01\x00\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x01",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.INT64.PackedInput.ProtobufOutput",
+            input: b"\x82\x02\x16\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(
+                b"\x82\x02\x16\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.INT64.UnpackedInput.ProtobufOutput",
+            input: b"\x80\x02\x00\x80\x02\xb9\x60\x80\x02\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x02\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(
+                b"\x82\x02\x16\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.MESSAGE.ProtobufOutput",
+            input: b"\x82\x03\x00\x82\x03\x03\x08\xd2\x09",
+            expect: Equal(b"\x82\x03\x00\x82\x03\x03\x08\xd2\x09"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.SFIXED32.PackedInput.ProtobufOutput",
+            input: b"\xba\x02\x10\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\x7f\x00\x00\x00\x80",
+            expect: Equal(
+                b"\xba\x02\x10\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\x7f\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.SFIXED32.UnpackedInput.ProtobufOutput",
+            input: b"\xbd\x02\x00\x00\x00\x00\xbd\x02\x39\x30\x00\x00\xbd\x02\xff\xff\xff\x7f\xbd\x02\x00\x00\x00\x80",
+            expect: Equal(
+                b"\xba\x02\x10\x00\x00\x00\x00\x39\x30\x00\x00\xff\xff\xff\x7f\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.SFIXED64.PackedInput.ProtobufOutput",
+            input: b"\xc2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\x7f\x00\x00\x00\x00\x00\x00\x00\x80",
+            expect: Equal(
+                b"\xc2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\x7f\x00\x00\x00\x00\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.SFIXED64.UnpackedInput.ProtobufOutput",
+            input: b"\xc1\x02\x00\x00\x00\x00\x00\x00\x00\x00\xc1\x02\x39\x30\x00\x00\x00\x00\x00\x00\xc1\x02\xff\xff\xff\xff\xff\xff\xff\x7f\xc1\x02\x00\x00\x00\x00\x00\x00\x00\x80",
+            expect: Equal(
+                b"\xc2\x02\x20\x00\x00\x00\x00\x00\x00\x00\x00\x39\x30\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\x7f\x00\x00\x00\x00\x00\x00\x00\x80",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.SINT32.PackedInput.ProtobufOutput",
+            input: b"\x9a\x02\x13\x00\xf2\xc0\x01\xfe\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x82\x80\x80\x80\x10",
+            expect: Equal(
+                b"\x9a\x02\x0f\x00\xf2\xc0\x01\xfe\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x02",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.SINT32.UnpackedInput.ProtobufOutput",
+            input: b"\x98\x02\x00\x98\x02\xf2\xc0\x01\x98\x02\xfe\xff\xff\xff\x0f\x98\x02\xff\xff\xff\xff\x0f\x98\x02\x82\x80\x80\x80\x10",
+            expect: Equal(
+                b"\x9a\x02\x0f\x00\xf2\xc0\x01\xfe\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x02",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.SINT64.PackedInput.ProtobufOutput",
+            input: b"\xa2\x02\x18\x00\xf2\xc0\x01\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Equal(
+                b"\xa2\x02\x18\x00\xf2\xc0\x01\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.SINT64.UnpackedInput.ProtobufOutput",
+            input: b"\xa0\x02\x00\xa0\x02\xf2\xc0\x01\xa0\x02\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xa0\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Equal(
+                b"\xa2\x02\x18\x00\xf2\xc0\x01\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.STRING.ProtobufOutput",
+            input: b"\xe2\x02\x00\xe2\x02\x0c\x48\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\x21\xe2\x02\x0b\x27\x22\x3f\x5c\x07\x08\x0c\x0a\x0d\x09\x0b\xe2\x02\x06\xe8\xb0\xb7\xe6\xad\x8c\xe2\x02\x06\xe8\xb0\xb7\xe6\xad\x8c\xe2\x02\x06\xe8\xb0\xb7\xe6\xad\x8c\xe2\x02\x04\xf0\x9f\x98\x81",
+            expect: Equal(
+                b"\xe2\x02\x00\xe2\x02\x0c\x48\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\x21\xe2\x02\x0b\x27\x22\x3f\x5c\x07\x08\x0c\x0a\x0d\x09\x0b\xe2\x02\x06\xe8\xb0\xb7\xe6\xad\x8c\xe2\x02\x06\xe8\xb0\xb7\xe6\xad\x8c\xe2\x02\x06\xe8\xb0\xb7\xe6\xad\x8c\xe2\x02\x04\xf0\x9f\x98\x81",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.UINT32.PackedInput.ProtobufOutput",
+            input: b"\x8a\x02\x37\x00\xb9\x60\xb9\xe0\x80\x00\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\xff\xff\xff\xff\x0f\x80\x80\x80\x80\x20\x81\x80\x80\x80\x20\xff\xff\xff\xff\x1f\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(
+                b"\x8a\x02\x19\x00\xb9\x60\xb9\x60\xb9\x60\xff\xff\xff\xff\x0f\x00\x01\xff\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x01",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.UINT32.UnpackedInput.ProtobufOutput",
+            input: b"\x88\x02\x00\x88\x02\xb9\x60\x88\x02\xb9\xe0\x80\x00\x88\x02\xb9\xe0\x80\x80\x80\x80\x80\x80\x00\x88\x02\xff\xff\xff\xff\x0f\x88\x02\x80\x80\x80\x80\x20\x88\x02\x81\x80\x80\x80\x20\x88\x02\xff\xff\xff\xff\x1f\x88\x02\xff\xff\xff\xff\xff\xff\xff\xff\x7f\x88\x02\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(
+                b"\x8a\x02\x19\x00\xb9\x60\xb9\x60\xb9\x60\xff\xff\xff\xff\x0f\x00\x01\xff\xff\xff\xff\x0f\xff\xff\xff\xff\x0f\x01",
+            ),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.UINT64.PackedInput.ProtobufOutput",
+            input: b"\x92\x02\x0d\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Equal(b"\x92\x02\x0d\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataRepeated.UINT64.UnpackedInput.ProtobufOutput",
+            input: b"\x90\x02\x00\x90\x02\xb9\x60\x90\x02\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Equal(b"\x92\x02\x0d\x00\xb9\x60\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.BOOL[0].ProtobufOutput",
+            input: b"\x68\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.BOOL[1].ProtobufOutput",
+            input: b"\x68\x01",
+            expect: Equal(b"\x68\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.BOOL[2].ProtobufOutput",
+            input: b"\x68\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Equal(b"\x68\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.BOOL[3].ProtobufOutput",
+            input: b"\x68\xce\xc2\xf1\x05",
+            expect: Equal(b"\x68\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.BOOL[4].ProtobufOutput",
+            input: b"\x68\x80\x80\x80\x80\x20",
+            expect: Equal(b"\x68\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.BOOL[5].ProtobufOutput",
+            input: b"\x68\xff\xff\xff\xff\xff\xff\xff\xff\x7f",
+            expect: Equal(b"\x68\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.BOOL[6].ProtobufOutput",
+            input: b"\x68\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(b"\x68\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.BYTES[0].ProtobufOutput",
+            input: b"\x7a\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.BYTES[1].ProtobufOutput",
+            input: b"\x7a\x0c\x48\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\x21",
+            expect: Equal(b"\x7a\x0c\x48\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\x21"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.BYTES[2].ProtobufOutput",
+            input: b"\x7a\x02\x01\x02",
+            expect: Equal(b"\x7a\x02\x01\x02"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.BYTES[3].ProtobufOutput",
+            input: b"\x7a\x01\xfb",
+            expect: Equal(b"\x7a\x01\xfb"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.DOUBLE[0].ProtobufOutput",
+            input: b"\x61\x00\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.DOUBLE[1].ProtobufOutput",
+            input: b"\x61\x9a\x99\x99\x99\x99\x99\xb9\x3f",
+            expect: Equal(b"\x61\x9a\x99\x99\x99\x99\x99\xb9\x3f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.DOUBLE[2].ProtobufOutput",
+            input: b"\x61\xff\xff\xff\xff\xff\xff\xef\x7f",
+            expect: Equal(b"\x61\xff\xff\xff\xff\xff\xff\xef\x7f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.DOUBLE[3].ProtobufOutput",
+            input: b"\x61\x00\x00\x00\x00\x00\x00\x10\x00",
+            expect: Equal(b"\x61\x00\x00\x00\x00\x00\x00\x10\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.ENUM[0].ProtobufOutput",
+            input: b"\xa8\x01\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.ENUM[1].ProtobufOutput",
+            input: b"\xa8\x01\x01",
+            expect: Equal(b"\xa8\x01\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.ENUM[2].ProtobufOutput",
+            input: b"\xa8\x01\x02",
+            expect: Equal(b"\xa8\x01\x02"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.ENUM[3].ProtobufOutput",
+            input: b"\xa8\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Equal(b"\xa8\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.ENUM[4].ProtobufOutput",
+            input: b"\xa8\x01\xff\xff\xff\xff\xff\xff\xff\xff\x7f",
+            expect: Equal(b"\xa8\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.ENUM[5].ProtobufOutput",
+            input: b"\xa8\x01\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(b"\xa8\x01\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.FIXED32[0].ProtobufOutput",
+            input: b"\x3d\x00\x00\x00\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.FIXED32[1].ProtobufOutput",
+            input: b"\x3d\x39\x30\x00\x00",
+            expect: Equal(b"\x3d\x39\x30\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.FIXED32[2].ProtobufOutput",
+            input: b"\x3d\xff\xff\xff\xff",
+            expect: Equal(b"\x3d\xff\xff\xff\xff"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.FIXED64[0].ProtobufOutput",
+            input: b"\x41\x00\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.FIXED64[1].ProtobufOutput",
+            input: b"\x41\x39\x30\x00\x00\x00\x00\x00\x00",
+            expect: Equal(b"\x41\x39\x30\x00\x00\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.FIXED64[2].ProtobufOutput",
+            input: b"\x41\xff\xff\xff\xff\xff\xff\xff\xff",
+            expect: Equal(b"\x41\xff\xff\xff\xff\xff\xff\xff\xff"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.FLOAT[0].ProtobufOutput",
+            input: b"\x5d\x00\x00\x00\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.FLOAT[1].ProtobufOutput",
+            input: b"\x5d\xcd\xcc\xcc\x3d",
+            expect: Equal(b"\x5d\xcd\xcc\xcc\x3d"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.FLOAT[2].ProtobufOutput",
+            input: b"\x5d\x2d\x24\xaa\x03",
+            expect: Equal(b"\x5d\x2d\x24\xaa\x03"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.FLOAT[3].ProtobufOutput",
+            input: b"\x5d\xfd\xff\x7f\x7f",
+            expect: Equal(b"\x5d\xfd\xff\x7f\x7f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.FLOAT[4].ProtobufOutput",
+            input: b"\x5d\x00\x00\x80\x00",
+            expect: Equal(b"\x5d\x00\x00\x80\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.INT32[0].ProtobufOutput",
+            input: b"\x08\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.INT32[1].ProtobufOutput",
+            input: b"\x08\xb9\x60",
+            expect: Equal(b"\x08\xb9\x60"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.INT32[2].ProtobufOutput",
+            input: b"\x08\xb9\xe0\x80\x00",
+            expect: Equal(b"\x08\xb9\x60"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.INT32[3].ProtobufOutput",
+            input: b"\x08\xb9\xe0\x80\x80\x80\x80\x80\x80\x00",
+            expect: Equal(b"\x08\xb9\x60"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.INT32[4].ProtobufOutput",
+            input: b"\x08\xff\xff\xff\xff\x07",
+            expect: Equal(b"\x08\xff\xff\xff\xff\x07"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.INT32[5].ProtobufOutput",
+            input: b"\x08\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01",
+            expect: Equal(b"\x08\x80\x80\x80\x80\xf8\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.INT32[6].ProtobufOutput",
+            input: b"\x08\x80\x80\x80\x80\x20",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.INT32[7].ProtobufOutput",
+            input: b"\x08\xff\xff\xff\xff\x1f",
+            expect: Equal(b"\x08\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.INT32[8].ProtobufOutput",
+            input: b"\x08\xff\xff\xff\xff\xff\xff\xff\xff\x7f",
+            expect: Equal(b"\x08\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.INT32[9].ProtobufOutput",
+            input: b"\x08\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(b"\x08\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.INT64[0].ProtobufOutput",
+            input: b"\x10\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.INT64[1].ProtobufOutput",
+            input: b"\x10\xb9\x60",
+            expect: Equal(b"\x10\xb9\x60"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.INT64[2].ProtobufOutput",
+            input: b"\x10\xff\xff\xff\xff\xff\xff\xff\xff\x7f",
+            expect: Equal(b"\x10\xff\xff\xff\xff\xff\xff\xff\xff\x7f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.INT64[3].ProtobufOutput",
+            input: b"\x10\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(b"\x10\x80\x80\x80\x80\x80\x80\x80\x80\x80\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.MESSAGE[0].ProtobufOutput",
+            input: b"\x92\x01\x00",
+            expect: Equal(b"\x92\x01\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.MESSAGE[1].ProtobufOutput",
+            input: b"\x92\x01\x03\x08\xd2\x09",
+            expect: Equal(b"\x92\x01\x03\x08\xd2\x09"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SFIXED32[0].ProtobufOutput",
+            input: b"\x4d\x00\x00\x00\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SFIXED32[1].ProtobufOutput",
+            input: b"\x4d\x39\x30\x00\x00",
+            expect: Equal(b"\x4d\x39\x30\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SFIXED32[2].ProtobufOutput",
+            input: b"\x4d\xff\xff\xff\x7f",
+            expect: Equal(b"\x4d\xff\xff\xff\x7f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SFIXED32[3].ProtobufOutput",
+            input: b"\x4d\x00\x00\x00\x80",
+            expect: Equal(b"\x4d\x00\x00\x00\x80"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SFIXED64[0].ProtobufOutput",
+            input: b"\x51\x00\x00\x00\x00\x00\x00\x00\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SFIXED64[1].ProtobufOutput",
+            input: b"\x51\x39\x30\x00\x00\x00\x00\x00\x00",
+            expect: Equal(b"\x51\x39\x30\x00\x00\x00\x00\x00\x00"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SFIXED64[2].ProtobufOutput",
+            input: b"\x51\xff\xff\xff\xff\xff\xff\xff\x7f",
+            expect: Equal(b"\x51\xff\xff\xff\xff\xff\xff\xff\x7f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SFIXED64[3].ProtobufOutput",
+            input: b"\x51\x00\x00\x00\x00\x00\x00\x00\x80",
+            expect: Equal(b"\x51\x00\x00\x00\x00\x00\x00\x00\x80"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SINT32[0].ProtobufOutput",
+            input: b"\x28\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SINT32[1].ProtobufOutput",
+            input: b"\x28\xf2\xc0\x01",
+            expect: Equal(b"\x28\xf2\xc0\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SINT32[2].ProtobufOutput",
+            input: b"\x28\xfe\xff\xff\xff\x0f",
+            expect: Equal(b"\x28\xfe\xff\xff\xff\x0f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SINT32[3].ProtobufOutput",
+            input: b"\x28\xff\xff\xff\xff\x0f",
+            expect: Equal(b"\x28\xff\xff\xff\xff\x0f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SINT32[4].ProtobufOutput",
+            input: b"\x28\x82\x80\x80\x80\x10",
+            expect: Equal(b"\x28\x02"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SINT64[0].ProtobufOutput",
+            input: b"\x30\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SINT64[1].ProtobufOutput",
+            input: b"\x30\xf2\xc0\x01",
+            expect: Equal(b"\x30\xf2\xc0\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SINT64[2].ProtobufOutput",
+            input: b"\x30\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Equal(b"\x30\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.SINT64[3].ProtobufOutput",
+            input: b"\x30\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Equal(b"\x30\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.STRING[0].ProtobufOutput",
+            input: b"\x72\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.STRING[1].ProtobufOutput",
+            input: b"\x72\x0c\x48\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\x21",
+            expect: Equal(b"\x72\x0c\x48\x65\x6c\x6c\x6f\x20\x77\x6f\x72\x6c\x64\x21"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.STRING[2].ProtobufOutput",
+            input: b"\x72\x0b\x27\x22\x3f\x5c\x07\x08\x0c\x0a\x0d\x09\x0b",
+            expect: Equal(b"\x72\x0b\x27\x22\x3f\x5c\x07\x08\x0c\x0a\x0d\x09\x0b"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.STRING[3].ProtobufOutput",
+            input: b"\x72\x06\xe8\xb0\xb7\xe6\xad\x8c",
+            expect: Equal(b"\x72\x06\xe8\xb0\xb7\xe6\xad\x8c"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.STRING[4].ProtobufOutput",
+            input: b"\x72\x06\xe8\xb0\xb7\xe6\xad\x8c",
+            expect: Equal(b"\x72\x06\xe8\xb0\xb7\xe6\xad\x8c"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.STRING[5].ProtobufOutput",
+            input: b"\x72\x06\xe8\xb0\xb7\xe6\xad\x8c",
+            expect: Equal(b"\x72\x06\xe8\xb0\xb7\xe6\xad\x8c"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.STRING[6].ProtobufOutput",
+            input: b"\x72\x04\xf0\x9f\x98\x81",
+            expect: Equal(b"\x72\x04\xf0\x9f\x98\x81"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.UINT32[0].ProtobufOutput",
+            input: b"\x18\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.UINT32[1].ProtobufOutput",
+            input: b"\x18\xb9\x60",
+            expect: Equal(b"\x18\xb9\x60"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.UINT32[2].ProtobufOutput",
+            input: b"\x18\xb9\xe0\x80\x00",
+            expect: Equal(b"\x18\xb9\x60"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.UINT32[3].ProtobufOutput",
+            input: b"\x18\xb9\xe0\x80\x80\x80\x80\x80\x80\x00",
+            expect: Equal(b"\x18\xb9\x60"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.UINT32[4].ProtobufOutput",
+            input: b"\x18\xff\xff\xff\xff\x0f",
+            expect: Equal(b"\x18\xff\xff\xff\xff\x0f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.UINT32[5].ProtobufOutput",
+            input: b"\x18\x80\x80\x80\x80\x20",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.UINT32[6].ProtobufOutput",
+            input: b"\x18\x81\x80\x80\x80\x20",
+            expect: Equal(b"\x18\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.UINT32[7].ProtobufOutput",
+            input: b"\x18\xff\xff\xff\xff\x1f",
+            expect: Equal(b"\x18\xff\xff\xff\xff\x0f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.UINT32[8].ProtobufOutput",
+            input: b"\x18\xff\xff\xff\xff\xff\xff\xff\xff\x7f",
+            expect: Equal(b"\x18\xff\xff\xff\xff\x0f"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.UINT32[9].ProtobufOutput",
+            input: b"\x18\x81\x80\x80\x80\x80\x80\x80\x80\x80\x01",
+            expect: Equal(b"\x18\x01"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.UINT64[0].ProtobufOutput",
+            input: b"\x20\x00",
+            expect: Equal(b""),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.UINT64[1].ProtobufOutput",
+            input: b"\x20\xb9\x60",
+            expect: Equal(b"\x20\xb9\x60"),
+        ),
+        Case(
+            name: "Required.Proto3.ProtobufInput.ValidDataScalar.UINT64[2].ProtobufOutput",
+            input: b"\x20\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01",
+            expect: Equal(b"\x20\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+        ),
+    ]
+}

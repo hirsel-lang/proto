@@ -46,7 +46,7 @@ def stage(oracles, work):
             f"generated output changed for {fixture}"
         )
 
-    manifest = (EXAMPLE / "hirsel.hcfg.in").read_text()
+    manifest = (EXAMPLE / "hirsel.hdata.in").read_text()
     sources = []
     for path in sorted(generated.rglob("*.hirsel")):
         row = re.search(r'^// sources: (\("[^"]+", "[^"]+"\))$', path.read_text(), re.M)
@@ -58,7 +58,7 @@ def stage(oracles, work):
     )
     digest = packed.stdout.split()[2]
     assert re.fullmatch(r"sha256:[0-9a-f]{64}", digest), packed.stdout
-    (generated / "hirsel.hcfg").write_text(
+    (generated / "hirsel.hdata").write_text(
         manifest.replace("@GENERATED@", ", ".join(sources)).replace("@PROTO_ROOT@", digest)
     )
     for path in ("main.hirsel", "laws.hirsel"):

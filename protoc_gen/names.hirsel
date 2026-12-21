@@ -7,15 +7,11 @@ pub fn join(a: String, b: String) -> String {
 }
 
 pub fn unsigned(value: u64) -> String {
-    let mut out = string.new()
-    string.push_u64(mut out, value)
-    out
+    "\(value)"
 }
 
 pub fn signed(value: i64) -> String {
-    let mut out = string.new()
-    string.push_i64(mut out, value)
-    out
+    "\(value)"
 }
 
 fn upper(c: u8) -> bool {

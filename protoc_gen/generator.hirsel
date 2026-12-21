@@ -5,6 +5,21 @@ pub type File {
     content: String
 }
 
+// Generated sources leave in `hirsel fmt` layout: the toolchain's own printer lays
+// them out, so a refusal here is a generator bug, never a user error.
+fn canonical(take content: String) -> Result[String, String] {
+    match format.program(string.into_bytes(take content), 4294967295u64, Source) {
+        Ok(take done) => match string.from_utf8(clone(done.text)) {
+            Ok(take text) => Ok(take text),
+            Error(_) => Error("formatted source is not UTF-8"),
+        },
+        Error(Invalid(_)) => Error("generated source does not lex"),
+        Error(Syntax(_)) => Error("generated source does not parse"),
+        Error(Changed) => Error("formatting changed the generated program"),
+        Error(TooLarge) => Error("generated source is too large to format"),
+    }
+}
+
 fn different_arm(raw_value: String) -> String {
     if raw_value == "Unrecognized" {
         "Unrecognized_"
@@ -276,7 +291,7 @@ pub fn generate(request: descriptor.Request) -> Result[List[File], String] {
                 )?
             }
         }
-        list.push(mut result_files, File(path: take out_path, content: layout.canonical(content)))
+        list.push(mut result_files, File(path: take out_path, content: canonical(take content)?))
     }
     if map.len(targets) != 0 {
         return Error("missing file descriptor for a requested file")

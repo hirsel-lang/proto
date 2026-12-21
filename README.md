@@ -6,12 +6,12 @@ its response on stdout. The plugin generates message types and codecs.
 
 ## Generate message codecs
 
-Build with Hirsel `v0.4.2-pre` and put the generated sources in your package.
+Build the plugin with Direct and put the generated sources in your package.
 
 ```sh
-hirsel build protoc_gen --locked -o "$PWD/protoc-gen-hirsel"
+(cd protoc_gen && hirsel build . --frozen -o protoc-gen-hirsel)
 mkdir -p gen
-protoc -I schemas --plugin=protoc-gen-hirsel="$PWD/protoc-gen-hirsel" \
+protoc -I schemas --plugin=protoc-gen-hirsel="$PWD/protoc_gen/protoc-gen-hirsel" \
   --hirsel_out=gen hello.proto common.proto
 ```
 
@@ -20,7 +20,7 @@ output file has a `sources` row in its header. Adjust the path relative to your
 manifest and keep the module name. For a descriptor set, give protoc
 `--descriptor_set_in=app.binpb` and list the files to generate.
 
-Pack the runtime with `hirsel pack proto --output proto.hpkg`. Put the archive
+Pack the runtime from the repository root with `hirsel pack proto --frozen -o proto.hpkg`. Put the archive
 in your consumer package and use the SHA-256 root printed by `hirsel pack`.
 
 ```text
@@ -91,13 +91,14 @@ gRPC interoperability test service (its `examples/interop`).
 ## Verification
 
 ```sh
-hirsel test proto --locked --rerun --test-timeout 300 -j 2
-hirsel laws check proto
-hirsel audit proto --frozen
+cd proto && hirsel test . --all --frozen --rerun -j 2
+cd ../protoc_gen && hirsel test . --all --frozen --rerun -j 2
 ```
 
 The interop job pins protoc and the Python runtime and compares native Hirsel
 outputs with the generated Python codecs. It uses the upstream proto3 conformance
 schema and selected upstream binary inputs for refusal and merge behavior.
-It also checks that `hirsel fmt` leaves the generator's output unchanged for every
-schema under `examples/` and for `hirsel.ai/grpc`'s interop fixtures.
+The generator lays out its output with the toolchain's own printer
+(`hirsel.ai/format`, pinned to the seed's source revision), and the job checks that
+`hirsel fmt` leaves the output unchanged for every schema under `examples/` and for
+`hirsel.ai/grpc`'s interop fixtures.

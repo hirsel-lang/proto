@@ -107,8 +107,8 @@ upstream test names and the suite's own expectations. Of the suite's 5,649 rows:
 | proto3 binary, refused input | 199 | checked: decode must fail |
 | proto3 binary, exact wire output | 206 | checked: re-encoding is byte-identical |
 | proto3 binary, equivalent message | 282 | checked: re-encoding equals the reference serialization |
-| proto3 binary, duplicate map keys | 18 | skipped: maps decode as wire-order entry lists, keeping duplicates |
-| proto3 binary, unknown-field retention | 2 | skipped: decode drops unknown fields |
+| proto3 binary, duplicate map keys | 18 | differs: maps decode as wire-order entry lists; checked that every entry comes back in order |
+| proto3 binary, unknown-field retention | 2 | differs: decode drops unknown fields; checked that the message still decodes |
 | proto2, editions and Edition2023/Unstable binary | 2,128 | refused: the plugin generates proto3 only |
 | JSON input or output | 2,814 | skipped: no JSON codec |
 

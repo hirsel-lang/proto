@@ -5,7 +5,9 @@
 // failure (Refuse). Names are the upstream test names.
 
 // Skip names the documented runtime semantic a row needs and this runtime does not have.
-pub type Skip = DuplicateMapKeysKept | UnknownFieldsDropped
+// DuplicateMapKeysRepacked holds both entries with their unpacked repeated field packed, as
+// proto3 writes it.
+pub type Skip = DuplicateMapKeysKept | DuplicateMapKeysRepacked(Bytes) | UnknownFieldsDropped
 
 pub type Expect = Refuse | Equal(Bytes) | Same(Bytes) | Skipped(Skip)
 
@@ -2835,7 +2837,9 @@ pub fn cases() -> List[Case] {
         Case(
             name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.MESSAGE.MergeValue.ProtobufOutput",
             input: b"\xba\x04\x0b\x0a\x00\x12\x07\x12\x05\x08\x01\xf8\x01\x01\xba\x04\x0b\x0a\x00\x12\x07\x12\x05\x10\x01\xf8\x01\x01",
-            expect: Skipped(DuplicateMapKeysKept),
+            expect: Skipped(DuplicateMapKeysRepacked(
+                b"\xba\x04\x0c\x0a\x00\x12\x08\x12\x06\x08\x01\xfa\x01\x01\x01\xba\x04\x0c\x0a\x00\x12\x08\x12\x06\x10\x01\xfa\x01\x01\x01",
+            )),
         ),
         Case(
             name: "Required.Proto3.ProtobufInput.ValidDataMap.STRING.MESSAGE.MissingDefault.ProtobufOutput",

@@ -30,7 +30,18 @@ jobs:
         conformance
       floors: '{"proto": 8, "protoc_gen": 3, "conformance": 1}'
       required: |-
+        hirsel.ai/proto@1/wire/conformance_all_scalar_types_and_utf8
+        hirsel.ai/proto@1/wire/conformance_illegal_tags_groups_and_unknown_wire_types
+        hirsel.ai/proto@1/wire/conformance_packed_unpacked_premature_eof_and_limits
+        hirsel.ai/proto@1/wire/conformance_varint_canonical_overlong_and_overflow
+        hirsel.ai/proto@1/wire/protobuf_scalar_reference_encodings
+        hirsel.ai/proto@1/wire/protobuf_wire_boundaries
+        hirsel.ai/proto@1/wire/unknown_fields_keep_the_next_tag_aligned
+        hirsel.ai/proto@1/wire/wire_never_reads_past_either_boundary
         hirsel.ai/proto_conformance@0/laws/upstream_proto3_binary_conformance
+        hirsel.ai/protoc_gen@1/tests/protoc_gen_descriptor_wire_limits_and_refusals
+        hirsel.ai/protoc_gen@1/tests/protoc_gen_edge_case_emission_mutual_recursion_aliases_and_grpc
+        hirsel.ai/protoc_gen@1/tests/protoc_gen_rejects_invalid_schemas_paths_and_collisions
 
   interop:
     runs-on: ubuntu-24.04

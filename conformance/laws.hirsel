@@ -14,7 +14,31 @@ fn verdict(c: upstream.Case) -> Option[String] {
         proto.defaults(),
     )
     match c.expect {
-        Skipped(_) => None,
+        // Both entries stay, in order, so a parser that merges them reads upstream's answer.
+        Skipped(DuplicateMapKeysKept) => match decoded {
+            Error(_) => Some("refused"),
+            Ok(m) => if encoded(m) == c.input {
+                None
+            } else {
+                Some("lost or reordered a map entry")
+            },
+        },
+        Skipped(DuplicateMapKeysRepacked(wire)) => match decoded {
+            Error(_) => Some("refused"),
+            Ok(m) => if encoded(m) == wire {
+                None
+            } else {
+                Some("lost or reordered a map entry")
+            },
+        },
+        Skipped(UnknownFieldsDropped) => match decoded {
+            Error(_) => Some("refused"),
+            Ok(m) => if list.is_empty(encoded(m)) {
+                None
+            } else {
+                Some("read an unknown field as a known one")
+            },
+        },
         Refuse => match decoded {
             Error(_) => None,
             Ok(_) => Some("accepted"),

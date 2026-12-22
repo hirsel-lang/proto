@@ -53,7 +53,8 @@ reflection, and JSON and text-format codecs are outside this release.
 
 With `--hirsel_opt=grpc` the plugin also writes, for each service, typed client
 stubs and a server dispatcher over the bytes API of `hirsel.ai/grpc`. The
-generated file then needs `grpc` beside `proto` in the consumer's dependencies.
+generated file then needs `grpc` 1.1 or later beside `proto` in the consumer's
+dependencies.
 Without the option, services are skipped.
 
 For `service Greeter` with `rpc Greet(Hello) returns (Reply)` in package

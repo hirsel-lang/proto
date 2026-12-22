@@ -192,7 +192,7 @@ fn emit_dispatch_arm(mut out: String, n: Names, method: descriptor.Method) {
     }
     if !method.server_streaming {
         encode_response(mut out, n)
-        line(mut out, n, "return grpc.reply(mut _pb_s, _pb_out)")
+        line(mut out, n, "return grpc.reply_last(mut _pb_s, _pb_out)")
     }
     line(mut out, n, "}")
 }

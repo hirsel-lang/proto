@@ -1,7 +1,6 @@
 //! Typed gRPC client stub and server registration codegen over hirsel.ai/grpc.
 
-// The grpc option: typed client stubs and server registration over hirsel.ai/grpc's
-// bytes API. Emitted code names the consumer's `grpc` and `proto` dependencies.
+// Emitted code names the consumer's `grpc` and `proto` dependencies.
 type Names {
     stub: String,
     field: String,

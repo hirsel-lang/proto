@@ -15,7 +15,7 @@ fn canonical(take content: String) -> Result[String, String] {
         },
         Error(Invalid(_)) => Error("generated source does not lex"),
         Error(Syntax(_)) => Error("generated source does not parse"),
-        Error(Changed) => Error("formatting changed the generated program"),
+        Error(Changed(why: why, ..)) => Error("formatting changed the generated program: \(why)"),
         Error(TooLarge) => Error("generated source is too large to format"),
     }
 }

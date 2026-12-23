@@ -73,13 +73,7 @@ fn emit_enum(mut out: String, item: schema.Enumeration) -> Result[(), String] {
             continue
         }
         map.insert(mut seen, value.number, true)
-        // Hirsel gap: `hirsel fmt` (v0.4.4-pre) prints a negative literal pattern as `- 1`.
-        if value.number < 0 {
-            string.push(mut out, "- ")
-            string.push(mut out, names.signed(-int.widen(value.number)))
-        } else {
-            string.push(mut out, names.signed(int.widen(value.number)))
-        }
+        string.push(mut out, names.signed(int.widen(value.number)))
         string.push(mut out, " => ")
         string.push(mut out, different_arm(value.raw_name))
         string.push(mut out, ",\n")

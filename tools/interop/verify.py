@@ -27,8 +27,7 @@ def stage(oracles, work):
         directory.mkdir()
 
     plugin = work / "protoc-gen-hirsel"
-    run("hirsel", "build", ".", *STORE, "--frozen", "-o", "protoc-gen-hirsel", cwd=ROOT / "protoc_gen")
-    shutil.move(ROOT / "protoc_gen" / "protoc-gen-hirsel", plugin)
+    run("hirsel", "build", ".", *STORE, "--frozen", "-o", plugin, cwd=ROOT / "protoc_gen")
     verify_layout(oracles, plugin, work)
     protoc = oracles / "bin" / "protoc"
     well_known = oracles / "include"
@@ -55,19 +54,11 @@ def stage(oracles, work):
         row = re.search(r'^// sources: (\("[^"]+", "[^"]+"\))$', path.read_text(), re.M)
         assert row, f"missing manifest row in {path}"
         sources.append(row[1])
-    packed = run(
-        "hirsel", "pack", "proto", *STORE, "--frozen", "-o", "proto.hpkg",
-        capture_output=True, text=True, cwd=ROOT,
-    )
-    shutil.move(ROOT / "proto.hpkg", generated / "proto.hpkg")
-    digest = packed.stdout.split()[2]
-    assert re.fullmatch(r"sha256:[0-9a-f]{64}", digest), packed.stdout
-    (generated / "hirsel.hdata").write_text(
-        manifest.replace("@GENERATED@", ", ".join(sources)).replace("@PROTO_ROOT@", digest)
-    )
+    (generated / "hirsel.hdata").write_text(manifest.replace("@GENERATED@", ", ".join(sources)))
     for path in ("main.hirsel", "laws.hirsel"):
         shutil.copy(EXAMPLE / path, generated / path)
-    run("hirsel", "lock", ".", *STORE, cwd=generated)
+    run("hirsel", "pack", ROOT / "proto", *STORE, "--frozen", "-o", "proto.hpkg", cwd=generated)
+    run("hirsel", "add", "proto.hpkg", *STORE, cwd=generated)
     run("hirsel", "check", ".", *STORE, "--frozen", cwd=generated)
     run("hirsel", "test", ".", "--all", *STORE, "--frozen", "--rerun", "--test-timeout", "300", "-j", "2", cwd=generated)
     run("hirsel", "build", ".", *STORE, "--frozen", "-o", "proto-interop", cwd=generated)

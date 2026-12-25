@@ -206,9 +206,8 @@ fn valid_path(value: String) -> bool {
     }
     let raw = string.as_bytes(value)
     for c in raw {
-        if !(c >= b'a' && c <= b'z')
-            && !(c >= b'A' && c <= b'Z')
-            && !(c >= b'0' && c <= b'9')
+        if !int.is_ascii_alpha(c)
+            && !int.is_ascii_digit(c)
             && c != b'_'
             && c != b'-'
             && c != b'.'

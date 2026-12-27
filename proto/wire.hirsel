@@ -30,6 +30,24 @@ const TAG: bitpack.VarintPolicy = bitpack.VarintPolicy(
     minimal: false,
 )
 
+// Reads a value that ends within `most` octets and the boundary. Otherwise leaves `at` alone.
+fn read_ended(b: Bytes, mut at: u64, stop: u64, most: u64) -> Option[u64] {
+    let mut value: u64 = 0
+    for i in 0u64 .. most {
+        if at + i >= stop {
+            return None
+        }
+        let octet = b[at + i]
+        let chunk: u64 = int.widen(octet & 127)
+        value |= chunk << (i * 7)
+        if octet < 128 {
+            at += i + 1
+            return Some(value)
+        }
+    }
+    None
+}
+
 pub fn read_varint(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
     if at < boundary_of(b, end) {
         let first = b[at]
@@ -42,6 +60,10 @@ pub fn read_varint(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
 }
 
 fn read_long_varint(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
+    // Nine octets hold 63 bits, so no value here can overflow.
+    if let Some(value) = read_ended(b, mut at, boundary_of(b, end), 9) {
+        return Ok(value)
+    }
     let mut r = bitpack.cursor(b, at, boundary_of(b, end)) ?=> |_| Truncated(at: at)
     let decoded = bitpack.take_uleb128(mut r, VARINT)
     match decoded {
@@ -66,6 +88,10 @@ fn read_long_varint(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
 }
 
 fn read_long_tag(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
+    // Four octets hold 28 bits, so no tag here can exceed its 32.
+    if let Some(raw) = read_ended(b, mut at, boundary_of(b, end), 4) {
+        return Ok(raw)
+    }
     let start = at
     let mut r = bitpack.cursor(b, at, boundary_of(b, end)) ?=> |_| Truncated(at: at)
     let raw = match bitpack.take_uleb128(mut r, TAG) {

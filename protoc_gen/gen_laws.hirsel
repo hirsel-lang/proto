@@ -87,7 +87,18 @@ pub fn protoc_gen_descriptor_wire_limits_and_refusals() -> Result[(), String] {
     // Depth 3 is needed (file=1, top=2, mid=3, leaf=4 -> depth_max=3 must fail on leaf).
     match descriptor.read_request(req, proto.Limits(message_max: 4096, depth_max: 3)) {
         Error(Depth(at: _)) => {},
-        _ => return Error("nested DescriptorProto exceeding depth_max must fail with Depth"),
+        Ok(..)
+            | Error(
+                proto.wire.Truncated(..)
+                    | proto.wire.VarintOverflow(..)
+                    | proto.wire.BadTag(..)
+                    | proto.wire.Group(..)
+                    | proto.wire.LengthOverrun(..)
+                    | proto.wire.Depth(..)
+                    | proto.wire.Utf8(..)
+                    | proto.wire.TooLarge(..)
+                    | proto.wire.Required(..),
+            ) => return Error("nested DescriptorProto exceeding depth_max must fail with Depth"),
     }
     // Depth 4 succeeds and recovers the nested message tree.
     let parsed = descriptor.read_request(req, proto.Limits(message_max: 4096, depth_max: 4))
@@ -102,17 +113,50 @@ pub fn protoc_gen_descriptor_wire_limits_and_refusals() -> Result[(), String] {
         proto.Limits(message_max: list.len(req) - 1, depth_max: 16),
     ) {
         Error(TooLarge(limit: _)) => {},
-        _ => return Error("oversized CodeGeneratorRequest must fail with TooLarge"),
+        Ok(..)
+            | Error(
+                proto.wire.Truncated(..)
+                    | proto.wire.VarintOverflow(..)
+                    | proto.wire.BadTag(..)
+                    | proto.wire.Group(..)
+                    | proto.wire.LengthOverrun(..)
+                    | proto.wire.Depth(..)
+                    | proto.wire.Utf8(..)
+                    | proto.wire.TooLarge(..)
+                    | proto.wire.Required(..),
+            ) => return Error("oversized CodeGeneratorRequest must fail with TooLarge"),
     }
     // Wrong wire type on field 1 (file_to_generate expects Len, given Varint).
     match descriptor.read_request(b"\x08\x01", proto.defaults()) {
         Error(BadTag(at: _)) => {},
-        _ => return Error("wrong wire type on descriptor string field must fail with BadTag"),
+        Ok(..)
+            | Error(
+                proto.wire.Truncated(..)
+                    | proto.wire.VarintOverflow(..)
+                    | proto.wire.BadTag(..)
+                    | proto.wire.Group(..)
+                    | proto.wire.LengthOverrun(..)
+                    | proto.wire.Depth(..)
+                    | proto.wire.Utf8(..)
+                    | proto.wire.TooLarge(..)
+                    | proto.wire.Required(..),
+            ) => return Error("wrong wire type on descriptor string field must fail with BadTag"),
     }
     // Invalid UTF-8 in descriptor string field.
     match descriptor.read_request(b"\x0a\x02\xc0\xaf", proto.defaults()) {
         Error(Utf8(field: 1, at: 2)) => {},
-        _ => return Error("invalid UTF-8 in descriptor string must fail with Utf8"),
+        Ok(..)
+            | Error(
+                proto.wire.Truncated(..)
+                    | proto.wire.VarintOverflow(..)
+                    | proto.wire.BadTag(..)
+                    | proto.wire.Group(..)
+                    | proto.wire.LengthOverrun(..)
+                    | proto.wire.Depth(..)
+                    | proto.wire.Utf8(..)
+                    | proto.wire.TooLarge(..)
+                    | proto.wire.Required(..),
+            ) => return Error("invalid UTF-8 in descriptor string must fail with Utf8"),
     }
     // Truncated single-field request at every strict non-empty prefix must fail cleanly.
     let mut only_fdp: Bytes = list.new()
@@ -138,7 +182,8 @@ pub fn protoc_gen_rejects_invalid_schemas_paths_and_collisions() -> Result[(), S
     let opt_req = request_for("json", "ok.proto", empty_file("ok.proto", "demo", "proto3"))
     match generator.generate(opt_req) {
         Error(msg) if has_substring(msg, "unsupported Hirsel generator option: json") => {},
-        _ => return Error("unsupported generator option must report explicit error"),
+        Ok(..)
+            | Error(..) => return Error("unsupported generator option must report explicit error"),
     }
     // Unsafe / invalid output paths (traversal, absolute, non-.proto, empty segment).
     for bad_path in ["../evil.proto", "/abs.proto", "a//b.proto", "a/./b.proto", "schema.txt"] {
@@ -274,7 +319,7 @@ pub fn protoc_gen_rejects_invalid_schemas_paths_and_collisions() -> Result[(), S
     )
     match generator.generate(request_for("", "col.proto", take col_file)) {
         Error(msg) if has_substring(msg, "generated name collision") => {},
-        _ => return Error("flattened nested message collision must be rejected"),
+        Ok(..) | Error(..) => return Error("flattened nested message collision must be rejected"),
     }
     Ok(())
 }

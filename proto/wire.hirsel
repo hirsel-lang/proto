@@ -125,12 +125,8 @@ pub fn skip(b: Bytes, mut at: u64, end: u64, t: WireType) -> Result[(), Error] {
 }
 
 pub fn put_varint(mut out: Bytes, x: u64) {
-    if x < 128 {
-        list.push(mut out, int.truncate(x))
-    } else {
-        list.reserve(mut out, 10)
-        result.unwrap(bitpack.put_uleb128(mut out, x, VARINT))
-    }
+    list.reserve(mut out, varint_len(x))
+    result.unwrap(bitpack.put_uleb128(mut out, x, VARINT))
 }
 
 pub fn put_tag(mut out: Bytes, field: u32, t: WireType) {

@@ -12,9 +12,9 @@ pkg_v1.Package(
     dependencies: [("bitpack", Published(
     package: "hirsel.ai/bitpack",
     major: 1,
-    root: "sha256:e6b28211153315640fa2714d25e006781507a5a3558fdad70bd1ad792d6a1ef4",
+    root: "sha256:744319782fc0e41cfefc66c123b3746f9bc260b3103ce4cad7a80ff5025f2d4f",
     locator: Git(url: "https://github.com/hirsel-lang/bitpack",
-        rev: "1f33848e7f2552d5308958957f74b801f6893886", reference: None, dir: None),
+        rev: "6271837510b4ea83a21a5a8b1e3cdd3a63611e32", reference: None, dir: None),
     authority: [],
 )), ("std", Toolchain(package: "std", major: 1, authority: []))],
 )

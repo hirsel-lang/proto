@@ -379,7 +379,18 @@ pub fn conformance_packed_unpacked_premature_eof_and_limits() -> Result[(), Stri
     }
     match proto.descend(cur_lim, 100) {
         Error(Depth(at: 100)) => {},
-        _ => return Error("101st nesting level must fail with Depth(at: 100)"),
+        Ok(..)
+            | Error(
+                wire.Truncated(..)
+                    | wire.VarintOverflow(..)
+                    | wire.BadTag(..)
+                    | wire.Group(..)
+                    | wire.LengthOverrun(..)
+                    | wire.Depth(..)
+                    | wire.Utf8(..)
+                    | wire.TooLarge(..)
+                    | wire.Required(..),
+            ) => return Error("101st nesting level must fail with Depth(at: 100)"),
     }
     // map_get returns the last duplicate key entry and None for missing keys.
     let mut entries: List[(String, i32)] = list.new()

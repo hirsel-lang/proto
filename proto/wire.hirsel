@@ -60,7 +60,9 @@ pub fn read_tag(b: Bytes, mut at: u64, end: u64) -> Result[(u32, WireType), Erro
     let raw = match bitpack.take_uleb128(mut r, TAG) {
         Ok(value) => value,
         Error(MissingOctet(missing)) => return Error(Truncated(at: missing)),
-        Error(_) => return Error(BadTag(at: start)),
+        Error(
+            bitpack.OctetLimit(..) | bitpack.ValueOverflow(..) | bitpack.NonMinimal(..),
+        ) => return Error(BadTag(at: start)),
     }
     at = bitpack.position(r)
     let field = raw >> 3

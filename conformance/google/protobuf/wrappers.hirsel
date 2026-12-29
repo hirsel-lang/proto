@@ -453,7 +453,7 @@ pub type BytesValue {
 }
 
 pub fn bytes_value() -> BytesValue {
-    BytesValue(value: b"")
+    BytesValue(value: list.new())
 }
 
 pub fn bytes_value_size(_pb_m: BytesValue) -> u64 {

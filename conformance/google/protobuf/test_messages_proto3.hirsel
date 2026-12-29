@@ -266,7 +266,7 @@ pub fn test_all_types_proto3() -> TestAllTypesProto3 {
         optional_double: 0.0f64,
         optional_bool: false,
         optional_string: "",
-        optional_bytes: b"",
+        optional_bytes: list.new(),
         optional_nested_message: None,
         optional_foreign_message: None,
         optional_nested_enum: test_all_types_proto3_nested_enum_from_number(0),
@@ -2179,24 +2179,23 @@ pub fn test_all_types_proto3_merge(
             386 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_nested_message,
-                    test_all_types_proto3_nested_message_decode(
-                        _pb_b,
-                        _pb_cursor,
-                        _pb_stop,
-                        _pb_child_limit,
-                    )?,
-                )
+                let mut _pb_child = test_all_types_proto3_nested_message()
+                test_all_types_proto3_nested_message_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_nested_message, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             394 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_foreign_message,
-                    foreign_message_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?,
-                )
+                let mut _pb_child = foreign_message()
+                foreign_message_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit, mut _pb_child)?
+                list.push(mut _pb_m.repeated_foreign_message, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             408 | 410 => {
@@ -3153,7 +3152,7 @@ pub fn test_all_types_proto3_merge(
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: String = ""
-                let mut _pb_entry_value: Bytes = b""
+                let mut _pb_entry_value: Bytes = list.new()
                 while _pb_cursor < _pb_entry_end {
                     let _pb_entry_start = _pb_cursor
                     let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
@@ -3651,127 +3650,127 @@ pub fn test_all_types_proto3_merge(
             1690 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_bool_wrapper,
-                    google_protobuf.bool_value_decode(
-                        _pb_b,
-                        _pb_cursor,
-                        _pb_stop,
-                        _pb_child_limit,
-                    )?,
-                )
+                let mut _pb_child = google_protobuf.bool_value()
+                google_protobuf.bool_value_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_bool_wrapper, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             1698 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_int32_wrapper,
-                    google_protobuf.int32_value_decode(
-                        _pb_b,
-                        _pb_cursor,
-                        _pb_stop,
-                        _pb_child_limit,
-                    )?,
-                )
+                let mut _pb_child = google_protobuf.int32_value()
+                google_protobuf.int32_value_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_int32_wrapper, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             1706 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_int64_wrapper,
-                    google_protobuf.int64_value_decode(
-                        _pb_b,
-                        _pb_cursor,
-                        _pb_stop,
-                        _pb_child_limit,
-                    )?,
-                )
+                let mut _pb_child = google_protobuf.int64_value()
+                google_protobuf.int64_value_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_int64_wrapper, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             1714 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_uint32_wrapper,
-                    google_protobuf.u_int32_value_decode(
-                        _pb_b,
-                        _pb_cursor,
-                        _pb_stop,
-                        _pb_child_limit,
-                    )?,
-                )
+                let mut _pb_child = google_protobuf.u_int32_value()
+                google_protobuf.u_int32_value_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_uint32_wrapper, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             1722 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_uint64_wrapper,
-                    google_protobuf.u_int64_value_decode(
-                        _pb_b,
-                        _pb_cursor,
-                        _pb_stop,
-                        _pb_child_limit,
-                    )?,
-                )
+                let mut _pb_child = google_protobuf.u_int64_value()
+                google_protobuf.u_int64_value_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_uint64_wrapper, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             1730 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_float_wrapper,
-                    google_protobuf.float_value_decode(
-                        _pb_b,
-                        _pb_cursor,
-                        _pb_stop,
-                        _pb_child_limit,
-                    )?,
-                )
+                let mut _pb_child = google_protobuf.float_value()
+                google_protobuf.float_value_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_float_wrapper, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             1738 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_double_wrapper,
-                    google_protobuf.double_value_decode(
-                        _pb_b,
-                        _pb_cursor,
-                        _pb_stop,
-                        _pb_child_limit,
-                    )?,
-                )
+                let mut _pb_child = google_protobuf.double_value()
+                google_protobuf.double_value_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_double_wrapper, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             1746 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_string_wrapper,
-                    google_protobuf.string_value_decode(
-                        _pb_b,
-                        _pb_cursor,
-                        _pb_stop,
-                        _pb_child_limit,
-                    )?,
-                )
+                let mut _pb_child = google_protobuf.string_value()
+                google_protobuf.string_value_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_string_wrapper, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             1754 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_bytes_wrapper,
-                    google_protobuf.bytes_value_decode(
-                        _pb_b,
-                        _pb_cursor,
-                        _pb_stop,
-                        _pb_child_limit,
-                    )?,
-                )
+                let mut _pb_child = google_protobuf.bytes_value()
+                google_protobuf.bytes_value_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_bytes_wrapper, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             2410 => {
@@ -3936,83 +3935,113 @@ pub fn test_all_types_proto3_merge(
             2490 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_duration,
-                    google_protobuf.duration_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?,
-                )
+                let mut _pb_child = google_protobuf.duration()
+                google_protobuf.duration_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_duration, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             2498 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_timestamp,
-                    google_protobuf.timestamp_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?,
-                )
+                let mut _pb_child = google_protobuf.timestamp()
+                google_protobuf.timestamp_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_timestamp, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             2506 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_fieldmask,
-                    google_protobuf.field_mask_decode(
-                        _pb_b,
-                        _pb_cursor,
-                        _pb_stop,
-                        _pb_child_limit,
-                    )?,
-                )
+                let mut _pb_child = google_protobuf.field_mask()
+                google_protobuf.field_mask_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_fieldmask, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             2594 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_struct,
-                    google_protobuf.struct_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?,
-                )
+                let mut _pb_child = google_protobuf.struct()
+                google_protobuf.struct_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_struct, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             2522 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_any,
-                    google_protobuf.any_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?,
-                )
+                let mut _pb_child = google_protobuf.any()
+                google_protobuf.any_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_any, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             2530 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_value,
-                    google_protobuf.value_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?,
-                )
+                let mut _pb_child = google_protobuf.value()
+                google_protobuf.value_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_value, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             2538 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_list_value,
-                    google_protobuf.list_value_decode(
-                        _pb_b,
-                        _pb_cursor,
-                        _pb_stop,
-                        _pb_child_limit,
-                    )?,
-                )
+                let mut _pb_child = google_protobuf.list_value()
+                google_protobuf.list_value_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_list_value, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             2546 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.repeated_empty,
-                    google_protobuf.empty_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?,
-                )
+                let mut _pb_child = google_protobuf.empty()
+                google_protobuf.empty_merge(
+                    _pb_b,
+                    _pb_cursor,
+                    _pb_stop,
+                    _pb_child_limit,
+                    mut _pb_child,
+                )?
+                list.push(mut _pb_m.repeated_empty, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             3208 => {

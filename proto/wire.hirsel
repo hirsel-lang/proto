@@ -17,12 +17,6 @@ fn boundary_of(b: Bytes, end: u64) -> u64 {
     std.order.min(end, list.len(b))
 }
 
-const VARINT: bitpack.VarintPolicy = bitpack.VarintPolicy(
-    max_octets: 10,
-    max_value: 0xffffffffffffffffu64,
-    minimal: false,
-)
-
 // A tag is a uint32 varint: at most five octets, as the reference parsers read it.
 const TAG: bitpack.VarintPolicy = bitpack.VarintPolicy(
     max_octets: 5,
@@ -61,6 +55,15 @@ pub fn read_varint(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
 
 const HIGH_BITS: u64 = 0x8080_8080_8080_8080
 
+// Gather eight seven-bit payloads, lowest group first.
+fn payloads(word: u64) -> u64 {
+    let mut x = word & ~HIGH_BITS
+    x = (x & 0x007f_007f_007f_007f) | ((x & 0x7f00_7f00_7f00_7f00) >> 1)
+    x = (x & 0x0000_3fff_0000_3fff) | ((x & 0x3fff_0000_3fff_0000) >> 2)
+    x = (x & 0x0fff_ffff) | ((x & 0x0fff_ffff_0000_0000) >> 4)
+    x
+}
+
 /// The varint at the start of a little-endian word and its size, or a size of zero if it does not
 /// end there.
 pub fn varint_in(word: u64) -> (u64, u64) {
@@ -68,47 +71,49 @@ pub fn varint_in(word: u64) -> (u64, u64) {
     if ends == 0 {
         return (0, 0)
     }
-    let mut x = word & (ends ^ int.wrapping_sub(ends, 1)) & ~HIGH_BITS
-    x = (x & 0x007f_007f_007f_007f) | ((x & 0x7f00_7f00_7f00_7f00) >> 1)
-    x = (x & 0x0000_3fff_0000_3fff) | ((x & 0x3fff_0000_3fff_0000) >> 2)
-    x = (x & 0x0fff_ffff) | ((x & 0x0fff_ffff_0000_0000) >> 4)
+    let x = payloads(word & (ends ^ int.wrapping_sub(ends, 1)))
     (x, int.widen((int.trailing_zeros(ends) >> 3) + 1))
 }
 
 fn read_long_varint(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
     let stop = boundary_of(b, end)
-    if at <= stop && stop - at >= 8 {
-        let (value, size) = varint_in(list.word_le(b, at))
-        if size != 0 {
-            at += size
+    if at >= stop {
+        return Error(Truncated(at: at))
+    }
+    if stop - at < 8 {
+        if let Some(value) = read_ended(b, mut at, stop, 7) {
             return Ok(value)
         }
+        at = stop
+        return Error(Truncated(at: at))
     }
-    // Nine octets hold 63 bits, so no value here can overflow.
-    if let Some(value) = read_ended(b, mut at, boundary_of(b, end), 9) {
+    let word: u64 = list.word_le(b, at)
+    let (value, size) = varint_in(word)
+    if size != 0 {
+        at += size
         return Ok(value)
     }
-    let mut r = bitpack.cursor(b, at, boundary_of(b, end)) ?=> |_| Truncated(at: at)
-    let decoded = bitpack.take_uleb128(mut r, VARINT)
-    match decoded {
-        Ok(value) => {
-            at = bitpack.position(r)
-            Ok(value)
-        },
-        Error(ValueOverflow(bad)) => {
-            at = bad + 1
-            Error(VarintOverflow(at: bad))
-        },
-        Error(OctetLimit(bad)) => {
-            at = bad + 1
-            Error(VarintOverflow(at: bad))
-        },
-        Error(MissingOctet(missing)) => {
-            at = missing
-            Error(Truncated(at: missing))
-        },
-        Error(NonMinimal(bad)) => Error(VarintOverflow(at: bad)),
+
+    // All eight groups continue. Only the ninth group and one bit remain.
+    at += 8
+    if at == stop {
+        return Error(Truncated(at: at))
     }
+    let ninth = b[at]
+    at += 1
+    let low = payloads(word) | ((int.widen(ninth & 127) : u64) << 56)
+    if ninth < 128 {
+        return Ok(low)
+    }
+    if at == stop {
+        return Error(Truncated(at: at))
+    }
+    let last = b[at]
+    at += 1
+    if last > 1 {
+        return Error(VarintOverflow(at: at - 1))
+    }
+    Ok(low | ((int.widen(last) : u64) << 63))
 }
 
 fn read_long_tag(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {

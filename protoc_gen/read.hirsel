@@ -171,11 +171,17 @@ fn emit_field(mut out: String, f: fields.Field) {
     } else if f.atom.kind == 11 {
         frame(mut out, "_pb_cursor", "_pb_end", "_pb_limits")
         if f.repeated {
+            string.push(mut out, "let mut _pb_child = ")
+            string.push(mut out, fields.default_atom(f.atom))
+            string.push(mut out, "\n")
+            string.push(mut out, f.atom.codec)
+            string.push(
+                mut out,
+                "_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit, mut _pb_child)?\n",
+            )
             string.push(mut out, "list.push(mut ")
             string.push(mut out, slot)
-            string.push(mut out, ", ")
-            string.push(mut out, message_decode(f.atom, "_pb_cursor"))
-            string.push(mut out, ")\n")
+            string.push(mut out, ", take _pb_child)\n")
         } else {
             singular_message(mut out, f, slot)
         }

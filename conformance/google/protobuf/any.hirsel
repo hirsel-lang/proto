@@ -7,7 +7,7 @@ pub type Any {
 }
 
 pub fn any() -> Any {
-    Any(type_url: "", value: b"")
+    Any(type_url: "", value: list.new())
 }
 
 pub fn any_size(_pb_m: Any) -> u64 {

@@ -98,3 +98,28 @@ pub fn protobuf_scalar_reference_encodings() -> Result[(), String] {
     }
     Ok(())
 }
+
+@test
+fn wide_varints_stop_at_the_boundary_or_the_tenth_byte() {
+    let mut input = clone(b"pad\xff\xff\xff\xff\xff\xff\xff\xff\xff\x00tail")
+    for end in 3u64 .. 13 {
+        let mut at = 3u64
+        assert(read_varint(input, mut at, end) == Error(Truncated(at: end)))
+        assert(at == end)
+    }
+    for last in 0u64 .. 256 {
+        input[12] = int.truncate(last)
+        let mut at = 3u64
+        let actual = read_varint(input, mut at, list.len(input))
+        match last {
+            0 => assert(actual == Ok(0x7fff_ffff_ffff_ffffu64)),
+            1 => assert(actual == Ok(0xffff_ffff_ffff_ffffu64)),
+            _ => assert(actual == Error(VarintOverflow(at: 12))),
+        }
+        assert(at == 13)
+    }
+    input[11] = 127
+    let mut at = 3u64
+    assert(read_varint(input, mut at, 12) == Ok(0x7fff_ffff_ffff_ffffu64))
+    assert(at == 12)
+}

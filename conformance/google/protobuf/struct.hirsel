@@ -312,10 +312,9 @@ pub fn list_value_merge(
             10 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
-                list.push(
-                    mut _pb_m.values,
-                    value_decode(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit)?,
-                )
+                let mut _pb_child = value()
+                value_merge(_pb_b, _pb_cursor, _pb_stop, _pb_child_limit, mut _pb_child)?
+                list.push(mut _pb_m.values, take _pb_child)
                 _pb_cursor = _pb_stop
             },
             _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,

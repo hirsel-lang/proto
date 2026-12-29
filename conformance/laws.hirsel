@@ -79,3 +79,20 @@ pub fn upstream_proto3_binary_conformance() -> Result[(), String] {
     }
     Ok(())
 }
+
+@test
+fn merging_a_failed_repeated_child_keeps_only_complete_messages() {
+    // Field 48 contains one complete child and one with a truncated second value.
+    let wire = b"\x82\x03\x02\x08\x2a\x82\x03\x03\x08\x01\x08"
+    let mut m = protobuf_test_messages_proto3.test_all_types_proto3()
+    let merged = protobuf_test_messages_proto3.test_all_types_proto3_merge(
+        wire,
+        0,
+        list.len(wire),
+        proto.defaults(),
+        mut m,
+    )
+    assert(merged == Error(proto.wire.Truncated(at: list.len(wire))))
+    assert(list.len(m.repeated_nested_message) == 1)
+    assert(m.repeated_nested_message[0].a == 42)
+}

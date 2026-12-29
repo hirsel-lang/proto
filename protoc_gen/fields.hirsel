@@ -237,7 +237,7 @@ pub fn default_atom(atom: Atom) -> String {
         8 => "false",
         9 => "\"\"",
         11 => names.join(atom.codec, "()"),
-        12 => "b\"\"",
+        12 => "list.new()",
         14 => names.join(atom.codec, "_from_number(0)"),
         _ => names.join("0", atom.type_name),
     }

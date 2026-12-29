@@ -1,10 +1,84 @@
+// Appends the varints of a packed field that ends at `end`, each through `decode`.
+fn packed_varint[T](
+    b: Bytes,
+    mut at: u64,
+    end: u64,
+    mut out: List[T],
+    decode: scoped fn(u64) -> T,
+) -> Result[(), Error] {
+    let stop = order.min(end, list.len(b))
+    let mut next = at
+    while next < stop && stop - next >= 8 forever {
+        let (value, size) = wire.varint_in(list.word_le(b, next))
+        if size == 0 {
+            list.push(mut out, decode(wire.read_varint(b, mut next, end)?))
+        } else {
+            next += size
+            list.push(mut out, decode(value))
+        }
+    }
+    at = next
+    while at < end forever {
+        list.push(mut out, decode(wire.read_varint(b, mut at, end)?))
+    }
+    Ok(())
+}
+
+// Appends the four-byte values of a packed field that ends at `end`, each through `decode`.
+fn packed_fixed32[T](
+    b: Bytes,
+    mut at: u64,
+    end: u64,
+    mut out: List[T],
+    decode: scoped fn(u32) -> T,
+) -> Result[(), Error] {
+    let stop = order.min(end, list.len(b))
+    let mut next = at
+    if next < stop {
+        list.reserve(mut out, (stop - next) / 4)
+    }
+    while next < stop && stop - next >= 4 forever {
+        list.push(mut out, decode(list.word_le(b, next)))
+        next += 4
+    }
+    at = next
+    while at < end forever {
+        list.push(mut out, decode(wire.read_fixed32(b, mut at, end)?))
+    }
+    Ok(())
+}
+
+// Appends the eight-byte values of a packed field that ends at `end`, each through `decode`.
+fn packed_fixed64[T](
+    b: Bytes,
+    mut at: u64,
+    end: u64,
+    mut out: List[T],
+    decode: scoped fn(u64) -> T,
+) -> Result[(), Error] {
+    let stop = order.min(end, list.len(b))
+    let mut next = at
+    if next < stop {
+        list.reserve(mut out, (stop - next) / 8)
+    }
+    while next < stop && stop - next >= 8 forever {
+        list.push(mut out, decode(list.word_le(b, next)))
+        next += 8
+    }
+    at = next
+    while at < end forever {
+        list.push(mut out, decode(wire.read_fixed64(b, mut at, end)?))
+    }
+    Ok(())
+}
+
 pub fn read_int32(b: Bytes, mut at: u64, end: u64) -> Result[i32, Error] {
     let raw = wire.read_varint(b, mut at, end)?
     Ok(int.truncate(raw))
 }
 
 pub fn read_packed_int32(b: Bytes, mut at: u64, end: u64, mut out: List[i32]) -> Result[(), Error] {
-    wire.read_packed_varint(
+    packed_varint(
         b,
         mut at,
         end,
@@ -29,7 +103,7 @@ pub fn read_int64(b: Bytes, mut at: u64, end: u64) -> Result[i64, Error] {
 }
 
 pub fn read_packed_int64(b: Bytes, mut at: u64, end: u64, mut out: List[i64]) -> Result[(), Error] {
-    wire.read_packed_varint(
+    packed_varint(
         b,
         mut at,
         end,
@@ -59,7 +133,7 @@ pub fn read_packed_uint32(
     end: u64,
     mut out: List[u32],
 ) -> Result[(), Error] {
-    wire.read_packed_varint(
+    packed_varint(
         b,
         mut at,
         end,
@@ -89,7 +163,7 @@ pub fn read_packed_uint64(
     end: u64,
     mut out: List[u64],
 ) -> Result[(), Error] {
-    wire.read_packed_varint(
+    packed_varint(
         b,
         mut at,
         end,
@@ -119,7 +193,7 @@ pub fn read_packed_sint32(
     end: u64,
     mut out: List[i32],
 ) -> Result[(), Error] {
-    wire.read_packed_varint(
+    packed_varint(
         b,
         mut at,
         end,
@@ -149,7 +223,7 @@ pub fn read_packed_sint64(
     end: u64,
     mut out: List[i64],
 ) -> Result[(), Error] {
-    wire.read_packed_varint(
+    packed_varint(
         b,
         mut at,
         end,
@@ -174,7 +248,7 @@ pub fn read_bool(b: Bytes, mut at: u64, end: u64) -> Result[bool, Error] {
 }
 
 pub fn read_packed_bool(b: Bytes, mut at: u64, end: u64, mut out: List[bool]) -> Result[(), Error] {
-    wire.read_packed_varint(
+    packed_varint(
         b,
         mut at,
         end,
@@ -217,7 +291,7 @@ pub fn read_packed_fixed32(
     end: u64,
     mut out: List[u32],
 ) -> Result[(), Error] {
-    wire.read_packed_fixed32(
+    packed_fixed32(
         b,
         mut at,
         end,
@@ -243,7 +317,7 @@ pub fn read_packed_fixed64(
     end: u64,
     mut out: List[u64],
 ) -> Result[(), Error] {
-    wire.read_packed_fixed64(
+    packed_fixed64(
         b,
         mut at,
         end,
@@ -269,7 +343,7 @@ pub fn read_packed_sfixed32(
     end: u64,
     mut out: List[i32],
 ) -> Result[(), Error] {
-    wire.read_packed_fixed32(
+    packed_fixed32(
         b,
         mut at,
         end,
@@ -295,7 +369,7 @@ pub fn read_packed_sfixed64(
     end: u64,
     mut out: List[i64],
 ) -> Result[(), Error] {
-    wire.read_packed_fixed64(
+    packed_fixed64(
         b,
         mut at,
         end,
@@ -316,7 +390,7 @@ pub fn read_float(b: Bytes, mut at: u64, end: u64) -> Result[f32, Error] {
 }
 
 pub fn read_packed_float(b: Bytes, mut at: u64, end: u64, mut out: List[f32]) -> Result[(), Error] {
-    wire.read_packed_fixed32(
+    packed_fixed32(
         b,
         mut at,
         end,
@@ -342,7 +416,7 @@ pub fn read_packed_double(
     end: u64,
     mut out: List[f64],
 ) -> Result[(), Error] {
-    wire.read_packed_fixed64(
+    packed_fixed64(
         b,
         mut at,
         end,

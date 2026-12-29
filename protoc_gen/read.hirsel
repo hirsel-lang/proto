@@ -25,30 +25,20 @@ fn scalar(atom: fields.Atom, cursor: String, boundary: String, field: String) ->
     expr
 }
 
-fn packed(mut out: String, atom: fields.Atom, slot: String) {
-    let of_enum = atom.kind == 14
-    string.push(mut out, "proto.")
-    string.push(
-        mut out,
-        if of_enum {
-            "wire.read_packed_varint"
-        } else {
-            "read_packed_"
-        },
-    )
-    if !of_enum {
+fn packed(mut out: String, atom: fields.Atom, slot: String, field: String) {
+    if atom.kind == 14 {
+        string.push(mut out, "while _pb_cursor < _pb_packed_end {\nlist.push(mut ")
+        string.push(mut out, slot)
+        string.push(mut out, ", ")
+        string.push(mut out, scalar(atom, "_pb_cursor", "_pb_packed_end", field))
+        string.push(mut out, ")\n}\n")
+    } else {
+        string.push(mut out, "proto.read_packed_")
         string.push(mut out, atom.codec)
+        string.push(mut out, "(_pb_b, mut _pb_cursor, _pb_packed_end, mut ")
+        string.push(mut out, slot)
+        string.push(mut out, ")?\n")
     }
-    string.push(mut out, "(_pb_b, mut _pb_cursor, _pb_packed_end, mut ")
-    string.push(mut out, slot)
-    if of_enum {
-        string.push(mut out, ", fn(raw: u64) -> ")
-        string.push(mut out, atom.type_name)
-        string.push(mut out, " { ")
-        string.push(mut out, atom.codec)
-        string.push(mut out, "_from_number(int.truncate(raw)) }")
-    }
-    string.push(mut out, ")?\n")
 }
 
 fn frame(mut out: String, cursor: String, boundary: String, limit: String) {
@@ -197,7 +187,7 @@ fn emit_field(mut out: String, f: fields.Field) {
             mut out,
             " {\nlet _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?\n",
         )
-        packed(mut out, f.atom, slot)
+        packed(mut out, f.atom, slot, field)
         string.push(mut out, "} else {\n")
         string.push(mut out, "list.push(mut ")
         string.push(mut out, slot)

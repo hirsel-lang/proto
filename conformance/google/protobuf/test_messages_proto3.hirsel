@@ -2202,15 +2202,14 @@ pub fn test_all_types_proto3_merge(
             408 | 410 => {
                 if _pb_tag == 410 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    proto.wire.read_packed_varint(
-                        _pb_b,
-                        mut _pb_cursor,
-                        _pb_packed_end,
-                        mut _pb_m.repeated_nested_enum,
-                        fn(raw: u64) -> TestAllTypesProto3NestedEnum {
-                            test_all_types_proto3_nested_enum_from_number(int.truncate(raw))
-                        },
-                    )?
+                    while _pb_cursor < _pb_packed_end {
+                        list.push(
+                            mut _pb_m.repeated_nested_enum,
+                            test_all_types_proto3_nested_enum_from_number(
+                                proto.read_int32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
+                            ),
+                        )
+                    }
                 } else {
                     list.push(
                         mut _pb_m.repeated_nested_enum,
@@ -2223,15 +2222,14 @@ pub fn test_all_types_proto3_merge(
             416 | 418 => {
                 if _pb_tag == 418 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    proto.wire.read_packed_varint(
-                        _pb_b,
-                        mut _pb_cursor,
-                        _pb_packed_end,
-                        mut _pb_m.repeated_foreign_enum,
-                        fn(raw: u64) -> ForeignEnum {
-                            foreign_enum_from_number(int.truncate(raw))
-                        },
-                    )?
+                    while _pb_cursor < _pb_packed_end {
+                        list.push(
+                            mut _pb_m.repeated_foreign_enum,
+                            foreign_enum_from_number(
+                                proto.read_int32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
+                            ),
+                        )
+                    }
                 } else {
                     list.push(
                         mut _pb_m.repeated_foreign_enum,
@@ -2462,15 +2460,14 @@ pub fn test_all_types_proto3_merge(
             704 | 706 => {
                 if _pb_tag == 706 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    proto.wire.read_packed_varint(
-                        _pb_b,
-                        mut _pb_cursor,
-                        _pb_packed_end,
-                        mut _pb_m.packed_nested_enum,
-                        fn(raw: u64) -> TestAllTypesProto3NestedEnum {
-                            test_all_types_proto3_nested_enum_from_number(int.truncate(raw))
-                        },
-                    )?
+                    while _pb_cursor < _pb_packed_end {
+                        list.push(
+                            mut _pb_m.packed_nested_enum,
+                            test_all_types_proto3_nested_enum_from_number(
+                                proto.read_int32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
+                            ),
+                        )
+                    }
                 } else {
                     list.push(
                         mut _pb_m.packed_nested_enum,
@@ -2691,15 +2688,14 @@ pub fn test_all_types_proto3_merge(
             816 | 818 => {
                 if _pb_tag == 818 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    proto.wire.read_packed_varint(
-                        _pb_b,
-                        mut _pb_cursor,
-                        _pb_packed_end,
-                        mut _pb_m.unpacked_nested_enum,
-                        fn(raw: u64) -> TestAllTypesProto3NestedEnum {
-                            test_all_types_proto3_nested_enum_from_number(int.truncate(raw))
-                        },
-                    )?
+                    while _pb_cursor < _pb_packed_end {
+                        list.push(
+                            mut _pb_m.unpacked_nested_enum,
+                            test_all_types_proto3_nested_enum_from_number(
+                                proto.read_int32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
+                            ),
+                        )
+                    }
                 } else {
                     list.push(
                         mut _pb_m.unpacked_nested_enum,

@@ -514,3 +514,64 @@ pub fn conformance_packed_unpacked_premature_eof_and_limits() -> Result[(), Stri
     }
     Ok(())
 }
+
+@test
+fn packed_varint_runs_match_scalar_decoding_at_every_cut() {
+    let values: List[
+        u64,
+    ] = [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        127,
+        128,
+        255,
+        256,
+        16383,
+        16384,
+        2097151,
+        2097152,
+        268435455,
+        268435456,
+        0x7ffffffff,
+        0x800000000,
+        1 << 42,
+        1 << 49,
+        1 << 56,
+        1 << 63,
+        0xffffffffffffffff,
+    ]
+    for alignment in 0u64 .. 8 {
+        let mut raw: Bytes = []
+        list.fill(mut raw, alignment, 0u8)
+        for value in values {
+            reference_varint(mut raw, value)
+        }
+        list.extend(mut raw, b"\x81\x00\x02\x80\x80\x00\xff\xff\xff\xff\xff\xff\xff\xff\xff\x02")
+        for end in 0u64 ..= list.len(raw) {
+            let mut cursor = 0u64
+            let mut got: List[u64] = [42]
+            let result = proto.read_packed_uint64(raw, mut cursor, end, mut got)
+            let mut want: List[u64] = [42]
+            let mut expected: Result[(), Error] = Ok(())
+            let mut at = 0u64
+            while at < end limit end {
+                match read_varint(raw, mut at, end) {
+                    Ok(value) => list.push(mut want, value),
+                    Error(err) => {
+                        expected = Error(err)
+                        break
+                    },
+                }
+            }
+            assert(got == want && result == expected)
+            if let Ok(()) = result {
+                assert(cursor == end)
+            }
+        }
+    }
+}

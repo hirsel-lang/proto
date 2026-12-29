@@ -9,12 +9,44 @@ fn packed_varint[T](
     let stop = order.min(end, list.len(b))
     let mut next = at
     while next < stop && stop - next >= 8 forever {
-        let (value, size) = wire.varint_in(list.word_le(b, next))
-        if size == 0 {
+        let word: u64 = list.word_le(b, next)
+        if word & 0x8080 == 0x8080 {
+            // The first two groups continue. Assemble up to five directly,
+            // which covers every canonical unsigned 32-bit encoding.
+            if word & 0x80_8080_0000 != 0x80_8080_0000 {
+                let low = (word & 127) | ((word >> 1) & 0x3f80) | ((word >> 2) & 0x1fc000)
+                if word & 0x800000 == 0 {
+                    list.push(mut out, decode(low))
+                    next += 3
+                } else {
+                    let mid = low | ((word >> 3) & 0x0fe0_0000)
+                    if word & 0x80000000 == 0 {
+                        list.push(mut out, decode(mid))
+                        next += 4
+                    } else {
+                        list.push(mut out, decode(mid | ((word >> 4) & 0x7_f000_0000)))
+                        next += 5
+                    }
+                }
+                continue
+            }
             list.push(mut out, decode(wire.read_varint(b, mut next, end)?))
+            continue
+        }
+        let flags = word & 0x8080_8080_8080_8080
+        if flags & 128 == 0 {
+            let count: u64 = int.widen(int.trailing_zeros(flags) >> 3)
+            for i in 0u64 .. count {
+                list.push(mut out, decode((word >> (8 * i)) & 127))
+            }
+            next += count
         } else {
-            next += size
-            list.push(mut out, decode(value))
+            let pairs = (word & 0x007f_007f_007f_007f) | ((word >> 1) & 0x3f80_3f80_3f80_3f80)
+            let count: u64 = int.widen(int.trailing_zeros(flags ^ 0x0080_0080_0080_0080) >> 4)
+            for i in 0u64 .. count {
+                list.push(mut out, decode((pairs >> (16 * i)) & 0x3fff))
+            }
+            next += count * 2
         }
     }
     at = next

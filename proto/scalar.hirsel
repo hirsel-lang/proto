@@ -3,6 +3,18 @@ pub fn read_int32(b: Bytes, mut at: u64, end: u64) -> Result[i32, Error] {
     Ok(int.truncate(raw))
 }
 
+pub fn read_packed_int32(b: Bytes, mut at: u64, end: u64, mut out: List[i32]) -> Result[(), Error] {
+    wire.read_packed_varint(
+        b,
+        mut at,
+        end,
+        mut out,
+        fn(raw: u64) -> i32 {
+            int.truncate(raw)
+        },
+    )
+}
+
 pub fn put_int32(mut out: Bytes, value: i32) {
     wire.put_varint(mut out, int.truncate((int.widen(value) : i64)))
 }
@@ -14,6 +26,18 @@ pub fn int32_len(value: i32) -> u64 {
 pub fn read_int64(b: Bytes, mut at: u64, end: u64) -> Result[i64, Error] {
     let raw = wire.read_varint(b, mut at, end)?
     Ok(int.truncate(raw))
+}
+
+pub fn read_packed_int64(b: Bytes, mut at: u64, end: u64, mut out: List[i64]) -> Result[(), Error] {
+    wire.read_packed_varint(
+        b,
+        mut at,
+        end,
+        mut out,
+        fn(raw: u64) -> i64 {
+            int.truncate(raw)
+        },
+    )
 }
 
 pub fn put_int64(mut out: Bytes, value: i64) {
@@ -29,6 +53,23 @@ pub fn read_uint32(b: Bytes, mut at: u64, end: u64) -> Result[u32, Error] {
     Ok(int.truncate(raw))
 }
 
+pub fn read_packed_uint32(
+    b: Bytes,
+    mut at: u64,
+    end: u64,
+    mut out: List[u32],
+) -> Result[(), Error] {
+    wire.read_packed_varint(
+        b,
+        mut at,
+        end,
+        mut out,
+        fn(raw: u64) -> u32 {
+            int.truncate(raw)
+        },
+    )
+}
+
 pub fn put_uint32(mut out: Bytes, value: u32) {
     wire.put_varint(mut out, int.widen(value))
 }
@@ -40,6 +81,23 @@ pub fn uint32_len(value: u32) -> u64 {
 pub fn read_uint64(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
     let raw = wire.read_varint(b, mut at, end)?
     Ok(raw)
+}
+
+pub fn read_packed_uint64(
+    b: Bytes,
+    mut at: u64,
+    end: u64,
+    mut out: List[u64],
+) -> Result[(), Error] {
+    wire.read_packed_varint(
+        b,
+        mut at,
+        end,
+        mut out,
+        fn(raw: u64) -> u64 {
+            raw
+        },
+    )
 }
 
 pub fn put_uint64(mut out: Bytes, value: u64) {
@@ -55,6 +113,23 @@ pub fn read_sint32(b: Bytes, mut at: u64, end: u64) -> Result[i32, Error] {
     Ok(wire.unzigzag32(int.truncate(raw)))
 }
 
+pub fn read_packed_sint32(
+    b: Bytes,
+    mut at: u64,
+    end: u64,
+    mut out: List[i32],
+) -> Result[(), Error] {
+    wire.read_packed_varint(
+        b,
+        mut at,
+        end,
+        mut out,
+        fn(raw: u64) -> i32 {
+            wire.unzigzag32(int.truncate(raw))
+        },
+    )
+}
+
 pub fn put_sint32(mut out: Bytes, value: i32) {
     wire.put_varint(mut out, int.widen(wire.zigzag32(value)))
 }
@@ -68,6 +143,23 @@ pub fn read_sint64(b: Bytes, mut at: u64, end: u64) -> Result[i64, Error] {
     Ok(wire.unzigzag64(raw))
 }
 
+pub fn read_packed_sint64(
+    b: Bytes,
+    mut at: u64,
+    end: u64,
+    mut out: List[i64],
+) -> Result[(), Error] {
+    wire.read_packed_varint(
+        b,
+        mut at,
+        end,
+        mut out,
+        fn(raw: u64) -> i64 {
+            wire.unzigzag64(raw)
+        },
+    )
+}
+
 pub fn put_sint64(mut out: Bytes, value: i64) {
     wire.put_varint(mut out, wire.zigzag64(value))
 }
@@ -79,6 +171,18 @@ pub fn sint64_len(value: i64) -> u64 {
 pub fn read_bool(b: Bytes, mut at: u64, end: u64) -> Result[bool, Error] {
     let raw = wire.read_varint(b, mut at, end)?
     Ok(raw != 0)
+}
+
+pub fn read_packed_bool(b: Bytes, mut at: u64, end: u64, mut out: List[bool]) -> Result[(), Error] {
+    wire.read_packed_varint(
+        b,
+        mut at,
+        end,
+        mut out,
+        fn(raw: u64) -> bool {
+            raw != 0
+        },
+    )
 }
 
 pub fn put_bool(mut out: Bytes, value: bool) {
@@ -107,6 +211,23 @@ pub fn read_fixed32(b: Bytes, mut at: u64, end: u64) -> Result[u32, Error] {
     Ok(raw)
 }
 
+pub fn read_packed_fixed32(
+    b: Bytes,
+    mut at: u64,
+    end: u64,
+    mut out: List[u32],
+) -> Result[(), Error] {
+    wire.read_packed_fixed32(
+        b,
+        mut at,
+        end,
+        mut out,
+        fn(raw: u32) -> u32 {
+            raw
+        },
+    )
+}
+
 pub fn put_fixed32(mut out: Bytes, value: u32) {
     wire.put_fixed32(mut out, value)
 }
@@ -114,6 +235,23 @@ pub fn put_fixed32(mut out: Bytes, value: u32) {
 pub fn read_fixed64(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
     let raw = wire.read_fixed64(b, mut at, end)?
     Ok(raw)
+}
+
+pub fn read_packed_fixed64(
+    b: Bytes,
+    mut at: u64,
+    end: u64,
+    mut out: List[u64],
+) -> Result[(), Error] {
+    wire.read_packed_fixed64(
+        b,
+        mut at,
+        end,
+        mut out,
+        fn(raw: u64) -> u64 {
+            raw
+        },
+    )
 }
 
 pub fn put_fixed64(mut out: Bytes, value: u64) {
@@ -125,6 +263,23 @@ pub fn read_sfixed32(b: Bytes, mut at: u64, end: u64) -> Result[i32, Error] {
     Ok(int.truncate(raw))
 }
 
+pub fn read_packed_sfixed32(
+    b: Bytes,
+    mut at: u64,
+    end: u64,
+    mut out: List[i32],
+) -> Result[(), Error] {
+    wire.read_packed_fixed32(
+        b,
+        mut at,
+        end,
+        mut out,
+        fn(raw: u32) -> i32 {
+            int.truncate(raw)
+        },
+    )
+}
+
 pub fn put_sfixed32(mut out: Bytes, value: i32) {
     wire.put_fixed32(mut out, int.truncate(value))
 }
@@ -132,6 +287,23 @@ pub fn put_sfixed32(mut out: Bytes, value: i32) {
 pub fn read_sfixed64(b: Bytes, mut at: u64, end: u64) -> Result[i64, Error] {
     let raw = wire.read_fixed64(b, mut at, end)?
     Ok(int.truncate(raw))
+}
+
+pub fn read_packed_sfixed64(
+    b: Bytes,
+    mut at: u64,
+    end: u64,
+    mut out: List[i64],
+) -> Result[(), Error] {
+    wire.read_packed_fixed64(
+        b,
+        mut at,
+        end,
+        mut out,
+        fn(raw: u64) -> i64 {
+            int.truncate(raw)
+        },
+    )
 }
 
 pub fn put_sfixed64(mut out: Bytes, value: i64) {
@@ -143,6 +315,18 @@ pub fn read_float(b: Bytes, mut at: u64, end: u64) -> Result[f32, Error] {
     Ok(float.from_bits32(raw))
 }
 
+pub fn read_packed_float(b: Bytes, mut at: u64, end: u64, mut out: List[f32]) -> Result[(), Error] {
+    wire.read_packed_fixed32(
+        b,
+        mut at,
+        end,
+        mut out,
+        fn(raw: u32) -> f32 {
+            float.from_bits32(raw)
+        },
+    )
+}
+
 pub fn put_float(mut out: Bytes, value: f32) {
     wire.put_fixed32(mut out, float.to_bits32(value))
 }
@@ -150,6 +334,23 @@ pub fn put_float(mut out: Bytes, value: f32) {
 pub fn read_double(b: Bytes, mut at: u64, end: u64) -> Result[f64, Error] {
     let raw = wire.read_fixed64(b, mut at, end)?
     Ok(float.from_bits64(raw))
+}
+
+pub fn read_packed_double(
+    b: Bytes,
+    mut at: u64,
+    end: u64,
+    mut out: List[f64],
+) -> Result[(), Error] {
+    wire.read_packed_fixed64(
+        b,
+        mut at,
+        end,
+        mut out,
+        fn(raw: u64) -> f64 {
+            float.from_bits64(raw)
+        },
+    )
 }
 
 pub fn put_double(mut out: Bytes, value: f64) {

@@ -7,6 +7,69 @@ fn expect_ok(ok: bool, msg: String) -> Result[(), String] {
     Ok(())
 }
 
+// The definition of a varint: seven bits an octet, lowest first.
+fn reference_varint(mut out: Bytes, value: u64) {
+    let mut rest = value
+    while rest > 127 limit 10 {
+        list.push(mut out, int.truncate((rest & 127) | 128))
+        rest = rest >> 7
+    }
+    list.push(mut out, int.truncate(rest))
+}
+
+fn varints_of_every_width() -> Result[(), String] {
+    let mut values: List[u64] = list.new()
+    let mut packed: Bytes = list.new()
+    for bits in 0u64 .. 64 {
+        for v in [1u64 << bits, (1u64 << bits) - 1, 0x9e37_79b9_7f4a_7c15u64 >> bits] {
+            let mut wire_ref: Bytes = list.new()
+            reference_varint(mut wire_ref, v)
+            let size = list.len(wire_ref)
+            let mut encoded: Bytes = list.new()
+            put_varint(mut encoded, v)
+            expect_ok(encoded == wire_ref && varint_len(v) == size, "varint encoding by width")?
+            // Octets after the value must not change it.
+            for _ in 0u64 .. 9 {
+                let mut cursor: u64 = 0
+                let read = read_varint(wire_ref, mut cursor, list.len(wire_ref))
+                expect_ok(read == Ok(v) && cursor == size, "varint decoding by width")?
+                list.push(mut wire_ref, 0xff)
+            }
+            list.push(mut values, v)
+            reference_varint(mut packed, v)
+        }
+    }
+    let end = list.len(packed)
+    let mut cursor: u64 = 0
+    let mut decoded: List[u64] = list.new()
+    expect_ok(
+        proto.read_packed_uint64(packed, mut cursor, end, mut decoded) == Ok(())
+            && cursor == end
+            && decoded == values,
+        "packed varints by width",
+    )
+}
+
+fn lengths_of_every_width() -> Result[(), String] {
+    for n in [0u64, 1u64, 127u64, 128u64, 129u64, 16383u64, 16384u64, 16385u64] {
+        let mut body: Bytes = list.new()
+        for i in 0u64 .. n {
+            list.push(mut body, int.truncate(i * 31 + 7))
+        }
+        let mut expected: Bytes = list.new()
+        list.append(mut expected, b"ab\x8a\x01")
+        reference_varint(mut expected, n)
+        list.append(mut expected, body)
+        let mut out: Bytes = list.new()
+        list.append(mut out, b"ab")
+        let start = proto.open_field(mut out, 0x8a)
+        list.append(mut out, body)
+        proto.close_field(mut out, start)
+        expect_ok(out == expected, "a field's length must precede its unchanged body")?
+    }
+    Ok(())
+}
+
 @test
 pub fn conformance_varint_canonical_overlong_and_overflow() -> Result[(), String] {
     // Canonical varint boundaries: 0, 127, 128, 16383, 16384, u32::MAX, i64::MIN, u64::MAX.
@@ -86,7 +149,8 @@ pub fn conformance_varint_canonical_overlong_and_overflow() -> Result[(), String
             return Error("overflowing 10- or 11-byte varint was not refused with VarintOverflow")
         }
     }
-    Ok(())
+    varints_of_every_width()?
+    lengths_of_every_width()
 }
 
 @test
@@ -346,6 +410,48 @@ pub fn conformance_packed_unpacked_premature_eof_and_limits() -> Result[(), Stri
     if proto.read_int32(bad_packed_v, mut cursor, stopv) != Error(Truncated(at: 2)) {
         return Error("truncated packed varint must fail with Truncated")
     }
+    // The packed readers refuse the same input at the same place, and keep the values before it.
+    let nine = b"\x01\x00\x00\x00\x02\x00\x00\x00\x03"
+    let mut words: List[u32] = list.new()
+    cursor = 0
+    expect_ok(
+        proto.read_packed_fixed32(nine, mut cursor, 9, mut words) == Error(Truncated(at: 8))
+            && words == [1u32, 2u32],
+        "packed fixed32 with a short last value",
+    )?
+    let mut longs: List[u64] = list.new()
+    cursor = 0
+    expect_ok(
+        proto.read_packed_fixed64(nine, mut cursor, 9, mut longs) == Error(Truncated(at: 8))
+            && longs == [0x2_0000_0001u64],
+        "packed fixed64 with a short last value",
+    )?
+    let mut ints: List[i32] = list.new()
+    cursor = 0
+    expect_ok(
+        proto.read_packed_sint32(
+            b"\x03\x02\x80\x80\x80\x80\x80\x80\x80\x80",
+            mut cursor,
+            10,
+            mut ints,
+        )
+            == Error(Truncated(at: 10))
+            && ints == [-2i32, 1i32],
+        "packed varint past the end",
+    )?
+    ints = list.new()
+    cursor = 0
+    expect_ok(
+        proto.read_packed_int32(
+            b"\x05\xff\xff\xff\xff\xff\xff\xff\xff\xff\x02",
+            mut cursor,
+            11,
+            mut ints,
+        )
+            == Error(VarintOverflow(at: 10))
+            && ints == [5i32],
+        "packed varint overflow",
+    )?
     // Length overrun with u64::MAX must fail cleanly with LengthOverrun without arithmetic overflow.
     let huge_len = b"\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01x"
     cursor = 0

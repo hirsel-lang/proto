@@ -59,7 +59,26 @@ pub fn read_varint(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
     read_long_varint(b, mut at, end)
 }
 
+const HIGH_BITS: u64 = 0x8080_8080_8080_8080
+
+// The value of the varint that starts `word` and ends at the lowest bit of `ends`.
+fn varint_in(word: u64, ends: u64) -> u64 {
+    let mut x = word & (ends ^ int.wrapping_sub(ends, 1)) & ~HIGH_BITS
+    x = (x & 0x007f_007f_007f_007f) | ((x & 0x7f00_7f00_7f00_7f00) >> 1)
+    x = (x & 0x0000_3fff_0000_3fff) | ((x & 0x3fff_0000_3fff_0000) >> 2)
+    (x & 0x0fff_ffff) | ((x & 0x0fff_ffff_0000_0000) >> 4)
+}
+
 fn read_long_varint(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
+    let stop = boundary_of(b, end)
+    if at <= stop && stop - at >= 8 {
+        let word: u64 = list.word_le(b, at)
+        let ends = ~word & HIGH_BITS
+        if ends != 0 {
+            at += int.widen((int.trailing_zeros(ends) >> 3) + 1)
+            return Ok(varint_in(word, ends))
+        }
+    }
     // Nine octets hold 63 bits, so no value here can overflow.
     if let Some(value) = read_ended(b, mut at, boundary_of(b, end), 9) {
         return Ok(value)
@@ -105,14 +124,25 @@ fn read_long_tag(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
     Ok(raw)
 }
 
+/// Reads a tag without checking it: the field number above three bits of wire type.
+pub fn read_key(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
+    if at < boundary_of(b, end) {
+        let first = b[at]
+        if first < 128 {
+            at += 1
+            return Ok(int.widen(first))
+        }
+    }
+    read_long_tag(b, mut at, end)
+}
+
 pub fn read_tag(b: Bytes, mut at: u64, end: u64) -> Result[(u32, WireType), Error] {
     let start = at
-    let raw: u64 = if at < boundary_of(b, end) && b[at] < 128 {
-        at += 1
-        int.widen(b[start])
-    } else {
-        read_long_tag(b, mut at, end)?
-    }
+    let raw = read_key(b, mut at, end)?
+    split_key(raw, start)
+}
+
+fn split_key(raw: u64, start: u64) -> Result[(u32, WireType), Error] {
     let field = raw >> 3
     if field == 0 || field > 0x1fffffff {
         return Error(BadTag(at: start))
@@ -138,7 +168,7 @@ pub fn length_end(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
     Ok(at + n)
 }
 
-fn read_fixed[T: integer](b: Bytes, mut at: u64, end: u64) -> Result[T, Error] {
+fn read_short_fixed[T: integer](b: Bytes, mut at: u64, end: u64) -> Result[T, Error] {
     let mut r = bitpack.cursor(b, at, boundary_of(b, end)) ?=> |_| Truncated(at: at)
     let value: T = bitpack.take_le(mut r) ?=> |short| Truncated(at: short.at)
     at = bitpack.position(r)
@@ -146,11 +176,105 @@ fn read_fixed[T: integer](b: Bytes, mut at: u64, end: u64) -> Result[T, Error] {
 }
 
 pub fn read_fixed32(b: Bytes, mut at: u64, end: u64) -> Result[u32, Error] {
-    read_fixed(b, mut at, end)
+    let stop = boundary_of(b, end)
+    if at <= stop && stop - at >= 4 {
+        let value: u32 = list.word_le(b, at)
+        at += 4
+        return Ok(value)
+    }
+    read_short_fixed(b, mut at, end)
 }
 
 pub fn read_fixed64(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
-    read_fixed(b, mut at, end)
+    let stop = boundary_of(b, end)
+    if at <= stop && stop - at >= 8 {
+        let value: u64 = list.word_le(b, at)
+        at += 8
+        return Ok(value)
+    }
+    read_short_fixed(b, mut at, end)
+}
+
+/// Appends the varints of a packed field that ends at `end`, each through `decode`.
+pub fn read_packed_varint[T](
+    b: Bytes,
+    mut at: u64,
+    end: u64,
+    mut out: List[T],
+    decode: scoped fn(u64) -> T,
+) -> Result[(), Error] {
+    let stop = boundary_of(b, end)
+    let mut next = at
+    while next < stop && stop - next >= 8 forever {
+        let word: u64 = list.word_le(b, next)
+        let ends = ~word & HIGH_BITS
+        if ends == 0 {
+            let value = read_long_varint(b, mut next, end)?
+            list.push(mut out, decode(value))
+        } else {
+            next += int.widen((int.trailing_zeros(ends) >> 3) + 1)
+            list.push(mut out, decode(varint_in(word, ends)))
+        }
+    }
+    at = next
+    while at < end forever {
+        list.push(mut out, decode(read_varint(b, mut at, end)?))
+    }
+    Ok(())
+}
+
+/// Appends the four-byte values of a packed field that ends at `end`, each through `decode`.
+pub fn read_packed_fixed32[T](
+    b: Bytes,
+    mut at: u64,
+    end: u64,
+    mut out: List[T],
+    decode: scoped fn(u32) -> T,
+) -> Result[(), Error] {
+    let stop = boundary_of(b, end)
+    let mut next = at
+    if next < stop {
+        list.reserve(mut out, (stop - next) / 4)
+    }
+    while next < stop && stop - next >= 4 forever {
+        list.push(mut out, decode(list.word_le(b, next)))
+        next += 4
+    }
+    at = next
+    while at < end forever {
+        list.push(mut out, decode(read_fixed32(b, mut at, end)?))
+    }
+    Ok(())
+}
+
+/// Appends the eight-byte values of a packed field that ends at `end`, each through `decode`.
+pub fn read_packed_fixed64[T](
+    b: Bytes,
+    mut at: u64,
+    end: u64,
+    mut out: List[T],
+    decode: scoped fn(u64) -> T,
+) -> Result[(), Error] {
+    let stop = boundary_of(b, end)
+    let mut next = at
+    if next < stop {
+        list.reserve(mut out, (stop - next) / 8)
+    }
+    while next < stop && stop - next >= 8 forever {
+        list.push(mut out, decode(list.word_le(b, next)))
+        next += 8
+    }
+    at = next
+    while at < end forever {
+        list.push(mut out, decode(read_fixed64(b, mut at, end)?))
+    }
+    Ok(())
+}
+
+/// Passes over the field whose tag `read_key` read at `start`, or refuses that tag.
+pub fn skip_key(b: Bytes, start: u64, mut at: u64, end: u64, key: u64) -> Result[(), Error] {
+    let (_, kind) = split_key(key, start)?
+    skip(b, mut at, end, kind)
 }
 
 pub fn skip(b: Bytes, mut at: u64, end: u64, t: WireType) -> Result[(), Error] {
@@ -173,8 +297,33 @@ pub fn skip(b: Bytes, mut at: u64, end: u64, t: WireType) -> Result[(), Error] {
 }
 
 pub fn put_varint(mut out: Bytes, x: u64) {
-    list.reserve(mut out, varint_len(x))
-    result.unwrap(bitpack.put_uleb128(mut out, x, VARINT))
+    if x < 128 {
+        list.push(mut out, int.truncate(x))
+    } else {
+        put_long_varint(mut out, x)
+    }
+}
+
+fn put_long_varint(mut out: Bytes, x: u64) {
+    // Spread the low 56 bits over eight octets, seven bits in each.
+    let mut w = (x & 0x0fff_ffff) | ((x & 0x00ff_ffff_f000_0000) << 4)
+    w = (w & 0x0000_3fff_0000_3fff) | ((w & 0x0fff_c000_0fff_c000) << 2)
+    w = (w & 0x007f_007f_007f_007f) | ((w & 0x3f80_3f80_3f80_3f80) << 1)
+    let high = x >> 56
+    if high != 0 {
+        list.put_word_le(mut out, w | HIGH_BITS)
+        if high < 128 {
+            list.push(mut out, int.truncate(high))
+        } else {
+            list.push(mut out, int.truncate(high))
+            list.push(mut out, 1)
+        }
+        return
+    }
+    let n = varint_len(x)
+    list.put_word_le(mut out, w | (HIGH_BITS & ((1u64 << (n * 8 - 8)) - 1)))
+    let size = list.len(out) - (8 - n)
+    list.truncate(mut out, size)
 }
 
 pub fn put_tag(mut out: Bytes, field: u32, t: WireType) {
@@ -197,7 +346,8 @@ pub fn put_fixed64(mut out: Bytes, x: u64) {
 }
 
 pub fn varint_len(x: u64) -> u64 {
-    result.unwrap(bitpack.uleb128_len(x, VARINT))
+    // Nine sixty-fourths of the bit count, rounded up, is a seventh of it for up to 64 bits.
+    int.widen(((64 - int.leading_zeros(x | 1)) * 9 + 64) >> 6)
 }
 
 pub fn zigzag32(x: i32) -> u32 {

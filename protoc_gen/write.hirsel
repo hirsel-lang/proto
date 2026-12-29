@@ -73,7 +73,22 @@ fn append_atom(mut out: String, atom: fields.Atom, value: String) {
     }
 }
 
-fn tagged(mut out: String, atom: fields.Atom, value: String, field: String, size: bool) {
+fn open(mut out: String, start: String, number: u32) {
+    string.push(mut out, "let ")
+    string.push(mut out, start)
+    string.push(mut out, " = proto.open_field(mut _pb_out, ")
+    string.push(mut out, fields.key(number, "Len"))
+    string.push(mut out, ")\n")
+}
+
+fn close(mut out: String, start: String) {
+    string.push(mut out, "proto.close_field(mut _pb_out, ")
+    string.push(mut out, start)
+    string.push(mut out, ")\n")
+}
+
+fn tagged(mut out: String, atom: fields.Atom, value: String, number: u32, size: bool) {
+    let field = names.unsigned(int.widen(number))
     if size {
         if atom.wire_name == "Len" {
             string.push(mut out, "_pb_total += proto.length_size(")
@@ -104,20 +119,15 @@ fn tagged(mut out: String, atom: fields.Atom, value: String, field: String, size
                 string.push(mut out, value)
                 string.push(mut out, ")\n")
             },
+            11 => {
+                open(mut out, "_pb_start", number)
+                append_atom(mut out, atom, value)
+                close(mut out, "_pb_start")
+            },
             _ => {
-                if atom.kind == 11 {
-                    string.push(mut out, "proto.put_length(mut _pb_out, ")
-                    string.push(mut out, field)
-                    string.push(mut out, ", ")
-                    string.push(mut out, amount(atom, value))
-                    string.push(mut out, ")\n")
-                } else {
-                    string.push(mut out, "proto.wire.put_tag(mut _pb_out, ")
-                    string.push(mut out, field)
-                    string.push(mut out, ", ")
-                    string.push(mut out, atom.wire_name)
-                    string.push(mut out, ")\n")
-                }
+                string.push(mut out, "proto.wire.put_varint(mut _pb_out, ")
+                string.push(mut out, fields.key(number, atom.wire_name))
+                string.push(mut out, ")\n")
                 append_atom(mut out, atom, value)
             },
         }
@@ -136,58 +146,66 @@ fn entry_size(mut out: String, atom: fields.Atom, value: String) {
     }
 }
 
-fn map_field(mut out: String, entry: fields.Entry, item: String, field: String, size: bool) {
+fn map_field(mut out: String, entry: fields.Entry, item: String, number: u32, size: bool) {
     string.push(mut out, "for _pb_entry_value in ")
     string.push(mut out, item)
     string.push(mut out, " {\n")
-    string.push(mut out, "let _pb_entry_len: u64 = ")
-    entry_size(mut out, entry.key_atom, "_pb_entry_value.0")
-    string.push(mut out, " + ")
-    entry_size(mut out, entry.value_atom, "_pb_entry_value.1")
-    string.push(mut out, "\n")
     if size {
-        string.push(mut out, "_pb_total += proto.length_size(")
-        string.push(mut out, field)
+        string.push(mut out, "let _pb_entry_len: u64 = ")
+        entry_size(mut out, entry.key_atom, "_pb_entry_value.0")
+        string.push(mut out, " + ")
+        entry_size(mut out, entry.value_atom, "_pb_entry_value.1")
+        string.push(mut out, "\n_pb_total += proto.length_size(")
+        string.push(mut out, names.unsigned(int.widen(number)))
         string.push(mut out, ", _pb_entry_len)\n")
     } else {
-        string.push(mut out, "proto.put_length(mut _pb_out, ")
-        string.push(mut out, field)
-        string.push(mut out, ", _pb_entry_len)\n")
-        tagged(mut out, entry.key_atom, "_pb_entry_value.0", "1", false)
-        tagged(mut out, entry.value_atom, "_pb_entry_value.1", "2", false)
+        open(mut out, "_pb_entry_start", number)
+        tagged(mut out, entry.key_atom, "_pb_entry_value.0", 1, false)
+        tagged(mut out, entry.value_atom, "_pb_entry_value.1", 2, false)
+        close(mut out, "_pb_entry_start")
     }
     string.push(mut out, "}\n")
 }
 
-fn packed_field(mut out: String, atom: fields.Atom, item: String, field: String, size: bool) {
+fn packed_field(mut out: String, atom: fields.Atom, item: String, number: u32, size: bool) {
+    let field = names.unsigned(int.widen(number))
+    let varint = atom.wire_name == "Varint"
     string.push(mut out, "if list.len(")
     string.push(mut out, item)
     string.push(mut out, ") != 0 {\n")
-    if atom.wire_name == "Varint" {
-        string.push(mut out, "let mut _pb_packed_len: u64 = 0\nfor _pb_v in ")
-        string.push(mut out, item)
-        string.push(mut out, " {\n_pb_packed_len += ")
-        string.push(mut out, amount(atom, "_pb_v"))
-        string.push(mut out, "\n}\n")
-    } else {
+    if !varint {
         string.push(mut out, "let _pb_packed_len = list.len(")
         string.push(mut out, item)
         string.push(mut out, ") * ")
         string.push(mut out, amount(atom, "_pb_v"))
         string.push(mut out, "\n")
+    } else if size {
+        string.push(mut out, "let mut _pb_packed_len: u64 = 0\nfor _pb_v in ")
+        string.push(mut out, item)
+        string.push(mut out, " {\n_pb_packed_len += ")
+        string.push(mut out, amount(atom, "_pb_v"))
+        string.push(mut out, "\n}\n")
     }
     if size {
         string.push(mut out, "_pb_total += proto.length_size(")
         string.push(mut out, field)
         string.push(mut out, ", _pb_packed_len)\n")
     } else {
-        string.push(mut out, "proto.put_length(mut _pb_out, ")
-        string.push(mut out, field)
-        string.push(mut out, ", _pb_packed_len)\nfor _pb_v in ")
+        if varint {
+            open(mut out, "_pb_start", number)
+        } else {
+            string.push(mut out, "proto.put_length(mut _pb_out, ")
+            string.push(mut out, field)
+            string.push(mut out, ", _pb_packed_len)\nlist.reserve(mut _pb_out, _pb_packed_len)\n")
+        }
+        string.push(mut out, "for _pb_v in ")
         string.push(mut out, item)
         string.push(mut out, " {\n")
         append_atom(mut out, atom, "_pb_v")
         string.push(mut out, "}\n")
+        if varint {
+            close(mut out, "_pb_start")
+        }
     }
     string.push(mut out, "}\n")
 }
@@ -233,7 +251,7 @@ fn nondefault(atom: fields.Atom, value: String) -> String {
 }
 
 fn emit_field(mut out: String, f: fields.Field, size: bool) {
-    let field = names.unsigned(int.widen(f.number))
+    let field = f.number
     let item = names.join("_pb_m.", f.name_out)
     if let Some(entry) = f.entry {
         map_field(mut out, entry, item, field, size)

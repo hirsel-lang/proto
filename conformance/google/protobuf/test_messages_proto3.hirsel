@@ -984,55 +984,55 @@ pub fn test_all_types_proto3_size(_pb_m: TestAllTypesProto3) -> u64 {
 
 pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Bytes) {
     if _pb_m.optional_int32 != 0 {
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_int32(mut _pb_out, _pb_m.optional_int32)
     }
     if _pb_m.optional_int64 != 0 {
-        proto.wire.put_tag(mut _pb_out, 2, Varint)
+        proto.wire.put_varint(mut _pb_out, 16)
         proto.put_int64(mut _pb_out, _pb_m.optional_int64)
     }
     if _pb_m.optional_uint32 != 0 {
-        proto.wire.put_tag(mut _pb_out, 3, Varint)
+        proto.wire.put_varint(mut _pb_out, 24)
         proto.put_uint32(mut _pb_out, _pb_m.optional_uint32)
     }
     if _pb_m.optional_uint64 != 0 {
-        proto.wire.put_tag(mut _pb_out, 4, Varint)
+        proto.wire.put_varint(mut _pb_out, 32)
         proto.put_uint64(mut _pb_out, _pb_m.optional_uint64)
     }
     if _pb_m.optional_sint32 != 0 {
-        proto.wire.put_tag(mut _pb_out, 5, Varint)
+        proto.wire.put_varint(mut _pb_out, 40)
         proto.put_sint32(mut _pb_out, _pb_m.optional_sint32)
     }
     if _pb_m.optional_sint64 != 0 {
-        proto.wire.put_tag(mut _pb_out, 6, Varint)
+        proto.wire.put_varint(mut _pb_out, 48)
         proto.put_sint64(mut _pb_out, _pb_m.optional_sint64)
     }
     if _pb_m.optional_fixed32 != 0 {
-        proto.wire.put_tag(mut _pb_out, 7, I32)
+        proto.wire.put_varint(mut _pb_out, 61)
         proto.put_fixed32(mut _pb_out, _pb_m.optional_fixed32)
     }
     if _pb_m.optional_fixed64 != 0 {
-        proto.wire.put_tag(mut _pb_out, 8, I64)
+        proto.wire.put_varint(mut _pb_out, 65)
         proto.put_fixed64(mut _pb_out, _pb_m.optional_fixed64)
     }
     if _pb_m.optional_sfixed32 != 0 {
-        proto.wire.put_tag(mut _pb_out, 9, I32)
+        proto.wire.put_varint(mut _pb_out, 77)
         proto.put_sfixed32(mut _pb_out, _pb_m.optional_sfixed32)
     }
     if _pb_m.optional_sfixed64 != 0 {
-        proto.wire.put_tag(mut _pb_out, 10, I64)
+        proto.wire.put_varint(mut _pb_out, 81)
         proto.put_sfixed64(mut _pb_out, _pb_m.optional_sfixed64)
     }
     if float.to_bits32(_pb_m.optional_float) != 0 {
-        proto.wire.put_tag(mut _pb_out, 11, I32)
+        proto.wire.put_varint(mut _pb_out, 93)
         proto.put_float(mut _pb_out, _pb_m.optional_float)
     }
     if float.to_bits64(_pb_m.optional_double) != 0 {
-        proto.wire.put_tag(mut _pb_out, 12, I64)
+        proto.wire.put_varint(mut _pb_out, 97)
         proto.put_double(mut _pb_out, _pb_m.optional_double)
     }
     if _pb_m.optional_bool {
-        proto.wire.put_tag(mut _pb_out, 13, Varint)
+        proto.wire.put_varint(mut _pb_out, 104)
         proto.put_bool(mut _pb_out, _pb_m.optional_bool)
     }
     if string.byte_len(_pb_m.optional_string) != 0 {
@@ -1042,26 +1042,28 @@ pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Byte
         proto.write_bytes(mut _pb_out, 15, _pb_m.optional_bytes)
     }
     if let Some(_pb_v) = _pb_m.optional_nested_message {
-        proto.put_length(mut _pb_out, 18, test_all_types_proto3_nested_message_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 146)
         test_all_types_proto3_nested_message_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(_pb_v) = _pb_m.optional_foreign_message {
-        proto.put_length(mut _pb_out, 19, foreign_message_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 154)
         foreign_message_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if test_all_types_proto3_nested_enum_number(_pb_m.optional_nested_enum) != 0 {
-        proto.wire.put_tag(mut _pb_out, 21, Varint)
+        proto.wire.put_varint(mut _pb_out, 168)
         proto.put_int32(
             mut _pb_out,
             test_all_types_proto3_nested_enum_number(_pb_m.optional_nested_enum),
         )
     }
     if foreign_enum_number(_pb_m.optional_foreign_enum) != 0 {
-        proto.wire.put_tag(mut _pb_out, 22, Varint)
+        proto.wire.put_varint(mut _pb_out, 176)
         proto.put_int32(mut _pb_out, foreign_enum_number(_pb_m.optional_foreign_enum))
     }
     if test_all_types_proto3_aliased_enum_number(_pb_m.optional_aliased_enum) != 0 {
-        proto.wire.put_tag(mut _pb_out, 23, Varint)
+        proto.wire.put_varint(mut _pb_out, 184)
         proto.put_int32(
             mut _pb_out,
             test_all_types_proto3_aliased_enum_number(_pb_m.optional_aliased_enum),
@@ -1074,72 +1076,56 @@ pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Byte
         proto.write_string(mut _pb_out, 25, _pb_m.optional_cord)
     }
     if let Some(_pb_v) = _pb_m.recursive_message {
-        proto.put_length(mut _pb_out, 27, test_all_types_proto3_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 218)
         test_all_types_proto3_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.repeated_int32) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.repeated_int32 {
-            _pb_packed_len += proto.int32_len(_pb_v)
-        }
-        proto.put_length(mut _pb_out, 31, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 250)
         for _pb_v in _pb_m.repeated_int32 {
             proto.put_int32(mut _pb_out, _pb_v)
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.repeated_int64) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.repeated_int64 {
-            _pb_packed_len += proto.int64_len(_pb_v)
-        }
-        proto.put_length(mut _pb_out, 32, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 258)
         for _pb_v in _pb_m.repeated_int64 {
             proto.put_int64(mut _pb_out, _pb_v)
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.repeated_uint32) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.repeated_uint32 {
-            _pb_packed_len += proto.uint32_len(_pb_v)
-        }
-        proto.put_length(mut _pb_out, 33, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 266)
         for _pb_v in _pb_m.repeated_uint32 {
             proto.put_uint32(mut _pb_out, _pb_v)
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.repeated_uint64) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.repeated_uint64 {
-            _pb_packed_len += proto.uint64_len(_pb_v)
-        }
-        proto.put_length(mut _pb_out, 34, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 274)
         for _pb_v in _pb_m.repeated_uint64 {
             proto.put_uint64(mut _pb_out, _pb_v)
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.repeated_sint32) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.repeated_sint32 {
-            _pb_packed_len += proto.sint32_len(_pb_v)
-        }
-        proto.put_length(mut _pb_out, 35, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 282)
         for _pb_v in _pb_m.repeated_sint32 {
             proto.put_sint32(mut _pb_out, _pb_v)
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.repeated_sint64) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.repeated_sint64 {
-            _pb_packed_len += proto.sint64_len(_pb_v)
-        }
-        proto.put_length(mut _pb_out, 36, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 290)
         for _pb_v in _pb_m.repeated_sint64 {
             proto.put_sint64(mut _pb_out, _pb_v)
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.repeated_fixed32) != 0 {
         let _pb_packed_len = list.len(_pb_m.repeated_fixed32) * 4u64
         proto.put_length(mut _pb_out, 37, _pb_packed_len)
+        list.reserve(mut _pb_out, _pb_packed_len)
         for _pb_v in _pb_m.repeated_fixed32 {
             proto.put_fixed32(mut _pb_out, _pb_v)
         }
@@ -1147,6 +1133,7 @@ pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Byte
     if list.len(_pb_m.repeated_fixed64) != 0 {
         let _pb_packed_len = list.len(_pb_m.repeated_fixed64) * 8u64
         proto.put_length(mut _pb_out, 38, _pb_packed_len)
+        list.reserve(mut _pb_out, _pb_packed_len)
         for _pb_v in _pb_m.repeated_fixed64 {
             proto.put_fixed64(mut _pb_out, _pb_v)
         }
@@ -1154,6 +1141,7 @@ pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Byte
     if list.len(_pb_m.repeated_sfixed32) != 0 {
         let _pb_packed_len = list.len(_pb_m.repeated_sfixed32) * 4u64
         proto.put_length(mut _pb_out, 39, _pb_packed_len)
+        list.reserve(mut _pb_out, _pb_packed_len)
         for _pb_v in _pb_m.repeated_sfixed32 {
             proto.put_sfixed32(mut _pb_out, _pb_v)
         }
@@ -1161,6 +1149,7 @@ pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Byte
     if list.len(_pb_m.repeated_sfixed64) != 0 {
         let _pb_packed_len = list.len(_pb_m.repeated_sfixed64) * 8u64
         proto.put_length(mut _pb_out, 40, _pb_packed_len)
+        list.reserve(mut _pb_out, _pb_packed_len)
         for _pb_v in _pb_m.repeated_sfixed64 {
             proto.put_sfixed64(mut _pb_out, _pb_v)
         }
@@ -1168,6 +1157,7 @@ pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Byte
     if list.len(_pb_m.repeated_float) != 0 {
         let _pb_packed_len = list.len(_pb_m.repeated_float) * 4u64
         proto.put_length(mut _pb_out, 41, _pb_packed_len)
+        list.reserve(mut _pb_out, _pb_packed_len)
         for _pb_v in _pb_m.repeated_float {
             proto.put_float(mut _pb_out, _pb_v)
         }
@@ -1175,19 +1165,17 @@ pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Byte
     if list.len(_pb_m.repeated_double) != 0 {
         let _pb_packed_len = list.len(_pb_m.repeated_double) * 8u64
         proto.put_length(mut _pb_out, 42, _pb_packed_len)
+        list.reserve(mut _pb_out, _pb_packed_len)
         for _pb_v in _pb_m.repeated_double {
             proto.put_double(mut _pb_out, _pb_v)
         }
     }
     if list.len(_pb_m.repeated_bool) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.repeated_bool {
-            _pb_packed_len += proto.bool_len(_pb_v)
-        }
-        proto.put_length(mut _pb_out, 43, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 346)
         for _pb_v in _pb_m.repeated_bool {
             proto.put_bool(mut _pb_out, _pb_v)
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_string {
         proto.write_string(mut _pb_out, 44, _pb_v)
@@ -1196,32 +1184,28 @@ pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Byte
         proto.write_bytes(mut _pb_out, 45, _pb_v)
     }
     for _pb_v in _pb_m.repeated_nested_message {
-        proto.put_length(mut _pb_out, 48, test_all_types_proto3_nested_message_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 386)
         test_all_types_proto3_nested_message_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_foreign_message {
-        proto.put_length(mut _pb_out, 49, foreign_message_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 394)
         foreign_message_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.repeated_nested_enum) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.repeated_nested_enum {
-            _pb_packed_len += proto.int32_len(test_all_types_proto3_nested_enum_number(_pb_v))
-        }
-        proto.put_length(mut _pb_out, 51, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 410)
         for _pb_v in _pb_m.repeated_nested_enum {
             proto.put_int32(mut _pb_out, test_all_types_proto3_nested_enum_number(_pb_v))
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.repeated_foreign_enum) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.repeated_foreign_enum {
-            _pb_packed_len += proto.int32_len(foreign_enum_number(_pb_v))
-        }
-        proto.put_length(mut _pb_out, 52, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 418)
         for _pb_v in _pb_m.repeated_foreign_enum {
             proto.put_int32(mut _pb_out, foreign_enum_number(_pb_v))
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_string_piece {
         proto.write_string(mut _pb_out, 54, _pb_v)
@@ -1230,229 +1214,197 @@ pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Byte
         proto.write_string(mut _pb_out, 55, _pb_v)
     }
     for _pb_entry_value in _pb_m.map_int32_int32 {
-        let _pb_entry_len: u64 = (1 + proto.int32_len(_pb_entry_value.0))
-            + (1 + proto.int32_len(_pb_entry_value.1))
-        proto.put_length(mut _pb_out, 56, _pb_entry_len)
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 450)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_int32(mut _pb_out, _pb_entry_value.0)
-        proto.wire.put_tag(mut _pb_out, 2, Varint)
+        proto.wire.put_varint(mut _pb_out, 16)
         proto.put_int32(mut _pb_out, _pb_entry_value.1)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_int64_int64 {
-        let _pb_entry_len: u64 = (1 + proto.int64_len(_pb_entry_value.0))
-            + (1 + proto.int64_len(_pb_entry_value.1))
-        proto.put_length(mut _pb_out, 57, _pb_entry_len)
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 458)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_int64(mut _pb_out, _pb_entry_value.0)
-        proto.wire.put_tag(mut _pb_out, 2, Varint)
+        proto.wire.put_varint(mut _pb_out, 16)
         proto.put_int64(mut _pb_out, _pb_entry_value.1)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_uint32_uint32 {
-        let _pb_entry_len: u64 = (1 + proto.uint32_len(_pb_entry_value.0))
-            + (1 + proto.uint32_len(_pb_entry_value.1))
-        proto.put_length(mut _pb_out, 58, _pb_entry_len)
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 466)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_uint32(mut _pb_out, _pb_entry_value.0)
-        proto.wire.put_tag(mut _pb_out, 2, Varint)
+        proto.wire.put_varint(mut _pb_out, 16)
         proto.put_uint32(mut _pb_out, _pb_entry_value.1)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_uint64_uint64 {
-        let _pb_entry_len: u64 = (1 + proto.uint64_len(_pb_entry_value.0))
-            + (1 + proto.uint64_len(_pb_entry_value.1))
-        proto.put_length(mut _pb_out, 59, _pb_entry_len)
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 474)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_uint64(mut _pb_out, _pb_entry_value.0)
-        proto.wire.put_tag(mut _pb_out, 2, Varint)
+        proto.wire.put_varint(mut _pb_out, 16)
         proto.put_uint64(mut _pb_out, _pb_entry_value.1)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_sint32_sint32 {
-        let _pb_entry_len: u64 = (1 + proto.sint32_len(_pb_entry_value.0))
-            + (1 + proto.sint32_len(_pb_entry_value.1))
-        proto.put_length(mut _pb_out, 60, _pb_entry_len)
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 482)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_sint32(mut _pb_out, _pb_entry_value.0)
-        proto.wire.put_tag(mut _pb_out, 2, Varint)
+        proto.wire.put_varint(mut _pb_out, 16)
         proto.put_sint32(mut _pb_out, _pb_entry_value.1)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_sint64_sint64 {
-        let _pb_entry_len: u64 = (1 + proto.sint64_len(_pb_entry_value.0))
-            + (1 + proto.sint64_len(_pb_entry_value.1))
-        proto.put_length(mut _pb_out, 61, _pb_entry_len)
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 490)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_sint64(mut _pb_out, _pb_entry_value.0)
-        proto.wire.put_tag(mut _pb_out, 2, Varint)
+        proto.wire.put_varint(mut _pb_out, 16)
         proto.put_sint64(mut _pb_out, _pb_entry_value.1)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_fixed32_fixed32 {
-        let _pb_entry_len: u64 = (1 + 4u64) + (1 + 4u64)
-        proto.put_length(mut _pb_out, 62, _pb_entry_len)
-        proto.wire.put_tag(mut _pb_out, 1, I32)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 498)
+        proto.wire.put_varint(mut _pb_out, 13)
         proto.put_fixed32(mut _pb_out, _pb_entry_value.0)
-        proto.wire.put_tag(mut _pb_out, 2, I32)
+        proto.wire.put_varint(mut _pb_out, 21)
         proto.put_fixed32(mut _pb_out, _pb_entry_value.1)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_fixed64_fixed64 {
-        let _pb_entry_len: u64 = (1 + 8u64) + (1 + 8u64)
-        proto.put_length(mut _pb_out, 63, _pb_entry_len)
-        proto.wire.put_tag(mut _pb_out, 1, I64)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 506)
+        proto.wire.put_varint(mut _pb_out, 9)
         proto.put_fixed64(mut _pb_out, _pb_entry_value.0)
-        proto.wire.put_tag(mut _pb_out, 2, I64)
+        proto.wire.put_varint(mut _pb_out, 17)
         proto.put_fixed64(mut _pb_out, _pb_entry_value.1)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_sfixed32_sfixed32 {
-        let _pb_entry_len: u64 = (1 + 4u64) + (1 + 4u64)
-        proto.put_length(mut _pb_out, 64, _pb_entry_len)
-        proto.wire.put_tag(mut _pb_out, 1, I32)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 514)
+        proto.wire.put_varint(mut _pb_out, 13)
         proto.put_sfixed32(mut _pb_out, _pb_entry_value.0)
-        proto.wire.put_tag(mut _pb_out, 2, I32)
+        proto.wire.put_varint(mut _pb_out, 21)
         proto.put_sfixed32(mut _pb_out, _pb_entry_value.1)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_sfixed64_sfixed64 {
-        let _pb_entry_len: u64 = (1 + 8u64) + (1 + 8u64)
-        proto.put_length(mut _pb_out, 65, _pb_entry_len)
-        proto.wire.put_tag(mut _pb_out, 1, I64)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 522)
+        proto.wire.put_varint(mut _pb_out, 9)
         proto.put_sfixed64(mut _pb_out, _pb_entry_value.0)
-        proto.wire.put_tag(mut _pb_out, 2, I64)
+        proto.wire.put_varint(mut _pb_out, 17)
         proto.put_sfixed64(mut _pb_out, _pb_entry_value.1)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_int32_float {
-        let _pb_entry_len: u64 = (1 + proto.int32_len(_pb_entry_value.0)) + (1 + 4u64)
-        proto.put_length(mut _pb_out, 66, _pb_entry_len)
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 530)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_int32(mut _pb_out, _pb_entry_value.0)
-        proto.wire.put_tag(mut _pb_out, 2, I32)
+        proto.wire.put_varint(mut _pb_out, 21)
         proto.put_float(mut _pb_out, _pb_entry_value.1)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_int32_double {
-        let _pb_entry_len: u64 = (1 + proto.int32_len(_pb_entry_value.0)) + (1 + 8u64)
-        proto.put_length(mut _pb_out, 67, _pb_entry_len)
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 538)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_int32(mut _pb_out, _pb_entry_value.0)
-        proto.wire.put_tag(mut _pb_out, 2, I64)
+        proto.wire.put_varint(mut _pb_out, 17)
         proto.put_double(mut _pb_out, _pb_entry_value.1)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_bool_bool {
-        let _pb_entry_len: u64 = (1 + proto.bool_len(_pb_entry_value.0))
-            + (1 + proto.bool_len(_pb_entry_value.1))
-        proto.put_length(mut _pb_out, 68, _pb_entry_len)
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 546)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_bool(mut _pb_out, _pb_entry_value.0)
-        proto.wire.put_tag(mut _pb_out, 2, Varint)
+        proto.wire.put_varint(mut _pb_out, 16)
         proto.put_bool(mut _pb_out, _pb_entry_value.1)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_string_string {
-        let _pb_entry_len: u64 = proto.length_size(1, string.byte_len(_pb_entry_value.0))
-            + proto.length_size(1, string.byte_len(_pb_entry_value.1))
-        proto.put_length(mut _pb_out, 69, _pb_entry_len)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 554)
         proto.write_string(mut _pb_out, 1, _pb_entry_value.0)
         proto.write_string(mut _pb_out, 2, _pb_entry_value.1)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_string_bytes {
-        let _pb_entry_len: u64 = proto.length_size(1, string.byte_len(_pb_entry_value.0))
-            + proto.length_size(1, list.len(_pb_entry_value.1))
-        proto.put_length(mut _pb_out, 70, _pb_entry_len)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 562)
         proto.write_string(mut _pb_out, 1, _pb_entry_value.0)
         proto.write_bytes(mut _pb_out, 2, _pb_entry_value.1)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_string_nested_message {
-        let _pb_entry_len: u64 = proto.length_size(1, string.byte_len(_pb_entry_value.0))
-            + proto.length_size(1, test_all_types_proto3_nested_message_size(_pb_entry_value.1))
-        proto.put_length(mut _pb_out, 71, _pb_entry_len)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 570)
         proto.write_string(mut _pb_out, 1, _pb_entry_value.0)
-        proto.put_length(
-            mut _pb_out,
-            2,
-            test_all_types_proto3_nested_message_size(_pb_entry_value.1),
-        )
+        let _pb_start = proto.open_field(mut _pb_out, 18)
         test_all_types_proto3_nested_message_encode(_pb_entry_value.1, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_string_foreign_message {
-        let _pb_entry_len: u64 = proto.length_size(1, string.byte_len(_pb_entry_value.0))
-            + proto.length_size(1, foreign_message_size(_pb_entry_value.1))
-        proto.put_length(mut _pb_out, 72, _pb_entry_len)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 578)
         proto.write_string(mut _pb_out, 1, _pb_entry_value.0)
-        proto.put_length(mut _pb_out, 2, foreign_message_size(_pb_entry_value.1))
+        let _pb_start = proto.open_field(mut _pb_out, 18)
         foreign_message_encode(_pb_entry_value.1, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_string_nested_enum {
-        let _pb_entry_len: u64 = proto.length_size(1, string.byte_len(_pb_entry_value.0))
-            + (1 + proto.int32_len(test_all_types_proto3_nested_enum_number(_pb_entry_value.1)))
-        proto.put_length(mut _pb_out, 73, _pb_entry_len)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 586)
         proto.write_string(mut _pb_out, 1, _pb_entry_value.0)
-        proto.wire.put_tag(mut _pb_out, 2, Varint)
+        proto.wire.put_varint(mut _pb_out, 16)
         proto.put_int32(mut _pb_out, test_all_types_proto3_nested_enum_number(_pb_entry_value.1))
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     for _pb_entry_value in _pb_m.map_string_foreign_enum {
-        let _pb_entry_len: u64 = proto.length_size(1, string.byte_len(_pb_entry_value.0))
-            + (1 + proto.int32_len(foreign_enum_number(_pb_entry_value.1)))
-        proto.put_length(mut _pb_out, 74, _pb_entry_len)
+        let _pb_entry_start = proto.open_field(mut _pb_out, 594)
         proto.write_string(mut _pb_out, 1, _pb_entry_value.0)
-        proto.wire.put_tag(mut _pb_out, 2, Varint)
+        proto.wire.put_varint(mut _pb_out, 16)
         proto.put_int32(mut _pb_out, foreign_enum_number(_pb_entry_value.1))
+        proto.close_field(mut _pb_out, _pb_entry_start)
     }
     if list.len(_pb_m.packed_int32) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.packed_int32 {
-            _pb_packed_len += proto.int32_len(_pb_v)
-        }
-        proto.put_length(mut _pb_out, 75, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 602)
         for _pb_v in _pb_m.packed_int32 {
             proto.put_int32(mut _pb_out, _pb_v)
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.packed_int64) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.packed_int64 {
-            _pb_packed_len += proto.int64_len(_pb_v)
-        }
-        proto.put_length(mut _pb_out, 76, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 610)
         for _pb_v in _pb_m.packed_int64 {
             proto.put_int64(mut _pb_out, _pb_v)
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.packed_uint32) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.packed_uint32 {
-            _pb_packed_len += proto.uint32_len(_pb_v)
-        }
-        proto.put_length(mut _pb_out, 77, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 618)
         for _pb_v in _pb_m.packed_uint32 {
             proto.put_uint32(mut _pb_out, _pb_v)
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.packed_uint64) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.packed_uint64 {
-            _pb_packed_len += proto.uint64_len(_pb_v)
-        }
-        proto.put_length(mut _pb_out, 78, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 626)
         for _pb_v in _pb_m.packed_uint64 {
             proto.put_uint64(mut _pb_out, _pb_v)
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.packed_sint32) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.packed_sint32 {
-            _pb_packed_len += proto.sint32_len(_pb_v)
-        }
-        proto.put_length(mut _pb_out, 79, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 634)
         for _pb_v in _pb_m.packed_sint32 {
             proto.put_sint32(mut _pb_out, _pb_v)
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.packed_sint64) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.packed_sint64 {
-            _pb_packed_len += proto.sint64_len(_pb_v)
-        }
-        proto.put_length(mut _pb_out, 80, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 642)
         for _pb_v in _pb_m.packed_sint64 {
             proto.put_sint64(mut _pb_out, _pb_v)
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.packed_fixed32) != 0 {
         let _pb_packed_len = list.len(_pb_m.packed_fixed32) * 4u64
         proto.put_length(mut _pb_out, 81, _pb_packed_len)
+        list.reserve(mut _pb_out, _pb_packed_len)
         for _pb_v in _pb_m.packed_fixed32 {
             proto.put_fixed32(mut _pb_out, _pb_v)
         }
@@ -1460,6 +1412,7 @@ pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Byte
     if list.len(_pb_m.packed_fixed64) != 0 {
         let _pb_packed_len = list.len(_pb_m.packed_fixed64) * 8u64
         proto.put_length(mut _pb_out, 82, _pb_packed_len)
+        list.reserve(mut _pb_out, _pb_packed_len)
         for _pb_v in _pb_m.packed_fixed64 {
             proto.put_fixed64(mut _pb_out, _pb_v)
         }
@@ -1467,6 +1420,7 @@ pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Byte
     if list.len(_pb_m.packed_sfixed32) != 0 {
         let _pb_packed_len = list.len(_pb_m.packed_sfixed32) * 4u64
         proto.put_length(mut _pb_out, 83, _pb_packed_len)
+        list.reserve(mut _pb_out, _pb_packed_len)
         for _pb_v in _pb_m.packed_sfixed32 {
             proto.put_sfixed32(mut _pb_out, _pb_v)
         }
@@ -1474,6 +1428,7 @@ pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Byte
     if list.len(_pb_m.packed_sfixed64) != 0 {
         let _pb_packed_len = list.len(_pb_m.packed_sfixed64) * 8u64
         proto.put_length(mut _pb_out, 84, _pb_packed_len)
+        list.reserve(mut _pb_out, _pb_packed_len)
         for _pb_v in _pb_m.packed_sfixed64 {
             proto.put_sfixed64(mut _pb_out, _pb_v)
         }
@@ -1481,6 +1436,7 @@ pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Byte
     if list.len(_pb_m.packed_float) != 0 {
         let _pb_packed_len = list.len(_pb_m.packed_float) * 4u64
         proto.put_length(mut _pb_out, 85, _pb_packed_len)
+        list.reserve(mut _pb_out, _pb_packed_len)
         for _pb_v in _pb_m.packed_float {
             proto.put_float(mut _pb_out, _pb_v)
         }
@@ -1488,93 +1444,89 @@ pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Byte
     if list.len(_pb_m.packed_double) != 0 {
         let _pb_packed_len = list.len(_pb_m.packed_double) * 8u64
         proto.put_length(mut _pb_out, 86, _pb_packed_len)
+        list.reserve(mut _pb_out, _pb_packed_len)
         for _pb_v in _pb_m.packed_double {
             proto.put_double(mut _pb_out, _pb_v)
         }
     }
     if list.len(_pb_m.packed_bool) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.packed_bool {
-            _pb_packed_len += proto.bool_len(_pb_v)
-        }
-        proto.put_length(mut _pb_out, 87, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 698)
         for _pb_v in _pb_m.packed_bool {
             proto.put_bool(mut _pb_out, _pb_v)
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if list.len(_pb_m.packed_nested_enum) != 0 {
-        let mut _pb_packed_len: u64 = 0
-        for _pb_v in _pb_m.packed_nested_enum {
-            _pb_packed_len += proto.int32_len(test_all_types_proto3_nested_enum_number(_pb_v))
-        }
-        proto.put_length(mut _pb_out, 88, _pb_packed_len)
+        let _pb_start = proto.open_field(mut _pb_out, 706)
         for _pb_v in _pb_m.packed_nested_enum {
             proto.put_int32(mut _pb_out, test_all_types_proto3_nested_enum_number(_pb_v))
         }
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.unpacked_int32 {
-        proto.wire.put_tag(mut _pb_out, 89, Varint)
+        proto.wire.put_varint(mut _pb_out, 712)
         proto.put_int32(mut _pb_out, _pb_v)
     }
     for _pb_v in _pb_m.unpacked_int64 {
-        proto.wire.put_tag(mut _pb_out, 90, Varint)
+        proto.wire.put_varint(mut _pb_out, 720)
         proto.put_int64(mut _pb_out, _pb_v)
     }
     for _pb_v in _pb_m.unpacked_uint32 {
-        proto.wire.put_tag(mut _pb_out, 91, Varint)
+        proto.wire.put_varint(mut _pb_out, 728)
         proto.put_uint32(mut _pb_out, _pb_v)
     }
     for _pb_v in _pb_m.unpacked_uint64 {
-        proto.wire.put_tag(mut _pb_out, 92, Varint)
+        proto.wire.put_varint(mut _pb_out, 736)
         proto.put_uint64(mut _pb_out, _pb_v)
     }
     for _pb_v in _pb_m.unpacked_sint32 {
-        proto.wire.put_tag(mut _pb_out, 93, Varint)
+        proto.wire.put_varint(mut _pb_out, 744)
         proto.put_sint32(mut _pb_out, _pb_v)
     }
     for _pb_v in _pb_m.unpacked_sint64 {
-        proto.wire.put_tag(mut _pb_out, 94, Varint)
+        proto.wire.put_varint(mut _pb_out, 752)
         proto.put_sint64(mut _pb_out, _pb_v)
     }
     for _pb_v in _pb_m.unpacked_fixed32 {
-        proto.wire.put_tag(mut _pb_out, 95, I32)
+        proto.wire.put_varint(mut _pb_out, 765)
         proto.put_fixed32(mut _pb_out, _pb_v)
     }
     for _pb_v in _pb_m.unpacked_fixed64 {
-        proto.wire.put_tag(mut _pb_out, 96, I64)
+        proto.wire.put_varint(mut _pb_out, 769)
         proto.put_fixed64(mut _pb_out, _pb_v)
     }
     for _pb_v in _pb_m.unpacked_sfixed32 {
-        proto.wire.put_tag(mut _pb_out, 97, I32)
+        proto.wire.put_varint(mut _pb_out, 781)
         proto.put_sfixed32(mut _pb_out, _pb_v)
     }
     for _pb_v in _pb_m.unpacked_sfixed64 {
-        proto.wire.put_tag(mut _pb_out, 98, I64)
+        proto.wire.put_varint(mut _pb_out, 785)
         proto.put_sfixed64(mut _pb_out, _pb_v)
     }
     for _pb_v in _pb_m.unpacked_float {
-        proto.wire.put_tag(mut _pb_out, 99, I32)
+        proto.wire.put_varint(mut _pb_out, 797)
         proto.put_float(mut _pb_out, _pb_v)
     }
     for _pb_v in _pb_m.unpacked_double {
-        proto.wire.put_tag(mut _pb_out, 100, I64)
+        proto.wire.put_varint(mut _pb_out, 801)
         proto.put_double(mut _pb_out, _pb_v)
     }
     for _pb_v in _pb_m.unpacked_bool {
-        proto.wire.put_tag(mut _pb_out, 101, Varint)
+        proto.wire.put_varint(mut _pb_out, 808)
         proto.put_bool(mut _pb_out, _pb_v)
     }
     for _pb_v in _pb_m.unpacked_nested_enum {
-        proto.wire.put_tag(mut _pb_out, 102, Varint)
+        proto.wire.put_varint(mut _pb_out, 816)
         proto.put_int32(mut _pb_out, test_all_types_proto3_nested_enum_number(_pb_v))
     }
     if let Some(OneofUint32(_pb_v)) = _pb_m.oneof_field {
-        proto.wire.put_tag(mut _pb_out, 111, Varint)
+        proto.wire.put_varint(mut _pb_out, 888)
         proto.put_uint32(mut _pb_out, _pb_v)
     }
     if let Some(OneofNestedMessage(_pb_v)) = _pb_m.oneof_field {
-        proto.put_length(mut _pb_out, 112, test_all_types_proto3_nested_message_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 898)
         test_all_types_proto3_nested_message_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(OneofString(_pb_v)) = _pb_m.oneof_field {
         proto.write_string(mut _pb_out, 113, _pb_v)
@@ -1583,235 +1535,268 @@ pub fn test_all_types_proto3_encode(_pb_m: TestAllTypesProto3, mut _pb_out: Byte
         proto.write_bytes(mut _pb_out, 114, _pb_v)
     }
     if let Some(OneofBool(_pb_v)) = _pb_m.oneof_field {
-        proto.wire.put_tag(mut _pb_out, 115, Varint)
+        proto.wire.put_varint(mut _pb_out, 920)
         proto.put_bool(mut _pb_out, _pb_v)
     }
     if let Some(OneofUint64(_pb_v)) = _pb_m.oneof_field {
-        proto.wire.put_tag(mut _pb_out, 116, Varint)
+        proto.wire.put_varint(mut _pb_out, 928)
         proto.put_uint64(mut _pb_out, _pb_v)
     }
     if let Some(OneofFloat(_pb_v)) = _pb_m.oneof_field {
-        proto.wire.put_tag(mut _pb_out, 117, I32)
+        proto.wire.put_varint(mut _pb_out, 941)
         proto.put_float(mut _pb_out, _pb_v)
     }
     if let Some(OneofDouble(_pb_v)) = _pb_m.oneof_field {
-        proto.wire.put_tag(mut _pb_out, 118, I64)
+        proto.wire.put_varint(mut _pb_out, 945)
         proto.put_double(mut _pb_out, _pb_v)
     }
     if let Some(OneofEnum(_pb_v)) = _pb_m.oneof_field {
-        proto.wire.put_tag(mut _pb_out, 119, Varint)
+        proto.wire.put_varint(mut _pb_out, 952)
         proto.put_int32(mut _pb_out, test_all_types_proto3_nested_enum_number(_pb_v))
     }
     if let Some(OneofNullValue(_pb_v)) = _pb_m.oneof_field {
-        proto.wire.put_tag(mut _pb_out, 120, Varint)
+        proto.wire.put_varint(mut _pb_out, 960)
         proto.put_int32(mut _pb_out, google_protobuf.null_value_number(_pb_v))
     }
     if let Some(_pb_v) = _pb_m.optional_bool_wrapper {
-        proto.put_length(mut _pb_out, 201, google_protobuf.bool_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1610)
         google_protobuf.bool_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(_pb_v) = _pb_m.optional_int32_wrapper {
-        proto.put_length(mut _pb_out, 202, google_protobuf.int32_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1618)
         google_protobuf.int32_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(_pb_v) = _pb_m.optional_int64_wrapper {
-        proto.put_length(mut _pb_out, 203, google_protobuf.int64_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1626)
         google_protobuf.int64_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(_pb_v) = _pb_m.optional_uint32_wrapper {
-        proto.put_length(mut _pb_out, 204, google_protobuf.u_int32_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1634)
         google_protobuf.u_int32_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(_pb_v) = _pb_m.optional_uint64_wrapper {
-        proto.put_length(mut _pb_out, 205, google_protobuf.u_int64_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1642)
         google_protobuf.u_int64_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(_pb_v) = _pb_m.optional_float_wrapper {
-        proto.put_length(mut _pb_out, 206, google_protobuf.float_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1650)
         google_protobuf.float_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(_pb_v) = _pb_m.optional_double_wrapper {
-        proto.put_length(mut _pb_out, 207, google_protobuf.double_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1658)
         google_protobuf.double_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(_pb_v) = _pb_m.optional_string_wrapper {
-        proto.put_length(mut _pb_out, 208, google_protobuf.string_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1666)
         google_protobuf.string_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(_pb_v) = _pb_m.optional_bytes_wrapper {
-        proto.put_length(mut _pb_out, 209, google_protobuf.bytes_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1674)
         google_protobuf.bytes_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_bool_wrapper {
-        proto.put_length(mut _pb_out, 211, google_protobuf.bool_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1690)
         google_protobuf.bool_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_int32_wrapper {
-        proto.put_length(mut _pb_out, 212, google_protobuf.int32_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1698)
         google_protobuf.int32_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_int64_wrapper {
-        proto.put_length(mut _pb_out, 213, google_protobuf.int64_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1706)
         google_protobuf.int64_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_uint32_wrapper {
-        proto.put_length(mut _pb_out, 214, google_protobuf.u_int32_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1714)
         google_protobuf.u_int32_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_uint64_wrapper {
-        proto.put_length(mut _pb_out, 215, google_protobuf.u_int64_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1722)
         google_protobuf.u_int64_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_float_wrapper {
-        proto.put_length(mut _pb_out, 216, google_protobuf.float_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1730)
         google_protobuf.float_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_double_wrapper {
-        proto.put_length(mut _pb_out, 217, google_protobuf.double_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1738)
         google_protobuf.double_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_string_wrapper {
-        proto.put_length(mut _pb_out, 218, google_protobuf.string_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1746)
         google_protobuf.string_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_bytes_wrapper {
-        proto.put_length(mut _pb_out, 219, google_protobuf.bytes_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 1754)
         google_protobuf.bytes_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(_pb_v) = _pb_m.optional_duration {
-        proto.put_length(mut _pb_out, 301, google_protobuf.duration_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 2410)
         google_protobuf.duration_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(_pb_v) = _pb_m.optional_timestamp {
-        proto.put_length(mut _pb_out, 302, google_protobuf.timestamp_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 2418)
         google_protobuf.timestamp_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(_pb_v) = _pb_m.optional_field_mask {
-        proto.put_length(mut _pb_out, 303, google_protobuf.field_mask_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 2426)
         google_protobuf.field_mask_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(_pb_v) = _pb_m.optional_struct {
-        proto.put_length(mut _pb_out, 304, google_protobuf.struct_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 2434)
         google_protobuf.struct_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(_pb_v) = _pb_m.optional_any {
-        proto.put_length(mut _pb_out, 305, google_protobuf.any_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 2442)
         google_protobuf.any_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if let Some(_pb_v) = _pb_m.optional_value {
-        proto.put_length(mut _pb_out, 306, google_protobuf.value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 2450)
         google_protobuf.value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if google_protobuf.null_value_number(_pb_m.optional_null_value) != 0 {
-        proto.wire.put_tag(mut _pb_out, 307, Varint)
+        proto.wire.put_varint(mut _pb_out, 2456)
         proto.put_int32(mut _pb_out, google_protobuf.null_value_number(_pb_m.optional_null_value))
     }
     if let Some(_pb_v) = _pb_m.optional_empty {
-        proto.put_length(mut _pb_out, 308, google_protobuf.empty_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 2466)
         google_protobuf.empty_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_duration {
-        proto.put_length(mut _pb_out, 311, google_protobuf.duration_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 2490)
         google_protobuf.duration_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_timestamp {
-        proto.put_length(mut _pb_out, 312, google_protobuf.timestamp_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 2498)
         google_protobuf.timestamp_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_fieldmask {
-        proto.put_length(mut _pb_out, 313, google_protobuf.field_mask_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 2506)
         google_protobuf.field_mask_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_any {
-        proto.put_length(mut _pb_out, 315, google_protobuf.any_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 2522)
         google_protobuf.any_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_value {
-        proto.put_length(mut _pb_out, 316, google_protobuf.value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 2530)
         google_protobuf.value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_list_value {
-        proto.put_length(mut _pb_out, 317, google_protobuf.list_value_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 2538)
         google_protobuf.list_value_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_empty {
-        proto.put_length(mut _pb_out, 318, google_protobuf.empty_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 2546)
         google_protobuf.empty_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     for _pb_v in _pb_m.repeated_struct {
-        proto.put_length(mut _pb_out, 324, google_protobuf.struct_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 2594)
         google_protobuf.struct_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
     if _pb_m.fieldname1 != 0 {
-        proto.wire.put_tag(mut _pb_out, 401, Varint)
+        proto.wire.put_varint(mut _pb_out, 3208)
         proto.put_int32(mut _pb_out, _pb_m.fieldname1)
     }
     if _pb_m.field_name2 != 0 {
-        proto.wire.put_tag(mut _pb_out, 402, Varint)
+        proto.wire.put_varint(mut _pb_out, 3216)
         proto.put_int32(mut _pb_out, _pb_m.field_name2)
     }
     if _pb_m._field_name3 != 0 {
-        proto.wire.put_tag(mut _pb_out, 403, Varint)
+        proto.wire.put_varint(mut _pb_out, 3224)
         proto.put_int32(mut _pb_out, _pb_m._field_name3)
     }
     if _pb_m.field__name4_ != 0 {
-        proto.wire.put_tag(mut _pb_out, 404, Varint)
+        proto.wire.put_varint(mut _pb_out, 3232)
         proto.put_int32(mut _pb_out, _pb_m.field__name4_)
     }
     if _pb_m.field0name5 != 0 {
-        proto.wire.put_tag(mut _pb_out, 405, Varint)
+        proto.wire.put_varint(mut _pb_out, 3240)
         proto.put_int32(mut _pb_out, _pb_m.field0name5)
     }
     if _pb_m.field_0_name6 != 0 {
-        proto.wire.put_tag(mut _pb_out, 406, Varint)
+        proto.wire.put_varint(mut _pb_out, 3248)
         proto.put_int32(mut _pb_out, _pb_m.field_0_name6)
     }
     if _pb_m.fieldName7 != 0 {
-        proto.wire.put_tag(mut _pb_out, 407, Varint)
+        proto.wire.put_varint(mut _pb_out, 3256)
         proto.put_int32(mut _pb_out, _pb_m.fieldName7)
     }
     if _pb_m.FieldName8 != 0 {
-        proto.wire.put_tag(mut _pb_out, 408, Varint)
+        proto.wire.put_varint(mut _pb_out, 3264)
         proto.put_int32(mut _pb_out, _pb_m.FieldName8)
     }
     if _pb_m.field_Name9 != 0 {
-        proto.wire.put_tag(mut _pb_out, 409, Varint)
+        proto.wire.put_varint(mut _pb_out, 3272)
         proto.put_int32(mut _pb_out, _pb_m.field_Name9)
     }
     if _pb_m.Field_Name10 != 0 {
-        proto.wire.put_tag(mut _pb_out, 410, Varint)
+        proto.wire.put_varint(mut _pb_out, 3280)
         proto.put_int32(mut _pb_out, _pb_m.Field_Name10)
     }
     if _pb_m.FIELD_NAME11 != 0 {
-        proto.wire.put_tag(mut _pb_out, 411, Varint)
+        proto.wire.put_varint(mut _pb_out, 3288)
         proto.put_int32(mut _pb_out, _pb_m.FIELD_NAME11)
     }
     if _pb_m.FIELD_name12 != 0 {
-        proto.wire.put_tag(mut _pb_out, 412, Varint)
+        proto.wire.put_varint(mut _pb_out, 3296)
         proto.put_int32(mut _pb_out, _pb_m.FIELD_name12)
     }
     if _pb_m.__field_name13 != 0 {
-        proto.wire.put_tag(mut _pb_out, 413, Varint)
+        proto.wire.put_varint(mut _pb_out, 3304)
         proto.put_int32(mut _pb_out, _pb_m.__field_name13)
     }
     if _pb_m.__Field_name14 != 0 {
-        proto.wire.put_tag(mut _pb_out, 414, Varint)
+        proto.wire.put_varint(mut _pb_out, 3312)
         proto.put_int32(mut _pb_out, _pb_m.__Field_name14)
     }
     if _pb_m.field__name15 != 0 {
-        proto.wire.put_tag(mut _pb_out, 415, Varint)
+        proto.wire.put_varint(mut _pb_out, 3320)
         proto.put_int32(mut _pb_out, _pb_m.field__name15)
     }
     if _pb_m.field__Name16 != 0 {
-        proto.wire.put_tag(mut _pb_out, 416, Varint)
+        proto.wire.put_varint(mut _pb_out, 3328)
         proto.put_int32(mut _pb_out, _pb_m.field__Name16)
     }
     if _pb_m.field_name17__ != 0 {
-        proto.wire.put_tag(mut _pb_out, 417, Varint)
+        proto.wire.put_varint(mut _pb_out, 3336)
         proto.put_int32(mut _pb_out, _pb_m.field_name17__)
     }
     if _pb_m.Field_name18__ != 0 {
-        proto.wire.put_tag(mut _pb_out, 418, Varint)
+        proto.wire.put_varint(mut _pb_out, 3344)
         proto.put_int32(mut _pb_out, _pb_m.Field_name18__)
     }
 }
@@ -1837,54 +1822,55 @@ pub fn test_all_types_proto3_merge(
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
-        let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?
+        let _pb_start = _pb_cursor
+        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
         match _pb_tag {
-            1 if _pb_kind == Varint => {
+            8 => {
                 _pb_m.optional_int32 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            2 if _pb_kind == Varint => {
+            16 => {
                 _pb_m.optional_int64 = proto.read_int64(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            3 if _pb_kind == Varint => {
+            24 => {
                 _pb_m.optional_uint32 = proto.read_uint32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            4 if _pb_kind == Varint => {
+            32 => {
                 _pb_m.optional_uint64 = proto.read_uint64(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            5 if _pb_kind == Varint => {
+            40 => {
                 _pb_m.optional_sint32 = proto.read_sint32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            6 if _pb_kind == Varint => {
+            48 => {
                 _pb_m.optional_sint64 = proto.read_sint64(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            7 if _pb_kind == I32 => {
+            61 => {
                 _pb_m.optional_fixed32 = proto.read_fixed32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            8 if _pb_kind == I64 => {
+            65 => {
                 _pb_m.optional_fixed64 = proto.read_fixed64(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            9 if _pb_kind == I32 => {
+            77 => {
                 _pb_m.optional_sfixed32 = proto.read_sfixed32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            10 if _pb_kind == I64 => {
+            81 => {
                 _pb_m.optional_sfixed64 = proto.read_sfixed64(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            11 if _pb_kind == I32 => {
+            93 => {
                 _pb_m.optional_float = proto.read_float(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            12 if _pb_kind == I64 => {
+            97 => {
                 _pb_m.optional_double = proto.read_double(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            13 if _pb_kind == Varint => {
+            104 => {
                 _pb_m.optional_bool = proto.read_bool(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            14 if _pb_kind == Len => {
+            114 => {
                 _pb_m.optional_string = proto.read_string(_pb_b, mut _pb_cursor, _pb_end, 14)?
             },
-            15 if _pb_kind == Len => {
+            122 => {
                 _pb_m.optional_bytes = proto.read_bytes(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            18 if _pb_kind == Len => {
+            146 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_nested_message {
@@ -1908,7 +1894,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            19 if _pb_kind == Len => {
+            154 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_foreign_message {
@@ -1927,31 +1913,31 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            21 if _pb_kind == Varint => {
+            168 => {
                 _pb_m
                     .optional_nested_enum = test_all_types_proto3_nested_enum_from_number(
                     proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?,
                 )
             },
-            22 if _pb_kind == Varint => {
+            176 => {
                 _pb_m
                     .optional_foreign_enum = foreign_enum_from_number(
                     proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?,
                 )
             },
-            23 if _pb_kind == Varint => {
+            184 => {
                 _pb_m
                     .optional_aliased_enum = test_all_types_proto3_aliased_enum_from_number(
                     proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?,
                 )
             },
-            24 if _pb_kind == Len => {
+            194 => {
                 _pb_m.optional_string_piece = proto.read_string(_pb_b, mut _pb_cursor, _pb_end, 24)?
             },
-            25 if _pb_kind == Len => {
+            202 => {
                 _pb_m.optional_cord = proto.read_string(_pb_b, mut _pb_cursor, _pb_end, 25)?
             },
-            27 if _pb_kind == Len => {
+            218 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.recursive_message {
@@ -1970,15 +1956,15 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            31 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            248 | 250 => {
+                if _pb_tag == 250 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.repeated_int32,
-                            proto.read_int32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_int32(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.repeated_int32,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.repeated_int32,
@@ -1986,15 +1972,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            32 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            256 | 258 => {
+                if _pb_tag == 258 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.repeated_int64,
-                            proto.read_int64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_int64(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.repeated_int64,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.repeated_int64,
@@ -2002,15 +1988,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            33 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            264 | 266 => {
+                if _pb_tag == 266 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.repeated_uint32,
-                            proto.read_uint32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_uint32(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.repeated_uint32,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.repeated_uint32,
@@ -2018,15 +2004,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            34 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            272 | 274 => {
+                if _pb_tag == 274 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.repeated_uint64,
-                            proto.read_uint64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_uint64(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.repeated_uint64,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.repeated_uint64,
@@ -2034,15 +2020,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            35 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            280 | 282 => {
+                if _pb_tag == 282 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.repeated_sint32,
-                            proto.read_sint32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_sint32(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.repeated_sint32,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.repeated_sint32,
@@ -2050,15 +2036,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            36 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            288 | 290 => {
+                if _pb_tag == 290 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.repeated_sint64,
-                            proto.read_sint64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_sint64(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.repeated_sint64,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.repeated_sint64,
@@ -2066,15 +2052,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            37 if _pb_kind == I32 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            301 | 298 => {
+                if _pb_tag == 298 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.repeated_fixed32,
-                            proto.read_fixed32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_fixed32(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.repeated_fixed32,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.repeated_fixed32,
@@ -2082,15 +2068,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            38 if _pb_kind == I64 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            305 | 306 => {
+                if _pb_tag == 306 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.repeated_fixed64,
-                            proto.read_fixed64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_fixed64(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.repeated_fixed64,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.repeated_fixed64,
@@ -2098,15 +2084,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            39 if _pb_kind == I32 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            317 | 314 => {
+                if _pb_tag == 314 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.repeated_sfixed32,
-                            proto.read_sfixed32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_sfixed32(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.repeated_sfixed32,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.repeated_sfixed32,
@@ -2114,15 +2100,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            40 if _pb_kind == I64 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            321 | 322 => {
+                if _pb_tag == 322 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.repeated_sfixed64,
-                            proto.read_sfixed64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_sfixed64(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.repeated_sfixed64,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.repeated_sfixed64,
@@ -2130,15 +2116,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            41 if _pb_kind == I32 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            333 | 330 => {
+                if _pb_tag == 330 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.repeated_float,
-                            proto.read_float(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_float(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.repeated_float,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.repeated_float,
@@ -2146,15 +2132,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            42 if _pb_kind == I64 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            337 | 338 => {
+                if _pb_tag == 338 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.repeated_double,
-                            proto.read_double(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_double(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.repeated_double,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.repeated_double,
@@ -2162,15 +2148,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            43 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            344 | 346 => {
+                if _pb_tag == 346 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.repeated_bool,
-                            proto.read_bool(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_bool(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.repeated_bool,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.repeated_bool,
@@ -2178,19 +2164,19 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            44 if _pb_kind == Len => {
+            354 => {
                 list.push(
                     mut _pb_m.repeated_string,
                     proto.read_string(_pb_b, mut _pb_cursor, _pb_end, 44)?,
                 )
             },
-            45 if _pb_kind == Len => {
+            362 => {
                 list.push(
                     mut _pb_m.repeated_bytes,
                     proto.read_bytes(_pb_b, mut _pb_cursor, _pb_end)?,
                 )
             },
-            48 if _pb_kind == Len => {
+            386 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -2204,7 +2190,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            49 if _pb_kind == Len => {
+            394 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -2213,17 +2199,18 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            51 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            408 | 410 => {
+                if _pb_tag == 410 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.repeated_nested_enum,
-                            test_all_types_proto3_nested_enum_from_number(
-                                proto.read_int32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                            ),
-                        )
-                    }
+                    proto.wire.read_packed_varint(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.repeated_nested_enum,
+                        fn(raw: u64) -> TestAllTypesProto3NestedEnum {
+                            test_all_types_proto3_nested_enum_from_number(int.truncate(raw))
+                        },
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.repeated_nested_enum,
@@ -2233,17 +2220,18 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            52 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            416 | 418 => {
+                if _pb_tag == 418 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.repeated_foreign_enum,
-                            foreign_enum_from_number(
-                                proto.read_int32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                            ),
-                        )
-                    }
+                    proto.wire.read_packed_varint(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.repeated_foreign_enum,
+                        fn(raw: u64) -> ForeignEnum {
+                            foreign_enum_from_number(int.truncate(raw))
+                        },
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.repeated_foreign_enum,
@@ -2251,27 +2239,27 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            54 if _pb_kind == Len => {
+            434 => {
                 list.push(
                     mut _pb_m.repeated_string_piece,
                     proto.read_string(_pb_b, mut _pb_cursor, _pb_end, 54)?,
                 )
             },
-            55 if _pb_kind == Len => {
+            442 => {
                 list.push(
                     mut _pb_m.repeated_cord,
                     proto.read_string(_pb_b, mut _pb_cursor, _pb_end, 55)?,
                 )
             },
-            75 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            600 | 602 => {
+                if _pb_tag == 602 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.packed_int32,
-                            proto.read_int32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_int32(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.packed_int32,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.packed_int32,
@@ -2279,15 +2267,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            76 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            608 | 610 => {
+                if _pb_tag == 610 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.packed_int64,
-                            proto.read_int64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_int64(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.packed_int64,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.packed_int64,
@@ -2295,15 +2283,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            77 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            616 | 618 => {
+                if _pb_tag == 618 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.packed_uint32,
-                            proto.read_uint32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_uint32(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.packed_uint32,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.packed_uint32,
@@ -2311,15 +2299,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            78 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            624 | 626 => {
+                if _pb_tag == 626 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.packed_uint64,
-                            proto.read_uint64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_uint64(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.packed_uint64,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.packed_uint64,
@@ -2327,15 +2315,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            79 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            632 | 634 => {
+                if _pb_tag == 634 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.packed_sint32,
-                            proto.read_sint32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_sint32(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.packed_sint32,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.packed_sint32,
@@ -2343,15 +2331,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            80 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            640 | 642 => {
+                if _pb_tag == 642 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.packed_sint64,
-                            proto.read_sint64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_sint64(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.packed_sint64,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.packed_sint64,
@@ -2359,15 +2347,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            81 if _pb_kind == I32 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            653 | 650 => {
+                if _pb_tag == 650 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.packed_fixed32,
-                            proto.read_fixed32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_fixed32(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.packed_fixed32,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.packed_fixed32,
@@ -2375,15 +2363,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            82 if _pb_kind == I64 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            657 | 658 => {
+                if _pb_tag == 658 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.packed_fixed64,
-                            proto.read_fixed64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_fixed64(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.packed_fixed64,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.packed_fixed64,
@@ -2391,15 +2379,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            83 if _pb_kind == I32 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            669 | 666 => {
+                if _pb_tag == 666 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.packed_sfixed32,
-                            proto.read_sfixed32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_sfixed32(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.packed_sfixed32,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.packed_sfixed32,
@@ -2407,15 +2395,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            84 if _pb_kind == I64 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            673 | 674 => {
+                if _pb_tag == 674 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.packed_sfixed64,
-                            proto.read_sfixed64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_sfixed64(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.packed_sfixed64,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.packed_sfixed64,
@@ -2423,15 +2411,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            85 if _pb_kind == I32 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            685 | 682 => {
+                if _pb_tag == 682 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.packed_float,
-                            proto.read_float(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_float(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.packed_float,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.packed_float,
@@ -2439,15 +2427,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            86 if _pb_kind == I64 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            689 | 690 => {
+                if _pb_tag == 690 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.packed_double,
-                            proto.read_double(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_double(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.packed_double,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.packed_double,
@@ -2455,15 +2443,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            87 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            696 | 698 => {
+                if _pb_tag == 698 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.packed_bool,
-                            proto.read_bool(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_bool(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.packed_bool,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.packed_bool,
@@ -2471,17 +2459,18 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            88 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            704 | 706 => {
+                if _pb_tag == 706 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.packed_nested_enum,
-                            test_all_types_proto3_nested_enum_from_number(
-                                proto.read_int32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                            ),
-                        )
-                    }
+                    proto.wire.read_packed_varint(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.packed_nested_enum,
+                        fn(raw: u64) -> TestAllTypesProto3NestedEnum {
+                            test_all_types_proto3_nested_enum_from_number(int.truncate(raw))
+                        },
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.packed_nested_enum,
@@ -2491,15 +2480,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            89 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            712 | 714 => {
+                if _pb_tag == 714 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.unpacked_int32,
-                            proto.read_int32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_int32(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.unpacked_int32,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.unpacked_int32,
@@ -2507,15 +2496,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            90 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            720 | 722 => {
+                if _pb_tag == 722 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.unpacked_int64,
-                            proto.read_int64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_int64(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.unpacked_int64,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.unpacked_int64,
@@ -2523,15 +2512,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            91 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            728 | 730 => {
+                if _pb_tag == 730 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.unpacked_uint32,
-                            proto.read_uint32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_uint32(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.unpacked_uint32,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.unpacked_uint32,
@@ -2539,15 +2528,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            92 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            736 | 738 => {
+                if _pb_tag == 738 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.unpacked_uint64,
-                            proto.read_uint64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_uint64(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.unpacked_uint64,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.unpacked_uint64,
@@ -2555,15 +2544,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            93 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            744 | 746 => {
+                if _pb_tag == 746 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.unpacked_sint32,
-                            proto.read_sint32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_sint32(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.unpacked_sint32,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.unpacked_sint32,
@@ -2571,15 +2560,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            94 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            752 | 754 => {
+                if _pb_tag == 754 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.unpacked_sint64,
-                            proto.read_sint64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_sint64(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.unpacked_sint64,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.unpacked_sint64,
@@ -2587,15 +2576,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            95 if _pb_kind == I32 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            765 | 762 => {
+                if _pb_tag == 762 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.unpacked_fixed32,
-                            proto.read_fixed32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_fixed32(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.unpacked_fixed32,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.unpacked_fixed32,
@@ -2603,15 +2592,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            96 if _pb_kind == I64 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            769 | 770 => {
+                if _pb_tag == 770 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.unpacked_fixed64,
-                            proto.read_fixed64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_fixed64(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.unpacked_fixed64,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.unpacked_fixed64,
@@ -2619,15 +2608,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            97 if _pb_kind == I32 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            781 | 778 => {
+                if _pb_tag == 778 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.unpacked_sfixed32,
-                            proto.read_sfixed32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_sfixed32(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.unpacked_sfixed32,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.unpacked_sfixed32,
@@ -2635,15 +2624,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            98 if _pb_kind == I64 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            785 | 786 => {
+                if _pb_tag == 786 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.unpacked_sfixed64,
-                            proto.read_sfixed64(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_sfixed64(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.unpacked_sfixed64,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.unpacked_sfixed64,
@@ -2651,15 +2640,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            99 if _pb_kind == I32 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            797 | 794 => {
+                if _pb_tag == 794 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.unpacked_float,
-                            proto.read_float(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_float(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.unpacked_float,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.unpacked_float,
@@ -2667,15 +2656,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            100 if _pb_kind == I64 || _pb_kind == Len => {
-                if _pb_kind == Len {
+            801 | 802 => {
+                if _pb_tag == 802 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.unpacked_double,
-                            proto.read_double(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_double(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.unpacked_double,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.unpacked_double,
@@ -2683,15 +2672,15 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            101 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            808 | 810 => {
+                if _pb_tag == 810 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.unpacked_bool,
-                            proto.read_bool(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                        )
-                    }
+                    proto.read_packed_bool(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.unpacked_bool,
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.unpacked_bool,
@@ -2699,17 +2688,18 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            102 if _pb_kind == Varint || _pb_kind == Len => {
-                if _pb_kind == Len {
+            816 | 818 => {
+                if _pb_tag == 818 {
                     let _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
-                    while _pb_cursor < _pb_packed_end {
-                        list.push(
-                            mut _pb_m.unpacked_nested_enum,
-                            test_all_types_proto3_nested_enum_from_number(
-                                proto.read_int32(_pb_b, mut _pb_cursor, _pb_packed_end)?,
-                            ),
-                        )
-                    }
+                    proto.wire.read_packed_varint(
+                        _pb_b,
+                        mut _pb_cursor,
+                        _pb_packed_end,
+                        mut _pb_m.unpacked_nested_enum,
+                        fn(raw: u64) -> TestAllTypesProto3NestedEnum {
+                            test_all_types_proto3_nested_enum_from_number(int.truncate(raw))
+                        },
+                    )?
                 } else {
                     list.push(
                         mut _pb_m.unpacked_nested_enum,
@@ -2719,248 +2709,284 @@ pub fn test_all_types_proto3_merge(
                     )
                 }
             },
-            56 if _pb_kind == Len => {
+            450 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: i32 = 0i32
                 let mut _pb_entry_value: i32 = 0i32
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == Varint => {
+                        8 => {
                             _pb_entry_key = proto.read_int32(_pb_b, mut _pb_cursor, _pb_entry_end)?
                         },
-                        2 if _pb_entry_kind == Varint => {
+                        16 => {
                             _pb_entry_value = proto.read_int32(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(mut _pb_m.map_int32_int32, (take _pb_entry_key, take _pb_entry_value))
             },
-            57 if _pb_kind == Len => {
+            458 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: i64 = 0i64
                 let mut _pb_entry_value: i64 = 0i64
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == Varint => {
+                        8 => {
                             _pb_entry_key = proto.read_int64(_pb_b, mut _pb_cursor, _pb_entry_end)?
                         },
-                        2 if _pb_entry_kind == Varint => {
+                        16 => {
                             _pb_entry_value = proto.read_int64(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(mut _pb_m.map_int64_int64, (take _pb_entry_key, take _pb_entry_value))
             },
-            58 if _pb_kind == Len => {
+            466 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: u32 = 0u32
                 let mut _pb_entry_value: u32 = 0u32
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == Varint => {
+                        8 => {
                             _pb_entry_key = proto.read_uint32(_pb_b, mut _pb_cursor, _pb_entry_end)?
                         },
-                        2 if _pb_entry_kind == Varint => {
+                        16 => {
                             _pb_entry_value = proto.read_uint32(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(mut _pb_m.map_uint32_uint32, (take _pb_entry_key, take _pb_entry_value))
             },
-            59 if _pb_kind == Len => {
+            474 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: u64 = 0u64
                 let mut _pb_entry_value: u64 = 0u64
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == Varint => {
+                        8 => {
                             _pb_entry_key = proto.read_uint64(_pb_b, mut _pb_cursor, _pb_entry_end)?
                         },
-                        2 if _pb_entry_kind == Varint => {
+                        16 => {
                             _pb_entry_value = proto.read_uint64(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(mut _pb_m.map_uint64_uint64, (take _pb_entry_key, take _pb_entry_value))
             },
-            60 if _pb_kind == Len => {
+            482 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: i32 = 0i32
                 let mut _pb_entry_value: i32 = 0i32
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == Varint => {
+                        8 => {
                             _pb_entry_key = proto.read_sint32(_pb_b, mut _pb_cursor, _pb_entry_end)?
                         },
-                        2 if _pb_entry_kind == Varint => {
+                        16 => {
                             _pb_entry_value = proto.read_sint32(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(mut _pb_m.map_sint32_sint32, (take _pb_entry_key, take _pb_entry_value))
             },
-            61 if _pb_kind == Len => {
+            490 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: i64 = 0i64
                 let mut _pb_entry_value: i64 = 0i64
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == Varint => {
+                        8 => {
                             _pb_entry_key = proto.read_sint64(_pb_b, mut _pb_cursor, _pb_entry_end)?
                         },
-                        2 if _pb_entry_kind == Varint => {
+                        16 => {
                             _pb_entry_value = proto.read_sint64(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(mut _pb_m.map_sint64_sint64, (take _pb_entry_key, take _pb_entry_value))
             },
-            62 if _pb_kind == Len => {
+            498 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: u32 = 0u32
                 let mut _pb_entry_value: u32 = 0u32
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == I32 => {
+                        13 => {
                             _pb_entry_key = proto.read_fixed32(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        2 if _pb_entry_kind == I32 => {
+                        21 => {
                             _pb_entry_value = proto.read_fixed32(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(mut _pb_m.map_fixed32_fixed32, (take _pb_entry_key, take _pb_entry_value))
             },
-            63 if _pb_kind == Len => {
+            506 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: u64 = 0u64
                 let mut _pb_entry_value: u64 = 0u64
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == I64 => {
+                        9 => {
                             _pb_entry_key = proto.read_fixed64(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        2 if _pb_entry_kind == I64 => {
+                        17 => {
                             _pb_entry_value = proto.read_fixed64(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(mut _pb_m.map_fixed64_fixed64, (take _pb_entry_key, take _pb_entry_value))
             },
-            64 if _pb_kind == Len => {
+            514 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: i32 = 0i32
                 let mut _pb_entry_value: i32 = 0i32
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == I32 => {
+                        13 => {
                             _pb_entry_key = proto.read_sfixed32(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        2 if _pb_entry_kind == I32 => {
+                        21 => {
                             _pb_entry_value = proto.read_sfixed32(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(
@@ -2968,32 +2994,36 @@ pub fn test_all_types_proto3_merge(
                     (take _pb_entry_key, take _pb_entry_value),
                 )
             },
-            65 if _pb_kind == Len => {
+            522 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: i64 = 0i64
                 let mut _pb_entry_value: i64 = 0i64
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == I64 => {
+                        9 => {
                             _pb_entry_key = proto.read_sfixed64(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        2 if _pb_entry_kind == I64 => {
+                        17 => {
                             _pb_entry_value = proto.read_sfixed64(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(
@@ -3001,92 +3031,102 @@ pub fn test_all_types_proto3_merge(
                     (take _pb_entry_key, take _pb_entry_value),
                 )
             },
-            66 if _pb_kind == Len => {
+            530 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: i32 = 0i32
                 let mut _pb_entry_value: f32 = 0.0f32
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == Varint => {
+                        8 => {
                             _pb_entry_key = proto.read_int32(_pb_b, mut _pb_cursor, _pb_entry_end)?
                         },
-                        2 if _pb_entry_kind == I32 => {
+                        21 => {
                             _pb_entry_value = proto.read_float(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(mut _pb_m.map_int32_float, (take _pb_entry_key, take _pb_entry_value))
             },
-            67 if _pb_kind == Len => {
+            538 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: i32 = 0i32
                 let mut _pb_entry_value: f64 = 0.0f64
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == Varint => {
+                        8 => {
                             _pb_entry_key = proto.read_int32(_pb_b, mut _pb_cursor, _pb_entry_end)?
                         },
-                        2 if _pb_entry_kind == I64 => {
+                        17 => {
                             _pb_entry_value = proto.read_double(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(mut _pb_m.map_int32_double, (take _pb_entry_key, take _pb_entry_value))
             },
-            68 if _pb_kind == Len => {
+            546 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: bool = false
                 let mut _pb_entry_value: bool = false
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == Varint => {
+                        8 => {
                             _pb_entry_key = proto.read_bool(_pb_b, mut _pb_cursor, _pb_entry_end)?
                         },
-                        2 if _pb_entry_kind == Varint => {
+                        16 => {
                             _pb_entry_value = proto.read_bool(_pb_b, mut _pb_cursor, _pb_entry_end)?
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(mut _pb_m.map_bool_bool, (take _pb_entry_key, take _pb_entry_value))
             },
-            69 if _pb_kind == Len => {
+            554 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: String = ""
                 let mut _pb_entry_value: String = ""
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == Len => {
+                        10 => {
                             _pb_entry_key = proto.read_string(
                                 _pb_b,
                                 mut _pb_cursor,
@@ -3094,7 +3134,7 @@ pub fn test_all_types_proto3_merge(
                                 1,
                             )?
                         },
-                        2 if _pb_entry_kind == Len => {
+                        18 => {
                             _pb_entry_value = proto.read_string(
                                 _pb_b,
                                 mut _pb_cursor,
@@ -3102,23 +3142,27 @@ pub fn test_all_types_proto3_merge(
                                 2,
                             )?
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(mut _pb_m.map_string_string, (take _pb_entry_key, take _pb_entry_value))
             },
-            70 if _pb_kind == Len => {
+            562 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: String = ""
                 let mut _pb_entry_value: Bytes = b""
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == Len => {
+                        10 => {
                             _pb_entry_key = proto.read_string(
                                 _pb_b,
                                 mut _pb_cursor,
@@ -3126,30 +3170,34 @@ pub fn test_all_types_proto3_merge(
                                 1,
                             )?
                         },
-                        2 if _pb_entry_kind == Len => {
+                        18 => {
                             _pb_entry_value = proto.read_bytes(
                                 _pb_b,
                                 mut _pb_cursor,
                                 _pb_entry_end,
                             )?
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(mut _pb_m.map_string_bytes, (take _pb_entry_key, take _pb_entry_value))
             },
-            71 if _pb_kind == Len => {
+            570 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: String = ""
                 let mut _pb_entry_value: TestAllTypesProto3NestedMessage = test_all_types_proto3_nested_message()
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == Len => {
+                        10 => {
                             _pb_entry_key = proto.read_string(
                                 _pb_b,
                                 mut _pb_cursor,
@@ -3157,7 +3205,7 @@ pub fn test_all_types_proto3_merge(
                                 1,
                             )?
                         },
-                        2 if _pb_entry_kind == Len => {
+                        18 => {
                             {
                                 let _pb_stop = proto.wire.length_end(
                                     _pb_b,
@@ -3175,7 +3223,13 @@ pub fn test_all_types_proto3_merge(
                                 _pb_cursor = _pb_stop
                             }
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(
@@ -3183,18 +3237,16 @@ pub fn test_all_types_proto3_merge(
                     (take _pb_entry_key, take _pb_entry_value),
                 )
             },
-            72 if _pb_kind == Len => {
+            578 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: String = ""
                 let mut _pb_entry_value: ForeignMessage = foreign_message()
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == Len => {
+                        10 => {
                             _pb_entry_key = proto.read_string(
                                 _pb_b,
                                 mut _pb_cursor,
@@ -3202,7 +3254,7 @@ pub fn test_all_types_proto3_merge(
                                 1,
                             )?
                         },
-                        2 if _pb_entry_kind == Len => {
+                        18 => {
                             {
                                 let _pb_stop = proto.wire.length_end(
                                     _pb_b,
@@ -3220,7 +3272,13 @@ pub fn test_all_types_proto3_merge(
                                 _pb_cursor = _pb_stop
                             }
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(
@@ -3228,7 +3286,7 @@ pub fn test_all_types_proto3_merge(
                     (take _pb_entry_key, take _pb_entry_value),
                 )
             },
-            73 if _pb_kind == Len => {
+            586 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: String = ""
@@ -3236,12 +3294,10 @@ pub fn test_all_types_proto3_merge(
                     0,
                 )
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == Len => {
+                        10 => {
                             _pb_entry_key = proto.read_string(
                                 _pb_b,
                                 mut _pb_cursor,
@@ -3249,12 +3305,18 @@ pub fn test_all_types_proto3_merge(
                                 1,
                             )?
                         },
-                        2 if _pb_entry_kind == Varint => {
+                        16 => {
                             _pb_entry_value = test_all_types_proto3_nested_enum_from_number(
                                 proto.read_int32(_pb_b, mut _pb_cursor, _pb_entry_end)?,
                             )
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(
@@ -3262,18 +3324,16 @@ pub fn test_all_types_proto3_merge(
                     (take _pb_entry_key, take _pb_entry_value),
                 )
             },
-            74 if _pb_kind == Len => {
+            594 => {
                 let _pb_entry_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_entry_limit = proto.descend(_pb_limits, _pb_cursor)?
                 let mut _pb_entry_key: String = ""
                 let mut _pb_entry_value: ForeignEnum = foreign_enum_from_number(0)
                 while _pb_cursor < _pb_entry_end {
-                    let (
-                        _pb_entry_tag,
-                        _pb_entry_kind,
-                    ) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?
+                    let _pb_entry_start = _pb_cursor
+                    let _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?
                     match _pb_entry_tag {
-                        1 if _pb_entry_kind == Len => {
+                        10 => {
                             _pb_entry_key = proto.read_string(
                                 _pb_b,
                                 mut _pb_cursor,
@@ -3281,12 +3341,18 @@ pub fn test_all_types_proto3_merge(
                                 1,
                             )?
                         },
-                        2 if _pb_entry_kind == Varint => {
+                        16 => {
                             _pb_entry_value = foreign_enum_from_number(
                                 proto.read_int32(_pb_b, mut _pb_cursor, _pb_entry_end)?,
                             )
                         },
-                        _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,
+                        _ => proto.wire.skip_key(
+                            _pb_b,
+                            _pb_entry_start,
+                            mut _pb_cursor,
+                            _pb_entry_end,
+                            _pb_entry_tag,
+                        )?,
                     }
                 }
                 list.push(
@@ -3294,13 +3360,13 @@ pub fn test_all_types_proto3_merge(
                     (take _pb_entry_key, take _pb_entry_value),
                 )
             },
-            111 if _pb_kind == Varint => {
+            888 => {
                 _pb_m
                     .oneof_field = Some(OneofUint32(
                     proto.read_uint32(_pb_b, mut _pb_cursor, _pb_end)?,
                 ))
             },
-            112 if _pb_kind == Len => {
+            898 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(OneofNestedMessage(mut _pb_nested)) = _pb_m.oneof_field {
@@ -3324,53 +3390,53 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            113 if _pb_kind == Len => {
+            906 => {
                 _pb_m
                     .oneof_field = Some(OneofString(
                     proto.read_string(_pb_b, mut _pb_cursor, _pb_end, 113)?,
                 ))
             },
-            114 if _pb_kind == Len => {
+            914 => {
                 _pb_m
                     .oneof_field = Some(OneofBytes(
                     proto.read_bytes(_pb_b, mut _pb_cursor, _pb_end)?,
                 ))
             },
-            115 if _pb_kind == Varint => {
+            920 => {
                 _pb_m
                     .oneof_field = Some(OneofBool(proto.read_bool(_pb_b, mut _pb_cursor, _pb_end)?))
             },
-            116 if _pb_kind == Varint => {
+            928 => {
                 _pb_m
                     .oneof_field = Some(OneofUint64(
                     proto.read_uint64(_pb_b, mut _pb_cursor, _pb_end)?,
                 ))
             },
-            117 if _pb_kind == I32 => {
+            941 => {
                 _pb_m
                     .oneof_field = Some(OneofFloat(
                     proto.read_float(_pb_b, mut _pb_cursor, _pb_end)?,
                 ))
             },
-            118 if _pb_kind == I64 => {
+            945 => {
                 _pb_m
                     .oneof_field = Some(OneofDouble(
                     proto.read_double(_pb_b, mut _pb_cursor, _pb_end)?,
                 ))
             },
-            119 if _pb_kind == Varint => {
+            952 => {
                 _pb_m
                     .oneof_field = Some(OneofEnum(test_all_types_proto3_nested_enum_from_number(
                     proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?,
                 )))
             },
-            120 if _pb_kind == Varint => {
+            960 => {
                 _pb_m
                     .oneof_field = Some(OneofNullValue(google_protobuf.null_value_from_number(
                     proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?,
                 )))
             },
-            201 if _pb_kind == Len => {
+            1610 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_bool_wrapper {
@@ -3394,7 +3460,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            202 if _pb_kind == Len => {
+            1618 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_int32_wrapper {
@@ -3418,7 +3484,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            203 if _pb_kind == Len => {
+            1626 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_int64_wrapper {
@@ -3442,7 +3508,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            204 if _pb_kind == Len => {
+            1634 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_uint32_wrapper {
@@ -3466,7 +3532,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            205 if _pb_kind == Len => {
+            1642 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_uint64_wrapper {
@@ -3490,7 +3556,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            206 if _pb_kind == Len => {
+            1650 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_float_wrapper {
@@ -3514,7 +3580,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            207 if _pb_kind == Len => {
+            1658 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_double_wrapper {
@@ -3538,7 +3604,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            208 if _pb_kind == Len => {
+            1666 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_string_wrapper {
@@ -3562,7 +3628,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            209 if _pb_kind == Len => {
+            1674 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_bytes_wrapper {
@@ -3586,7 +3652,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            211 if _pb_kind == Len => {
+            1690 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3600,7 +3666,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            212 if _pb_kind == Len => {
+            1698 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3614,7 +3680,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            213 if _pb_kind == Len => {
+            1706 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3628,7 +3694,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            214 if _pb_kind == Len => {
+            1714 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3642,7 +3708,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            215 if _pb_kind == Len => {
+            1722 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3656,7 +3722,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            216 if _pb_kind == Len => {
+            1730 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3670,7 +3736,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            217 if _pb_kind == Len => {
+            1738 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3684,7 +3750,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            218 if _pb_kind == Len => {
+            1746 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3698,7 +3764,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            219 if _pb_kind == Len => {
+            1754 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3712,7 +3778,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            301 if _pb_kind == Len => {
+            2410 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_duration {
@@ -3736,7 +3802,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            302 if _pb_kind == Len => {
+            2418 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_timestamp {
@@ -3760,7 +3826,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            303 if _pb_kind == Len => {
+            2426 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_field_mask {
@@ -3784,7 +3850,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            304 if _pb_kind == Len => {
+            2434 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_struct {
@@ -3808,7 +3874,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            305 if _pb_kind == Len => {
+            2442 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_any {
@@ -3827,7 +3893,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            306 if _pb_kind == Len => {
+            2450 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_value {
@@ -3846,13 +3912,13 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            307 if _pb_kind == Varint => {
+            2456 => {
                 _pb_m
                     .optional_null_value = google_protobuf.null_value_from_number(
                     proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?,
                 )
             },
-            308 if _pb_kind == Len => {
+            2466 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.optional_empty {
@@ -3871,7 +3937,7 @@ pub fn test_all_types_proto3_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            311 if _pb_kind == Len => {
+            2490 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3880,7 +3946,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            312 if _pb_kind == Len => {
+            2498 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3889,7 +3955,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            313 if _pb_kind == Len => {
+            2506 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3903,7 +3969,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            324 if _pb_kind == Len => {
+            2594 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3912,7 +3978,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            315 if _pb_kind == Len => {
+            2522 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3921,7 +3987,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            316 if _pb_kind == Len => {
+            2530 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3930,7 +3996,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            317 if _pb_kind == Len => {
+            2538 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3944,7 +4010,7 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            318 if _pb_kind == Len => {
+            2546 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 list.push(
@@ -3953,61 +4019,61 @@ pub fn test_all_types_proto3_merge(
                 )
                 _pb_cursor = _pb_stop
             },
-            401 if _pb_kind == Varint => {
+            3208 => {
                 _pb_m.fieldname1 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            402 if _pb_kind == Varint => {
+            3216 => {
                 _pb_m.field_name2 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            403 if _pb_kind == Varint => {
+            3224 => {
                 _pb_m._field_name3 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            404 if _pb_kind == Varint => {
+            3232 => {
                 _pb_m.field__name4_ = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            405 if _pb_kind == Varint => {
+            3240 => {
                 _pb_m.field0name5 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            406 if _pb_kind == Varint => {
+            3248 => {
                 _pb_m.field_0_name6 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            407 if _pb_kind == Varint => {
+            3256 => {
                 _pb_m.fieldName7 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            408 if _pb_kind == Varint => {
+            3264 => {
                 _pb_m.FieldName8 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            409 if _pb_kind == Varint => {
+            3272 => {
                 _pb_m.field_Name9 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            410 if _pb_kind == Varint => {
+            3280 => {
                 _pb_m.Field_Name10 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            411 if _pb_kind == Varint => {
+            3288 => {
                 _pb_m.FIELD_NAME11 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            412 if _pb_kind == Varint => {
+            3296 => {
                 _pb_m.FIELD_name12 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            413 if _pb_kind == Varint => {
+            3304 => {
                 _pb_m.__field_name13 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            414 if _pb_kind == Varint => {
+            3312 => {
                 _pb_m.__Field_name14 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            415 if _pb_kind == Varint => {
+            3320 => {
                 _pb_m.field__name15 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            416 if _pb_kind == Varint => {
+            3328 => {
                 _pb_m.field__Name16 = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            417 if _pb_kind == Varint => {
+            3336 => {
                 _pb_m.field_name17__ = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            418 if _pb_kind == Varint => {
+            3344 => {
                 _pb_m.Field_name18__ = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,
+            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
         }
     }
     Ok(())
@@ -4038,12 +4104,13 @@ pub fn test_all_types_proto3_nested_message_encode(
     mut _pb_out: Bytes,
 ) {
     if _pb_m.a != 0 {
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_int32(mut _pb_out, _pb_m.a)
     }
     if let Some(_pb_v) = _pb_m.corecursive {
-        proto.put_length(mut _pb_out, 2, test_all_types_proto3_size(_pb_v))
+        let _pb_start = proto.open_field(mut _pb_out, 18)
         test_all_types_proto3_encode(_pb_v, mut _pb_out)
+        proto.close_field(mut _pb_out, _pb_start)
     }
 }
 
@@ -4074,12 +4141,13 @@ pub fn test_all_types_proto3_nested_message_merge(
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
-        let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?
+        let _pb_start = _pb_cursor
+        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
         match _pb_tag {
-            1 if _pb_kind == Varint => {
+            8 => {
                 _pb_m.a = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            2 if _pb_kind == Len => {
+            18 => {
                 let _pb_stop = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?
                 let _pb_child_limit = proto.descend(_pb_limits, _pb_cursor)?
                 if let Some(mut _pb_nested) = _pb_m.corecursive {
@@ -4098,7 +4166,7 @@ pub fn test_all_types_proto3_nested_message_merge(
                 }
                 _pb_cursor = _pb_stop
             },
-            _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,
+            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
         }
     }
     Ok(())
@@ -4122,7 +4190,7 @@ pub fn foreign_message_size(_pb_m: ForeignMessage) -> u64 {
 
 pub fn foreign_message_encode(_pb_m: ForeignMessage, mut _pb_out: Bytes) {
     if _pb_m.c != 0 {
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_int32(mut _pb_out, _pb_m.c)
     }
 }
@@ -4148,12 +4216,13 @@ pub fn foreign_message_merge(
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
-        let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?
+        let _pb_start = _pb_cursor
+        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
         match _pb_tag {
-            1 if _pb_kind == Varint => {
+            8 => {
                 _pb_m.c = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,
+            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
         }
     }
     Ok(())
@@ -4193,9 +4262,10 @@ pub fn null_hypothesis_proto3_merge(
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
-        let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?
+        let _pb_start = _pb_cursor
+        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
         match _pb_tag {
-            _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,
+            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
         }
     }
     Ok(())
@@ -4235,9 +4305,10 @@ pub fn enum_only_proto3_merge(
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
-        let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?
+        let _pb_start = _pb_cursor
+        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
         match _pb_tag {
-            _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,
+            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
         }
     }
     Ok(())

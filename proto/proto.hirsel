@@ -56,6 +56,42 @@ pub fn put_length(mut out: Bytes, field: u32, n: u64) {
     wire.put_varint(mut out, n)
 }
 
+/// Starts a length-delimited field whose tag is `key`, and returns where its body begins.
+pub fn open_field(mut out: Bytes, key: u64) -> u64 {
+    wire.put_varint(mut out, key)
+    list.push(mut out, 0)
+    list.len(out)
+}
+
+/// Writes the length of the field body that `open_field` began at `start`.
+pub fn close_field(mut out: Bytes, start: u64) {
+    let n = list.len(out) - start
+    if n < 128 {
+        out[start - 1] = int.truncate(n)
+    } else {
+        widen_length(mut out, start, n)
+    }
+}
+
+fn widen_length(mut out: Bytes, start: u64, n: u64) {
+    let extra = wire.varint_len(n) - 1
+    for _ in 0 .. extra {
+        list.push(mut out, 0)
+    }
+    list.copy_within(mut out, start, start + extra, n)
+    let mut left = n
+    for i in start - 1 .. start + extra {
+        out[i] = int.truncate(
+            if left < 128 {
+                left
+            } else {
+                left & 127 | 128
+            },
+        )
+        left = left >> 7
+    }
+}
+
 pub fn write_bytes(mut out: Bytes, field: u32, payload: Bytes) {
     put_length(mut out, field, list.len(payload))
     list.append(mut out, payload)

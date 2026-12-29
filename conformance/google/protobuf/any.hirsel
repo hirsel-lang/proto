@@ -51,15 +51,16 @@ pub fn any_merge(
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
-        let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?
+        let _pb_start = _pb_cursor
+        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
         match _pb_tag {
-            1 if _pb_kind == Len => {
+            10 => {
                 _pb_m.type_url = proto.read_string(_pb_b, mut _pb_cursor, _pb_end, 1)?
             },
-            2 if _pb_kind == Len => {
+            18 => {
                 _pb_m.value = proto.read_bytes(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,
+            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
         }
     }
     Ok(())

@@ -19,7 +19,7 @@ pub fn double_value_size(_pb_m: DoubleValue) -> u64 {
 
 pub fn double_value_encode(_pb_m: DoubleValue, mut _pb_out: Bytes) {
     if float.to_bits64(_pb_m.value) != 0 {
-        proto.wire.put_tag(mut _pb_out, 1, I64)
+        proto.wire.put_varint(mut _pb_out, 9)
         proto.put_double(mut _pb_out, _pb_m.value)
     }
 }
@@ -45,12 +45,13 @@ pub fn double_value_merge(
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
-        let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?
+        let _pb_start = _pb_cursor
+        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
         match _pb_tag {
-            1 if _pb_kind == I64 => {
+            9 => {
                 _pb_m.value = proto.read_double(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,
+            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
         }
     }
     Ok(())
@@ -74,7 +75,7 @@ pub fn float_value_size(_pb_m: FloatValue) -> u64 {
 
 pub fn float_value_encode(_pb_m: FloatValue, mut _pb_out: Bytes) {
     if float.to_bits32(_pb_m.value) != 0 {
-        proto.wire.put_tag(mut _pb_out, 1, I32)
+        proto.wire.put_varint(mut _pb_out, 13)
         proto.put_float(mut _pb_out, _pb_m.value)
     }
 }
@@ -100,12 +101,13 @@ pub fn float_value_merge(
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
-        let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?
+        let _pb_start = _pb_cursor
+        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
         match _pb_tag {
-            1 if _pb_kind == I32 => {
+            13 => {
                 _pb_m.value = proto.read_float(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,
+            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
         }
     }
     Ok(())
@@ -129,7 +131,7 @@ pub fn int64_value_size(_pb_m: Int64Value) -> u64 {
 
 pub fn int64_value_encode(_pb_m: Int64Value, mut _pb_out: Bytes) {
     if _pb_m.value != 0 {
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_int64(mut _pb_out, _pb_m.value)
     }
 }
@@ -155,12 +157,13 @@ pub fn int64_value_merge(
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
-        let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?
+        let _pb_start = _pb_cursor
+        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
         match _pb_tag {
-            1 if _pb_kind == Varint => {
+            8 => {
                 _pb_m.value = proto.read_int64(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,
+            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
         }
     }
     Ok(())
@@ -184,7 +187,7 @@ pub fn u_int64_value_size(_pb_m: UInt64Value) -> u64 {
 
 pub fn u_int64_value_encode(_pb_m: UInt64Value, mut _pb_out: Bytes) {
     if _pb_m.value != 0 {
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_uint64(mut _pb_out, _pb_m.value)
     }
 }
@@ -210,12 +213,13 @@ pub fn u_int64_value_merge(
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
-        let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?
+        let _pb_start = _pb_cursor
+        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
         match _pb_tag {
-            1 if _pb_kind == Varint => {
+            8 => {
                 _pb_m.value = proto.read_uint64(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,
+            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
         }
     }
     Ok(())
@@ -239,7 +243,7 @@ pub fn int32_value_size(_pb_m: Int32Value) -> u64 {
 
 pub fn int32_value_encode(_pb_m: Int32Value, mut _pb_out: Bytes) {
     if _pb_m.value != 0 {
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_int32(mut _pb_out, _pb_m.value)
     }
 }
@@ -265,12 +269,13 @@ pub fn int32_value_merge(
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
-        let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?
+        let _pb_start = _pb_cursor
+        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
         match _pb_tag {
-            1 if _pb_kind == Varint => {
+            8 => {
                 _pb_m.value = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,
+            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
         }
     }
     Ok(())
@@ -294,7 +299,7 @@ pub fn u_int32_value_size(_pb_m: UInt32Value) -> u64 {
 
 pub fn u_int32_value_encode(_pb_m: UInt32Value, mut _pb_out: Bytes) {
     if _pb_m.value != 0 {
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_uint32(mut _pb_out, _pb_m.value)
     }
 }
@@ -320,12 +325,13 @@ pub fn u_int32_value_merge(
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
-        let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?
+        let _pb_start = _pb_cursor
+        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
         match _pb_tag {
-            1 if _pb_kind == Varint => {
+            8 => {
                 _pb_m.value = proto.read_uint32(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,
+            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
         }
     }
     Ok(())
@@ -349,7 +355,7 @@ pub fn bool_value_size(_pb_m: BoolValue) -> u64 {
 
 pub fn bool_value_encode(_pb_m: BoolValue, mut _pb_out: Bytes) {
     if _pb_m.value {
-        proto.wire.put_tag(mut _pb_out, 1, Varint)
+        proto.wire.put_varint(mut _pb_out, 8)
         proto.put_bool(mut _pb_out, _pb_m.value)
     }
 }
@@ -375,12 +381,13 @@ pub fn bool_value_merge(
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
-        let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?
+        let _pb_start = _pb_cursor
+        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
         match _pb_tag {
-            1 if _pb_kind == Varint => {
+            8 => {
                 _pb_m.value = proto.read_bool(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,
+            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
         }
     }
     Ok(())
@@ -429,12 +436,13 @@ pub fn string_value_merge(
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
-        let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?
+        let _pb_start = _pb_cursor
+        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
         match _pb_tag {
-            1 if _pb_kind == Len => {
+            10 => {
                 _pb_m.value = proto.read_string(_pb_b, mut _pb_cursor, _pb_end, 1)?
             },
-            _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,
+            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
         }
     }
     Ok(())
@@ -483,12 +491,13 @@ pub fn bytes_value_merge(
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
     let mut _pb_cursor = _pb_at
     while _pb_cursor < _pb_end {
-        let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?
+        let _pb_start = _pb_cursor
+        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
         match _pb_tag {
-            1 if _pb_kind == Len => {
+            10 => {
                 _pb_m.value = proto.read_bytes(_pb_b, mut _pb_cursor, _pb_end)?
             },
-            _ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,
+            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
         }
     }
     Ok(())

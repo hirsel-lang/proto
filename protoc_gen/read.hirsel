@@ -25,6 +25,32 @@ fn scalar(atom: fields.Atom, cursor: String, boundary: String, field: String) ->
     expr
 }
 
+fn packed(mut out: String, atom: fields.Atom, slot: String) {
+    let of_enum = atom.kind == 14
+    string.push(mut out, "proto.")
+    string.push(
+        mut out,
+        if of_enum {
+            "wire.read_packed_varint"
+        } else {
+            "read_packed_"
+        },
+    )
+    if !of_enum {
+        string.push(mut out, atom.codec)
+    }
+    string.push(mut out, "(_pb_b, mut _pb_cursor, _pb_packed_end, mut ")
+    string.push(mut out, slot)
+    if of_enum {
+        string.push(mut out, ", fn(raw: u64) -> ")
+        string.push(mut out, atom.type_name)
+        string.push(mut out, " { ")
+        string.push(mut out, atom.codec)
+        string.push(mut out, "_from_number(int.truncate(raw)) }")
+    }
+    string.push(mut out, ")?\n")
+}
+
 fn frame(mut out: String, cursor: String, boundary: String, limit: String) {
     string.push(mut out, "let _pb_stop = proto.wire.length_end(_pb_b, mut ")
     string.push(mut out, cursor)
@@ -81,19 +107,19 @@ fn map_entry(mut out: String, entry: fields.Entry, slot: String) {
     string.push(mut out, "\n")
     string.push(
         mut out,
-        "while _pb_cursor < _pb_entry_end {\nlet (_pb_entry_tag, _pb_entry_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_entry_end)?\n",
+        "while _pb_cursor < _pb_entry_end {\nlet _pb_entry_start = _pb_cursor\nlet _pb_entry_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_entry_end)?\n",
     )
-    string.push(mut out, "match _pb_entry_tag {\n1 if _pb_entry_kind == ")
-    string.push(mut out, entry.key_atom.wire_name)
+    string.push(mut out, "match _pb_entry_tag {\n")
+    string.push(mut out, fields.key(1, entry.key_atom.wire_name))
     string.push(mut out, " => {\n")
     map_value(mut out, entry.key_atom, "_pb_entry_key", "1")
-    string.push(mut out, "},\n2 if _pb_entry_kind == ")
-    string.push(mut out, entry.value_atom.wire_name)
+    string.push(mut out, "},\n")
+    string.push(mut out, fields.key(2, entry.value_atom.wire_name))
     string.push(mut out, " => {\n")
     map_value(mut out, entry.value_atom, "_pb_entry_value", "2")
     string.push(
         mut out,
-        "},\n_ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_entry_end, _pb_entry_kind)?,\n}\n}\n",
+        "},\n_ => proto.wire.skip_key(_pb_b, _pb_entry_start, mut _pb_cursor, _pb_entry_end, _pb_entry_tag)?,\n}\n}\n",
     )
     string.push(mut out, "list.push(mut ")
     string.push(mut out, slot)
@@ -144,11 +170,10 @@ fn emit_field(mut out: String, f: fields.Field) {
             string.from(f.group)
         },
     )
-    string.push(mut out, field)
-    string.push(mut out, " if _pb_kind == ")
-    string.push(mut out, f.atom.wire_name)
+    string.push(mut out, fields.key(f.number, f.atom.wire_name))
     if f.repeated && fields.packable(f.atom) {
-        string.push(mut out, " || _pb_kind == Len")
+        string.push(mut out, " | ")
+        string.push(mut out, fields.key(f.number, "Len"))
     }
     string.push(mut out, " => {\n")
     if let Some(entry) = f.entry {
@@ -166,15 +191,14 @@ fn emit_field(mut out: String, f: fields.Field) {
         }
         string.push(mut out, "_pb_cursor = _pb_stop\n")
     } else if f.repeated && fields.packable(f.atom) {
+        string.push(mut out, "if _pb_tag == ")
+        string.push(mut out, fields.key(f.number, "Len"))
         string.push(
             mut out,
-            "if _pb_kind == Len {\nlet _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?\n",
+            " {\nlet _pb_packed_end = proto.wire.length_end(_pb_b, mut _pb_cursor, _pb_end)?\n",
         )
-        string.push(mut out, "while _pb_cursor < _pb_packed_end {\nlist.push(mut ")
-        string.push(mut out, slot)
-        string.push(mut out, ", ")
-        string.push(mut out, scalar(f.atom, "_pb_cursor", "_pb_packed_end", field))
-        string.push(mut out, ")\n}\n} else {\n")
+        packed(mut out, f.atom, slot)
+        string.push(mut out, "} else {\n")
         string.push(mut out, "list.push(mut ")
         string.push(mut out, slot)
         string.push(mut out, ", ")
@@ -242,13 +266,13 @@ pub fn message(mut out: String, owner: schema.Message, fields_plan: List[fields.
     )
     string.push(
         mut out,
-        "let (_pb_tag, _pb_kind) = proto.wire.read_tag(_pb_b, mut _pb_cursor, _pb_end)?\nmatch _pb_tag {\n",
+        "let _pb_start = _pb_cursor\nlet _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?\nmatch _pb_tag {\n",
     )
     for f in fields_plan {
         emit_field(mut out, f)
     }
     string.push(
         mut out,
-        "_ => proto.wire.skip(_pb_b, mut _pb_cursor, _pb_end, _pb_kind)?,\n}\n}\nOk(())\n}\n\n",
+        "_ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,\n}\n}\nOk(())\n}\n\n",
     )
 }

@@ -252,3 +252,17 @@ pub fn default_field(field: Field) -> String {
         default_atom(field.atom)
     }
 }
+
+/// The tag of field `number`, as the wire carries it: the number above the wire type's three bits.
+pub fn key(number: u32, wire_name: String) -> String {
+    let code: u64 = if wire_name == "Varint" {
+        0
+    } else if wire_name == "I64" {
+        1
+    } else if wire_name == "Len" {
+        2
+    } else {
+        5
+    }
+    names.unsigned((int.widen(number) << 3) | code)
+}

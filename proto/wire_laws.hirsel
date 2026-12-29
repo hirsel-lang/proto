@@ -123,3 +123,74 @@ fn wide_varints_stop_at_the_boundary_or_the_tenth_byte() {
     assert(read_varint(input, mut at, 12) == Ok(0x7fff_ffff_ffff_ffffu64))
     assert(at == 12)
 }
+
+@test
+fn length_end_and_fixed_readers_enforce_exact_bounds_and_cursor() {
+    // 2-byte read_varint fast path vs truncation and overlong zero.
+    let two_byte = b"\x80\x00\x81\x01\xff\x7f\x80\x80\x01"
+    let mut at = 0u64
+    assert(read_varint(two_byte, mut at, 1) == Error(Truncated(at: 1)))
+    assert(at == 1)
+    at = 0
+    assert(read_varint(two_byte, mut at, 2) == Ok(0u64))
+    assert(at == 2)
+    assert(read_varint(two_byte, mut at, 4) == Ok(129u64))
+    assert(at == 4)
+    assert(read_varint(two_byte, mut at, 6) == Ok(16383u64))
+    assert(at == 6)
+    assert(read_varint(two_byte, mut at, list.len(two_byte)) == Ok(16384u64))
+    assert(at == 9)
+
+    // length_end across 1-byte, 2-byte, and 3-byte lengths at exact fit, 1-byte overrun, and truncation.
+    for size in [0u64, 1u64, 127u64, 128u64, 255u64, 16383u64, 16384u64] {
+        let mut buf: Bytes = b"px"
+        let start = list.len(buf)
+        put_varint(mut buf, size)
+        let body_start = list.len(buf)
+        list.fill(mut buf, size + 2, 0x5au8)
+        let exact_end = body_start + size
+
+        // Exact fit succeeds and advances cursor to body_start.
+        at = start
+        assert(length_end(buf, mut at, exact_end) == Ok(exact_end))
+        assert(at == body_start)
+
+        // Clamped end beyond list.len(buf) still succeeds when buf holds the payload.
+        at = start
+        assert(length_end(buf, mut at, list.len(buf) + 99) == Ok(exact_end))
+        assert(at == body_start)
+
+        // 1-byte short payload returns LengthOverrun(at: start).
+        if size > 0 {
+            at = start
+            assert(length_end(buf, mut at, exact_end - 1) == Error(LengthOverrun(at: start)))
+            assert(at == body_start)
+        }
+
+        // Truncated inside the length varint returns Truncated(at: cut).
+        for cut in start .. body_start {
+            at = start
+            assert(length_end(buf, mut at, cut) == Error(Truncated(at: cut)))
+            assert(at == cut)
+        }
+    }
+
+    // read_fixed32 / read_fixed64 preserve Truncated(at: at) at every short tail and at > end.
+    let fixed_buf = b"\x01\x02\x03\x04\x05\x06\x07\x08\x09"
+    for avail in 0u64 .. 4 {
+        at = 1
+        assert(proto.read_fixed32(fixed_buf, mut at, 1 + avail) == Error(Truncated(at: 1)))
+        assert(at == 1)
+    }
+    at = 5
+    assert(proto.read_fixed32(fixed_buf, mut at, 3) == Error(Truncated(at: 5)))
+    assert(at == 5)
+    for avail in 0u64 .. 8 {
+        at = 1
+        assert(proto.read_fixed64(fixed_buf, mut at, 1 + avail) == Error(Truncated(at: 1)))
+        assert(at == 1)
+    }
+    at = 6
+    assert(proto.read_fixed64(fixed_buf, mut at, 4) == Error(Truncated(at: 6)))
+    assert(at == 6)
+}

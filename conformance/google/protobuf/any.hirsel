@@ -36,8 +36,19 @@ pub fn any_decode(
     _pb_end: u64,
     _pb_limits: proto.Limits,
 ) -> Result[Any, proto.Error] {
-    let mut _pb_result_message = any()
-    any_merge(_pb_b, _pb_at, _pb_end, _pb_limits, mut _pb_result_message)?
+    proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
+    let mut _pb_result_message = Any(type_url: "", value: list.new())
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !any_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_result_message,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
+    }
     Ok(take _pb_result_message)
 }
 
@@ -49,19 +60,70 @@ pub fn any_merge(
     mut _pb_m: Any,
 ) -> Result[(), proto.Error] {
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
-    let mut _pb_cursor = _pb_at
-    while _pb_cursor < _pb_end {
-        let _pb_start = _pb_cursor
-        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
-        match _pb_tag {
-            10 => {
-                _pb_m.type_url = proto.read_string(_pb_b, mut _pb_cursor, _pb_end, 1)?
-            },
-            18 => {
-                _pb_m.value = proto.read_bytes(_pb_b, mut _pb_cursor, _pb_end)?
-            },
-            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
-        }
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !any_merge_depth(_pb_b, _pb_at, _pb_end, _pb_limits.depth_max, mut _pb_m, mut _pb_err) {
+        return Error(_pb_err)
     }
     Ok(())
+}
+
+pub fn any_merge_depth(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_depth: u32,
+    mut _pb_m: Any,
+    mut _pb_err: proto.Error,
+) -> bool {
+    let _pb_limit = if _pb_end < list.len(_pb_b) {
+        _pb_end
+    } else {
+        list.len(_pb_b)
+    }
+    let mut _pb_cursor = _pb_at
+    while _pb_cursor < _pb_limit {
+        let _pb_start = _pb_cursor
+        let _pb_first = _pb_b[_pb_cursor]
+        let _pb_tag: u64 = if _pb_first < 128 {
+            _pb_cursor += 1
+            int.widen(_pb_first)
+        } else {
+            match proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_limit) {
+                Ok(_pb_v) => _pb_v,
+                Error(_pb_e) => {
+                    _pb_err = _pb_e
+                    return false
+                },
+            }
+        }
+        match _pb_tag {
+            10 => {
+                _pb_m.type_url = match proto.read_string(_pb_b, mut _pb_cursor, _pb_limit, 1) {
+                    Ok(_pb_v) => _pb_v,
+                    Error(_pb_e) => {
+                        _pb_err = _pb_e
+                        return false
+                    },
+                }
+            },
+            18 => {
+                _pb_m.value = match proto.read_bytes(_pb_b, mut _pb_cursor, _pb_limit) {
+                    Ok(_pb_v) => _pb_v,
+                    Error(_pb_e) => {
+                        _pb_err = _pb_e
+                        return false
+                    },
+                }
+            },
+            _ => {
+                if let Error(
+                    _pb_e,
+                ) = proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_limit, _pb_tag) {
+                    _pb_err = _pb_e
+                    return false
+                }
+            },
+        }
+    }
+    true
 }

@@ -104,7 +104,7 @@ fn index_message(
     if !source.map_entry {
         reserve_name(mut index.output_names, module_out, name_out, full)?
         let fn_name = names.snake(name_out)
-        for suffix in ["", "_size", "_encode", "_decode", "_merge"] {
+        for suffix in ["", "_size", "_encode", "_decode", "_merge", "_merge_depth"] {
             reserve_name(mut index.function_names, module_out, names.join(fn_name, suffix), full)?
         }
         for source_field in source.fields {

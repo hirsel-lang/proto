@@ -43,11 +43,19 @@ fn read_ended(b: Bytes, mut at: u64, stop: u64, most: u64) -> Option[u64] {
 }
 
 pub fn read_varint(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
-    if at < boundary_of(b, end) {
+    let stop = boundary_of(b, end)
+    if at < stop {
         let first = b[at]
         if first < 128 {
             at += 1
             return Ok(int.widen(first))
+        }
+        if at + 1 < stop {
+            let second = b[at + 1]
+            if second < 128 {
+                at += 2
+                return Ok(int.widen(first & 127) | ((int.widen(second) : u64) << 7))
+            }
         }
     }
     read_long_varint(b, mut at, end)
@@ -169,20 +177,44 @@ fn split_key(raw: u64, start: u64) -> Result[(u32, WireType), Error] {
     Ok((int.truncate(field), kind))
 }
 
-pub fn length_end(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
+fn length_end_long(b: Bytes, mut at: u64, stop: u64) -> Result[u64, Error] {
     let start = at
-    let n = read_varint(b, mut at, end)?
-    if n > boundary_of(b, end) - at {
+    let n = read_long_varint(b, mut at, stop)?
+    if n > stop - at {
         return Error(LengthOverrun(at: start))
     }
     Ok(at + n)
 }
 
-fn read_short_fixed[T: integer](b: Bytes, mut at: u64, end: u64) -> Result[T, Error] {
-    let mut r = bitpack.cursor(b, at, boundary_of(b, end)) ?=> |_| Truncated(at: at)
-    let value: T = bitpack.take_le(mut r) ?=> |short| Truncated(at: short.at)
-    at = bitpack.position(r)
-    Ok(value)
+pub fn length_end(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
+    let stop = boundary_of(b, end)
+    if at < stop {
+        let first = b[at]
+        if first < 128 {
+            let start = at
+            let next = start + 1
+            at = next
+            let n: u64 = int.widen(first)
+            if n > stop - next {
+                return Error(LengthOverrun(at: start))
+            }
+            return Ok(next + n)
+        }
+        if at + 1 < stop {
+            let second = b[at + 1]
+            if second < 128 {
+                let start = at
+                let next = start + 2
+                at = next
+                let n: u64 = int.widen(first & 127) | ((int.widen(second) : u64) << 7)
+                if n > stop - next {
+                    return Error(LengthOverrun(at: start))
+                }
+                return Ok(next + n)
+            }
+        }
+    }
+    length_end_long(b, mut at, stop)
 }
 
 pub fn read_fixed32(b: Bytes, mut at: u64, end: u64) -> Result[u32, Error] {
@@ -192,7 +224,7 @@ pub fn read_fixed32(b: Bytes, mut at: u64, end: u64) -> Result[u32, Error] {
         at += 4
         return Ok(value)
     }
-    read_short_fixed(b, mut at, end)
+    Error(Truncated(at: at))
 }
 
 pub fn read_fixed64(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
@@ -202,7 +234,7 @@ pub fn read_fixed64(b: Bytes, mut at: u64, end: u64) -> Result[u64, Error] {
         at += 8
         return Ok(value)
     }
-    read_short_fixed(b, mut at, end)
+    Error(Truncated(at: at))
 }
 
 /// Passes over the field whose tag `read_key` read at `start`, or refuses that tag.

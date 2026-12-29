@@ -186,17 +186,19 @@ fn emit_message(mut out: String, index: schema.Index, owner: schema.Message) -> 
     string.push(mut out, " {\n")
     emit_record(mut out, owner, plan, false)?
     string.push(mut out, "}\n\n")
+    let mut default_lit = string.from(owner.name_out)
+    string.push(mut default_lit, "(\n")
+    emit_record(mut default_lit, owner, plan, true)?
+    string.push(mut default_lit, ")")
     string.push(mut out, "pub fn ")
     string.push(mut out, names.snake(owner.name_out))
     string.push(mut out, "() -> ")
     string.push(mut out, owner.name_out)
     string.push(mut out, " {\n")
-    string.push(mut out, owner.name_out)
-    string.push(mut out, "(\n")
-    emit_record(mut out, owner, plan, true)?
-    string.push(mut out, ")\n}\n\n")
+    string.push(mut out, default_lit)
+    string.push(mut out, "\n}\n\n")
     wire_write.message(mut out, owner, plan)
-    wire_read.message(mut out, owner, plan)
+    wire_read.message(mut out, owner, plan, default_lit)
     Ok(())
 }
 

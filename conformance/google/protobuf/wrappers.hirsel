@@ -30,8 +30,19 @@ pub fn double_value_decode(
     _pb_end: u64,
     _pb_limits: proto.Limits,
 ) -> Result[DoubleValue, proto.Error] {
-    let mut _pb_result_message = double_value()
-    double_value_merge(_pb_b, _pb_at, _pb_end, _pb_limits, mut _pb_result_message)?
+    proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
+    let mut _pb_result_message = DoubleValue(value: 0.0f64)
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !double_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_result_message,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
+    }
     Ok(take _pb_result_message)
 }
 
@@ -43,18 +54,70 @@ pub fn double_value_merge(
     mut _pb_m: DoubleValue,
 ) -> Result[(), proto.Error] {
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
-    let mut _pb_cursor = _pb_at
-    while _pb_cursor < _pb_end {
-        let _pb_start = _pb_cursor
-        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
-        match _pb_tag {
-            9 => {
-                _pb_m.value = proto.read_double(_pb_b, mut _pb_cursor, _pb_end)?
-            },
-            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
-        }
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !double_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_m,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
     }
     Ok(())
+}
+
+pub fn double_value_merge_depth(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_depth: u32,
+    mut _pb_m: DoubleValue,
+    mut _pb_err: proto.Error,
+) -> bool {
+    let _pb_limit = if _pb_end < list.len(_pb_b) {
+        _pb_end
+    } else {
+        list.len(_pb_b)
+    }
+    let mut _pb_cursor = _pb_at
+    while _pb_cursor < _pb_limit {
+        let _pb_start = _pb_cursor
+        let _pb_first = _pb_b[_pb_cursor]
+        let _pb_tag: u64 = if _pb_first < 128 {
+            _pb_cursor += 1
+            int.widen(_pb_first)
+        } else {
+            match proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_limit) {
+                Ok(_pb_v) => _pb_v,
+                Error(_pb_e) => {
+                    _pb_err = _pb_e
+                    return false
+                },
+            }
+        }
+        match _pb_tag {
+            9 => {
+                _pb_m.value = match proto.read_double(_pb_b, mut _pb_cursor, _pb_limit) {
+                    Ok(_pb_v) => _pb_v,
+                    Error(_pb_e) => {
+                        _pb_err = _pb_e
+                        return false
+                    },
+                }
+            },
+            _ => {
+                if let Error(
+                    _pb_e,
+                ) = proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_limit, _pb_tag) {
+                    _pb_err = _pb_e
+                    return false
+                }
+            },
+        }
+    }
+    true
 }
 
 pub type FloatValue {
@@ -86,8 +149,19 @@ pub fn float_value_decode(
     _pb_end: u64,
     _pb_limits: proto.Limits,
 ) -> Result[FloatValue, proto.Error] {
-    let mut _pb_result_message = float_value()
-    float_value_merge(_pb_b, _pb_at, _pb_end, _pb_limits, mut _pb_result_message)?
+    proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
+    let mut _pb_result_message = FloatValue(value: 0.0f32)
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !float_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_result_message,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
+    }
     Ok(take _pb_result_message)
 }
 
@@ -99,18 +173,70 @@ pub fn float_value_merge(
     mut _pb_m: FloatValue,
 ) -> Result[(), proto.Error] {
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
-    let mut _pb_cursor = _pb_at
-    while _pb_cursor < _pb_end {
-        let _pb_start = _pb_cursor
-        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
-        match _pb_tag {
-            13 => {
-                _pb_m.value = proto.read_float(_pb_b, mut _pb_cursor, _pb_end)?
-            },
-            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
-        }
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !float_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_m,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
     }
     Ok(())
+}
+
+pub fn float_value_merge_depth(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_depth: u32,
+    mut _pb_m: FloatValue,
+    mut _pb_err: proto.Error,
+) -> bool {
+    let _pb_limit = if _pb_end < list.len(_pb_b) {
+        _pb_end
+    } else {
+        list.len(_pb_b)
+    }
+    let mut _pb_cursor = _pb_at
+    while _pb_cursor < _pb_limit {
+        let _pb_start = _pb_cursor
+        let _pb_first = _pb_b[_pb_cursor]
+        let _pb_tag: u64 = if _pb_first < 128 {
+            _pb_cursor += 1
+            int.widen(_pb_first)
+        } else {
+            match proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_limit) {
+                Ok(_pb_v) => _pb_v,
+                Error(_pb_e) => {
+                    _pb_err = _pb_e
+                    return false
+                },
+            }
+        }
+        match _pb_tag {
+            13 => {
+                _pb_m.value = match proto.read_float(_pb_b, mut _pb_cursor, _pb_limit) {
+                    Ok(_pb_v) => _pb_v,
+                    Error(_pb_e) => {
+                        _pb_err = _pb_e
+                        return false
+                    },
+                }
+            },
+            _ => {
+                if let Error(
+                    _pb_e,
+                ) = proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_limit, _pb_tag) {
+                    _pb_err = _pb_e
+                    return false
+                }
+            },
+        }
+    }
+    true
 }
 
 pub type Int64Value {
@@ -142,8 +268,19 @@ pub fn int64_value_decode(
     _pb_end: u64,
     _pb_limits: proto.Limits,
 ) -> Result[Int64Value, proto.Error] {
-    let mut _pb_result_message = int64_value()
-    int64_value_merge(_pb_b, _pb_at, _pb_end, _pb_limits, mut _pb_result_message)?
+    proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
+    let mut _pb_result_message = Int64Value(value: 0i64)
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !int64_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_result_message,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
+    }
     Ok(take _pb_result_message)
 }
 
@@ -155,18 +292,70 @@ pub fn int64_value_merge(
     mut _pb_m: Int64Value,
 ) -> Result[(), proto.Error] {
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
-    let mut _pb_cursor = _pb_at
-    while _pb_cursor < _pb_end {
-        let _pb_start = _pb_cursor
-        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
-        match _pb_tag {
-            8 => {
-                _pb_m.value = proto.read_int64(_pb_b, mut _pb_cursor, _pb_end)?
-            },
-            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
-        }
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !int64_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_m,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
     }
     Ok(())
+}
+
+pub fn int64_value_merge_depth(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_depth: u32,
+    mut _pb_m: Int64Value,
+    mut _pb_err: proto.Error,
+) -> bool {
+    let _pb_limit = if _pb_end < list.len(_pb_b) {
+        _pb_end
+    } else {
+        list.len(_pb_b)
+    }
+    let mut _pb_cursor = _pb_at
+    while _pb_cursor < _pb_limit {
+        let _pb_start = _pb_cursor
+        let _pb_first = _pb_b[_pb_cursor]
+        let _pb_tag: u64 = if _pb_first < 128 {
+            _pb_cursor += 1
+            int.widen(_pb_first)
+        } else {
+            match proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_limit) {
+                Ok(_pb_v) => _pb_v,
+                Error(_pb_e) => {
+                    _pb_err = _pb_e
+                    return false
+                },
+            }
+        }
+        match _pb_tag {
+            8 => {
+                _pb_m.value = match proto.read_int64(_pb_b, mut _pb_cursor, _pb_limit) {
+                    Ok(_pb_v) => _pb_v,
+                    Error(_pb_e) => {
+                        _pb_err = _pb_e
+                        return false
+                    },
+                }
+            },
+            _ => {
+                if let Error(
+                    _pb_e,
+                ) = proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_limit, _pb_tag) {
+                    _pb_err = _pb_e
+                    return false
+                }
+            },
+        }
+    }
+    true
 }
 
 pub type UInt64Value {
@@ -198,8 +387,19 @@ pub fn u_int64_value_decode(
     _pb_end: u64,
     _pb_limits: proto.Limits,
 ) -> Result[UInt64Value, proto.Error] {
-    let mut _pb_result_message = u_int64_value()
-    u_int64_value_merge(_pb_b, _pb_at, _pb_end, _pb_limits, mut _pb_result_message)?
+    proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
+    let mut _pb_result_message = UInt64Value(value: 0u64)
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !u_int64_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_result_message,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
+    }
     Ok(take _pb_result_message)
 }
 
@@ -211,18 +411,70 @@ pub fn u_int64_value_merge(
     mut _pb_m: UInt64Value,
 ) -> Result[(), proto.Error] {
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
-    let mut _pb_cursor = _pb_at
-    while _pb_cursor < _pb_end {
-        let _pb_start = _pb_cursor
-        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
-        match _pb_tag {
-            8 => {
-                _pb_m.value = proto.read_uint64(_pb_b, mut _pb_cursor, _pb_end)?
-            },
-            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
-        }
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !u_int64_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_m,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
     }
     Ok(())
+}
+
+pub fn u_int64_value_merge_depth(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_depth: u32,
+    mut _pb_m: UInt64Value,
+    mut _pb_err: proto.Error,
+) -> bool {
+    let _pb_limit = if _pb_end < list.len(_pb_b) {
+        _pb_end
+    } else {
+        list.len(_pb_b)
+    }
+    let mut _pb_cursor = _pb_at
+    while _pb_cursor < _pb_limit {
+        let _pb_start = _pb_cursor
+        let _pb_first = _pb_b[_pb_cursor]
+        let _pb_tag: u64 = if _pb_first < 128 {
+            _pb_cursor += 1
+            int.widen(_pb_first)
+        } else {
+            match proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_limit) {
+                Ok(_pb_v) => _pb_v,
+                Error(_pb_e) => {
+                    _pb_err = _pb_e
+                    return false
+                },
+            }
+        }
+        match _pb_tag {
+            8 => {
+                _pb_m.value = match proto.read_uint64(_pb_b, mut _pb_cursor, _pb_limit) {
+                    Ok(_pb_v) => _pb_v,
+                    Error(_pb_e) => {
+                        _pb_err = _pb_e
+                        return false
+                    },
+                }
+            },
+            _ => {
+                if let Error(
+                    _pb_e,
+                ) = proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_limit, _pb_tag) {
+                    _pb_err = _pb_e
+                    return false
+                }
+            },
+        }
+    }
+    true
 }
 
 pub type Int32Value {
@@ -254,8 +506,19 @@ pub fn int32_value_decode(
     _pb_end: u64,
     _pb_limits: proto.Limits,
 ) -> Result[Int32Value, proto.Error] {
-    let mut _pb_result_message = int32_value()
-    int32_value_merge(_pb_b, _pb_at, _pb_end, _pb_limits, mut _pb_result_message)?
+    proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
+    let mut _pb_result_message = Int32Value(value: 0i32)
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !int32_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_result_message,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
+    }
     Ok(take _pb_result_message)
 }
 
@@ -267,18 +530,70 @@ pub fn int32_value_merge(
     mut _pb_m: Int32Value,
 ) -> Result[(), proto.Error] {
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
-    let mut _pb_cursor = _pb_at
-    while _pb_cursor < _pb_end {
-        let _pb_start = _pb_cursor
-        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
-        match _pb_tag {
-            8 => {
-                _pb_m.value = proto.read_int32(_pb_b, mut _pb_cursor, _pb_end)?
-            },
-            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
-        }
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !int32_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_m,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
     }
     Ok(())
+}
+
+pub fn int32_value_merge_depth(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_depth: u32,
+    mut _pb_m: Int32Value,
+    mut _pb_err: proto.Error,
+) -> bool {
+    let _pb_limit = if _pb_end < list.len(_pb_b) {
+        _pb_end
+    } else {
+        list.len(_pb_b)
+    }
+    let mut _pb_cursor = _pb_at
+    while _pb_cursor < _pb_limit {
+        let _pb_start = _pb_cursor
+        let _pb_first = _pb_b[_pb_cursor]
+        let _pb_tag: u64 = if _pb_first < 128 {
+            _pb_cursor += 1
+            int.widen(_pb_first)
+        } else {
+            match proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_limit) {
+                Ok(_pb_v) => _pb_v,
+                Error(_pb_e) => {
+                    _pb_err = _pb_e
+                    return false
+                },
+            }
+        }
+        match _pb_tag {
+            8 => {
+                _pb_m.value = match proto.read_int32(_pb_b, mut _pb_cursor, _pb_limit) {
+                    Ok(_pb_v) => _pb_v,
+                    Error(_pb_e) => {
+                        _pb_err = _pb_e
+                        return false
+                    },
+                }
+            },
+            _ => {
+                if let Error(
+                    _pb_e,
+                ) = proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_limit, _pb_tag) {
+                    _pb_err = _pb_e
+                    return false
+                }
+            },
+        }
+    }
+    true
 }
 
 pub type UInt32Value {
@@ -310,8 +625,19 @@ pub fn u_int32_value_decode(
     _pb_end: u64,
     _pb_limits: proto.Limits,
 ) -> Result[UInt32Value, proto.Error] {
-    let mut _pb_result_message = u_int32_value()
-    u_int32_value_merge(_pb_b, _pb_at, _pb_end, _pb_limits, mut _pb_result_message)?
+    proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
+    let mut _pb_result_message = UInt32Value(value: 0u32)
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !u_int32_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_result_message,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
+    }
     Ok(take _pb_result_message)
 }
 
@@ -323,18 +649,70 @@ pub fn u_int32_value_merge(
     mut _pb_m: UInt32Value,
 ) -> Result[(), proto.Error] {
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
-    let mut _pb_cursor = _pb_at
-    while _pb_cursor < _pb_end {
-        let _pb_start = _pb_cursor
-        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
-        match _pb_tag {
-            8 => {
-                _pb_m.value = proto.read_uint32(_pb_b, mut _pb_cursor, _pb_end)?
-            },
-            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
-        }
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !u_int32_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_m,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
     }
     Ok(())
+}
+
+pub fn u_int32_value_merge_depth(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_depth: u32,
+    mut _pb_m: UInt32Value,
+    mut _pb_err: proto.Error,
+) -> bool {
+    let _pb_limit = if _pb_end < list.len(_pb_b) {
+        _pb_end
+    } else {
+        list.len(_pb_b)
+    }
+    let mut _pb_cursor = _pb_at
+    while _pb_cursor < _pb_limit {
+        let _pb_start = _pb_cursor
+        let _pb_first = _pb_b[_pb_cursor]
+        let _pb_tag: u64 = if _pb_first < 128 {
+            _pb_cursor += 1
+            int.widen(_pb_first)
+        } else {
+            match proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_limit) {
+                Ok(_pb_v) => _pb_v,
+                Error(_pb_e) => {
+                    _pb_err = _pb_e
+                    return false
+                },
+            }
+        }
+        match _pb_tag {
+            8 => {
+                _pb_m.value = match proto.read_uint32(_pb_b, mut _pb_cursor, _pb_limit) {
+                    Ok(_pb_v) => _pb_v,
+                    Error(_pb_e) => {
+                        _pb_err = _pb_e
+                        return false
+                    },
+                }
+            },
+            _ => {
+                if let Error(
+                    _pb_e,
+                ) = proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_limit, _pb_tag) {
+                    _pb_err = _pb_e
+                    return false
+                }
+            },
+        }
+    }
+    true
 }
 
 pub type BoolValue {
@@ -366,8 +744,19 @@ pub fn bool_value_decode(
     _pb_end: u64,
     _pb_limits: proto.Limits,
 ) -> Result[BoolValue, proto.Error] {
-    let mut _pb_result_message = bool_value()
-    bool_value_merge(_pb_b, _pb_at, _pb_end, _pb_limits, mut _pb_result_message)?
+    proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
+    let mut _pb_result_message = BoolValue(value: false)
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !bool_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_result_message,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
+    }
     Ok(take _pb_result_message)
 }
 
@@ -379,18 +768,70 @@ pub fn bool_value_merge(
     mut _pb_m: BoolValue,
 ) -> Result[(), proto.Error] {
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
-    let mut _pb_cursor = _pb_at
-    while _pb_cursor < _pb_end {
-        let _pb_start = _pb_cursor
-        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
-        match _pb_tag {
-            8 => {
-                _pb_m.value = proto.read_bool(_pb_b, mut _pb_cursor, _pb_end)?
-            },
-            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
-        }
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !bool_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_m,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
     }
     Ok(())
+}
+
+pub fn bool_value_merge_depth(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_depth: u32,
+    mut _pb_m: BoolValue,
+    mut _pb_err: proto.Error,
+) -> bool {
+    let _pb_limit = if _pb_end < list.len(_pb_b) {
+        _pb_end
+    } else {
+        list.len(_pb_b)
+    }
+    let mut _pb_cursor = _pb_at
+    while _pb_cursor < _pb_limit {
+        let _pb_start = _pb_cursor
+        let _pb_first = _pb_b[_pb_cursor]
+        let _pb_tag: u64 = if _pb_first < 128 {
+            _pb_cursor += 1
+            int.widen(_pb_first)
+        } else {
+            match proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_limit) {
+                Ok(_pb_v) => _pb_v,
+                Error(_pb_e) => {
+                    _pb_err = _pb_e
+                    return false
+                },
+            }
+        }
+        match _pb_tag {
+            8 => {
+                _pb_m.value = match proto.read_bool(_pb_b, mut _pb_cursor, _pb_limit) {
+                    Ok(_pb_v) => _pb_v,
+                    Error(_pb_e) => {
+                        _pb_err = _pb_e
+                        return false
+                    },
+                }
+            },
+            _ => {
+                if let Error(
+                    _pb_e,
+                ) = proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_limit, _pb_tag) {
+                    _pb_err = _pb_e
+                    return false
+                }
+            },
+        }
+    }
+    true
 }
 
 pub type StringValue {
@@ -421,8 +862,19 @@ pub fn string_value_decode(
     _pb_end: u64,
     _pb_limits: proto.Limits,
 ) -> Result[StringValue, proto.Error] {
-    let mut _pb_result_message = string_value()
-    string_value_merge(_pb_b, _pb_at, _pb_end, _pb_limits, mut _pb_result_message)?
+    proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
+    let mut _pb_result_message = StringValue(value: "")
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !string_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_result_message,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
+    }
     Ok(take _pb_result_message)
 }
 
@@ -434,18 +886,70 @@ pub fn string_value_merge(
     mut _pb_m: StringValue,
 ) -> Result[(), proto.Error] {
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
-    let mut _pb_cursor = _pb_at
-    while _pb_cursor < _pb_end {
-        let _pb_start = _pb_cursor
-        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
-        match _pb_tag {
-            10 => {
-                _pb_m.value = proto.read_string(_pb_b, mut _pb_cursor, _pb_end, 1)?
-            },
-            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
-        }
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !string_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_m,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
     }
     Ok(())
+}
+
+pub fn string_value_merge_depth(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_depth: u32,
+    mut _pb_m: StringValue,
+    mut _pb_err: proto.Error,
+) -> bool {
+    let _pb_limit = if _pb_end < list.len(_pb_b) {
+        _pb_end
+    } else {
+        list.len(_pb_b)
+    }
+    let mut _pb_cursor = _pb_at
+    while _pb_cursor < _pb_limit {
+        let _pb_start = _pb_cursor
+        let _pb_first = _pb_b[_pb_cursor]
+        let _pb_tag: u64 = if _pb_first < 128 {
+            _pb_cursor += 1
+            int.widen(_pb_first)
+        } else {
+            match proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_limit) {
+                Ok(_pb_v) => _pb_v,
+                Error(_pb_e) => {
+                    _pb_err = _pb_e
+                    return false
+                },
+            }
+        }
+        match _pb_tag {
+            10 => {
+                _pb_m.value = match proto.read_string(_pb_b, mut _pb_cursor, _pb_limit, 1) {
+                    Ok(_pb_v) => _pb_v,
+                    Error(_pb_e) => {
+                        _pb_err = _pb_e
+                        return false
+                    },
+                }
+            },
+            _ => {
+                if let Error(
+                    _pb_e,
+                ) = proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_limit, _pb_tag) {
+                    _pb_err = _pb_e
+                    return false
+                }
+            },
+        }
+    }
+    true
 }
 
 pub type BytesValue {
@@ -476,8 +980,19 @@ pub fn bytes_value_decode(
     _pb_end: u64,
     _pb_limits: proto.Limits,
 ) -> Result[BytesValue, proto.Error] {
-    let mut _pb_result_message = bytes_value()
-    bytes_value_merge(_pb_b, _pb_at, _pb_end, _pb_limits, mut _pb_result_message)?
+    proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
+    let mut _pb_result_message = BytesValue(value: list.new())
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !bytes_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_result_message,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
+    }
     Ok(take _pb_result_message)
 }
 
@@ -489,16 +1004,68 @@ pub fn bytes_value_merge(
     mut _pb_m: BytesValue,
 ) -> Result[(), proto.Error] {
     proto.check_range(_pb_b, _pb_at, _pb_end, _pb_limits)?
-    let mut _pb_cursor = _pb_at
-    while _pb_cursor < _pb_end {
-        let _pb_start = _pb_cursor
-        let _pb_tag = proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_end)?
-        match _pb_tag {
-            10 => {
-                _pb_m.value = proto.read_bytes(_pb_b, mut _pb_cursor, _pb_end)?
-            },
-            _ => proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_end, _pb_tag)?,
-        }
+    let mut _pb_err: proto.Error = proto.wire.Depth(at: 0)
+    if !bytes_value_merge_depth(
+        _pb_b,
+        _pb_at,
+        _pb_end,
+        _pb_limits.depth_max,
+        mut _pb_m,
+        mut _pb_err,
+    ) {
+        return Error(_pb_err)
     }
     Ok(())
+}
+
+pub fn bytes_value_merge_depth(
+    _pb_b: Bytes,
+    _pb_at: u64,
+    _pb_end: u64,
+    _pb_depth: u32,
+    mut _pb_m: BytesValue,
+    mut _pb_err: proto.Error,
+) -> bool {
+    let _pb_limit = if _pb_end < list.len(_pb_b) {
+        _pb_end
+    } else {
+        list.len(_pb_b)
+    }
+    let mut _pb_cursor = _pb_at
+    while _pb_cursor < _pb_limit {
+        let _pb_start = _pb_cursor
+        let _pb_first = _pb_b[_pb_cursor]
+        let _pb_tag: u64 = if _pb_first < 128 {
+            _pb_cursor += 1
+            int.widen(_pb_first)
+        } else {
+            match proto.wire.read_key(_pb_b, mut _pb_cursor, _pb_limit) {
+                Ok(_pb_v) => _pb_v,
+                Error(_pb_e) => {
+                    _pb_err = _pb_e
+                    return false
+                },
+            }
+        }
+        match _pb_tag {
+            10 => {
+                _pb_m.value = match proto.read_bytes(_pb_b, mut _pb_cursor, _pb_limit) {
+                    Ok(_pb_v) => _pb_v,
+                    Error(_pb_e) => {
+                        _pb_err = _pb_e
+                        return false
+                    },
+                }
+            },
+            _ => {
+                if let Error(
+                    _pb_e,
+                ) = proto.wire.skip_key(_pb_b, _pb_start, mut _pb_cursor, _pb_limit, _pb_tag) {
+                    _pb_err = _pb_e
+                    return false
+                }
+            },
+        }
+    }
+    true
 }

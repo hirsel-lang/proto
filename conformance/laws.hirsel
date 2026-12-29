@@ -96,3 +96,126 @@ fn merging_a_failed_repeated_child_keeps_only_complete_messages() {
     assert(list.len(m.repeated_nested_message) == 1)
     assert(m.repeated_nested_message[0].a == 42)
 }
+
+fn expect_decode_error(
+    r: Result[protobuf_test_messages_proto3.TestAllTypesProto3, proto.Error],
+    want: proto.Error,
+) {
+    if let Error(got) = r {
+        assert(got == want)
+    } else {
+        assert(false)
+    }
+}
+
+@test
+fn depth_budget_empty_children_and_sorted_dispatch_boundaries() {
+    // Empty child message (recursive_message = field 27, len 0) still consumes one depth level.
+    let empty_child = b"\xda\x01\x00"
+    let zero_depth = proto.Limits(message_max: 1024, depth_max: 0)
+    let one_depth = proto.Limits(message_max: 1024, depth_max: 1)
+    expect_decode_error(
+        protobuf_test_messages_proto3.test_all_types_proto3_decode(
+            empty_child,
+            0,
+            list.len(empty_child),
+            zero_depth,
+        ),
+        proto.wire.Depth(at: 3),
+    )
+    let ok_empty = protobuf_test_messages_proto3.test_all_types_proto3_decode(
+        empty_child,
+        0,
+        list.len(empty_child),
+        one_depth,
+    )
+    assert(result.is_ok(ok_empty))
+    if let Ok(decoded) = ok_empty {
+        assert(encoded(decoded) == empty_child)
+    }
+
+    // Chain of d nested recursive_message edges succeeds at depth_max == d and fails at d - 1.
+    for depth in [1u32, 2u32, 5u32, 100u32] {
+        let mut wire: Bytes = b"\x08\x07"
+        for _ in 0u32 .. depth {
+            let mut next: Bytes = []
+            proto.wire.put_varint(mut next, 218)
+            proto.wire.put_varint(mut next, list.len(wire))
+            list.append(mut next, wire)
+            wire = take next
+        }
+        let exact = proto.Limits(message_max: list.len(wire), depth_max: depth)
+        let too_shallow = proto.Limits(message_max: list.len(wire), depth_max: depth - 1)
+        let ok = protobuf_test_messages_proto3.test_all_types_proto3_decode(
+            wire,
+            0,
+            list.len(wire),
+            exact,
+        )
+        assert(result.is_ok(ok))
+        if let Ok(decoded) = ok {
+            assert(encoded(decoded) == wire)
+        }
+        let refused = protobuf_test_messages_proto3.test_all_types_proto3_decode(
+            wire,
+            0,
+            list.len(wire),
+            too_shallow,
+        )
+        if let Error(proto.wire.Depth(at: pos)) = refused {
+            assert(pos > 0 && pos < list.len(wire))
+        } else {
+            assert(false)
+        }
+    }
+
+    // Invalid tags (field 0, wire types 6 and 7) must fail closed even through the 1-byte fast path.
+    expect_decode_error(
+        protobuf_test_messages_proto3.test_all_types_proto3_decode(
+            b"\x00\x01",
+            0,
+            2,
+            proto.defaults(),
+        ),
+        proto.wire.BadTag(at: 0),
+    )
+    expect_decode_error(
+        protobuf_test_messages_proto3.test_all_types_proto3_decode(
+            b"\x0e\x01",
+            0,
+            2,
+            proto.defaults(),
+        ),
+        proto.wire.BadTag(at: 0),
+    )
+    expect_decode_error(
+        protobuf_test_messages_proto3.test_all_types_proto3_decode(
+            b"\x0f\x01",
+            0,
+            2,
+            proto.defaults(),
+        ),
+        proto.wire.BadTag(at: 0),
+    )
+
+    // Unknown tags interleaved across binary-tree dispatch splits are skipped while preserving known fields.
+    let mut mixed: Bytes = []
+    proto.wire.put_varint(mut mixed, (9999u64 << 3) | 0)
+    proto.wire.put_varint(mut mixed, 12345)
+    proto.wire.put_varint(mut mixed, (1u64 << 3) | 0)
+    proto.wire.put_varint(mut mixed, 11)
+    proto.wire.put_varint(mut mixed, (26u64 << 3) | 5)
+    proto.put_fixed32(mut mixed, 0x11223344)
+    proto.wire.put_varint(mut mixed, (401u64 << 3) | 0)
+    proto.wire.put_varint(mut mixed, 22)
+    let ok_mixed = protobuf_test_messages_proto3.test_all_types_proto3_decode(
+        mixed,
+        0,
+        list.len(mixed),
+        proto.defaults(),
+    )
+    assert(result.is_ok(ok_mixed))
+    if let Ok(decoded) = ok_mixed {
+        assert(decoded.optional_int32 == 11 && decoded.fieldname1 == 22)
+    }
+}

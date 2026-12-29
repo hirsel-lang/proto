@@ -575,3 +575,128 @@ fn packed_varint_runs_match_scalar_decoding_at_every_cut() {
         }
     }
 }
+
+@test
+fn packed_varint_fast_loop_matches_scalar_on_overflow_and_ten_byte_boundaries() {
+    // Exercise every 3..10-byte branch inside the `next <= stop - 10` fast loop
+    // by trailing each varint with >= 10 bytes, then sweeping trailing lengths 0..16.
+    let wide: List[
+        u64,
+    ] = [
+        16384,
+        2097151,
+        2097152,
+        268435455,
+        268435456,
+        0x7ffffffff,
+        0x800000000,
+        (1u64 << 42) - 1,
+        1u64 << 42,
+        (1u64 << 49) - 1,
+        1u64 << 49,
+        (1u64 << 56) - 1,
+        1u64 << 56,
+        0x7fff_ffff_ffff_ffff,
+        0xffff_ffff_ffff_ffff,
+    ]
+    let mut raw: Bytes = []
+    for v in wide {
+        reference_varint(mut raw, v)
+    }
+    let body_len = list.len(raw)
+    list.fill(mut raw, 16, 0x07u8)
+    for pad in 0u64 ..= 16 {
+        let end = body_len + pad
+        let mut cursor = 0u64
+        let mut got: List[u64] = []
+        let res = proto.read_packed_uint64(raw, mut cursor, end, mut got)
+        assert(res == Ok(()) && cursor == end)
+        let mut want: List[u64] = []
+        let mut at = 0u64
+        while at < end limit end {
+            match read_varint(raw, mut at, end) {
+                Ok(v) => list.push(mut want, v),
+                Error(_) => assert(false),
+            }
+        }
+        assert(got == want)
+    }
+
+    // 10th-byte overflow inside the `next <= stop - 10` fast loop must report
+    // exact VarintOverflow(at: pos + 9) and advance cursor to pos + 10.
+    for last in [2u8, 3u8, 127u8, 128u8, 255u8] {
+        let mut bad: Bytes = []
+        reference_varint(mut bad, 268435456)
+        let overflow_start = list.len(bad)
+        list.extend(mut bad, b"\xff\xff\xff\xff\xff\xff\xff\xff\xff")
+        list.push(mut bad, last)
+        list.fill(mut bad, 12, 0x01u8)
+        let mut cursor = 0u64
+        let mut got: List[u64] = []
+        let res = proto.read_packed_uint64(bad, mut cursor, list.len(bad), mut got)
+        assert(res == Error(VarintOverflow(at: overflow_start + 9)))
+        assert(cursor == overflow_start + 10)
+        assert(got == [268435456u64])
+    }
+
+    // packed_fixed32 / packed_fixed64 exact multiples, past-buffer end, and every short tail.
+    let mut f32_bytes: Bytes = []
+    for x in [0u32, 1u32, 0x12345678u32, 0xffffffffu32] {
+        proto.put_fixed32(mut f32_bytes, x)
+    }
+    let mut c32 = 0u64
+    let mut out32: List[u32] = []
+    assert(proto.read_packed_fixed32(f32_bytes, mut c32, list.len(f32_bytes), mut out32) == Ok(()))
+    assert(c32 == list.len(f32_bytes) && out32 == [0u32, 1u32, 0x12345678u32, 0xffffffffu32])
+    c32 = 0
+    let mut overrun32: List[u32] = []
+    assert(
+        proto.read_packed_fixed32(f32_bytes, mut c32, list.len(f32_bytes) + 10, mut overrun32)
+            == Error(Truncated(at: list.len(f32_bytes))),
+    )
+    assert(c32 == list.len(f32_bytes) && overrun32 == [0u32, 1u32, 0x12345678u32, 0xffffffffu32])
+    for rem in 1u64 .. 4 {
+        let mut partial: Bytes = clone(f32_bytes)
+        list.fill(mut partial, rem, 0xaa)
+        c32 = 0
+        let mut partial_out: List[u32] = []
+        assert(
+            proto.read_packed_fixed32(partial, mut c32, list.len(partial), mut partial_out)
+                == Error(Truncated(at: list.len(f32_bytes))),
+        )
+        assert(c32 == list.len(f32_bytes))
+    }
+
+    let mut f64_bytes: Bytes = []
+    for x in [0u64, 1u64, 0x0123456789abcdefu64, 0xffffffffffffffffu64] {
+        proto.put_fixed64(mut f64_bytes, x)
+    }
+    let mut c64 = 0u64
+    let mut out64: List[u64] = []
+    assert(proto.read_packed_fixed64(f64_bytes, mut c64, list.len(f64_bytes), mut out64) == Ok(()))
+    assert(
+        c64 == list.len(f64_bytes)
+            && out64 == [0u64, 1u64, 0x0123456789abcdefu64, 0xffffffffffffffffu64],
+    )
+    c64 = 0
+    let mut overrun64: List[u64] = []
+    assert(
+        proto.read_packed_fixed64(f64_bytes, mut c64, list.len(f64_bytes) + 10, mut overrun64)
+            == Error(Truncated(at: list.len(f64_bytes))),
+    )
+    assert(
+        c64 == list.len(f64_bytes)
+            && overrun64 == [0u64, 1u64, 0x0123456789abcdefu64, 0xffffffffffffffffu64],
+    )
+    for rem in 1u64 .. 8 {
+        let mut partial: Bytes = clone(f64_bytes)
+        list.fill(mut partial, rem, 0xbb)
+        c64 = 0
+        let mut partial_out: List[u64] = []
+        assert(
+            proto.read_packed_fixed64(partial, mut c64, list.len(partial), mut partial_out)
+                == Error(Truncated(at: list.len(f64_bytes))),
+        )
+        assert(c64 == list.len(f64_bytes))
+    }
+}

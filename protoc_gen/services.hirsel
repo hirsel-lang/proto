@@ -54,7 +54,7 @@ fn emit_next(mut out: String, n: Names) {
     line(
         mut out,
         n,
-        "pub fn @FN@_next(mut _pb_s: grpc.ClientStream) -> Result[Option[@RESP@], grpc.Status] waits {",
+        "pub fn @FN@_next(mut _pb_s: grpc.ClientStream) -> Result[Option[@RESP@], grpc.Status] {",
     )
     line(mut out, n, "match grpc.recv(mut _pb_s)? {")
     line(mut out, n, names.join(names.join("Some(_pb_in) => Ok(Some(", DECODE_RESPONSE), ")),"))
@@ -67,7 +67,7 @@ fn emit_send(mut out: String, n: Names) {
     line(
         mut out,
         n,
-        "pub fn @FN@_send(mut _pb_s: grpc.ClientStream, _pb_req: @REQ@) -> Result[(), grpc.Status] waits {",
+        "pub fn @FN@_send(mut _pb_s: grpc.ClientStream, _pb_req: @REQ@) -> Result[(), grpc.Status] {",
     )
     encode_request(mut out, n)
     line(mut out, n, "grpc.send(mut _pb_s, _pb_out)")
@@ -78,7 +78,7 @@ fn emit_open(mut out: String, n: Names) {
     line(
         mut out,
         n,
-        "pub fn @FN@(_pb_ch: grpc.Channel, _pb_o: grpc.CallOptions) -> Result[grpc.ClientStream, grpc.Status] waits {",
+        "pub fn @FN@(_pb_ch: grpc.Channel, _pb_o: grpc.CallOptions) -> Result[grpc.ClientStream, grpc.Status] {",
     )
     line(mut out, n, "grpc.open(_pb_ch, \"@PATH@\", _pb_o)")
     line(mut out, n, "}\n")
@@ -94,7 +94,7 @@ fn emit_client(mut out: String, n: Names, method: descriptor.Method) {
             line(
                 mut out,
                 n,
-                "pub fn @FN@_finish(mut _pb_s: grpc.ClientStream) -> Result[@RESP@, grpc.Status] waits {",
+                "pub fn @FN@_finish(mut _pb_s: grpc.ClientStream) -> Result[@RESP@, grpc.Status] {",
             )
             line(mut out, n, "let _pb_in = grpc.close_and_recv(mut _pb_s)?")
             line(mut out, n, names.join(names.join("Ok(", DECODE_RESPONSE), ")"))
@@ -104,7 +104,7 @@ fn emit_client(mut out: String, n: Names, method: descriptor.Method) {
         line(
             mut out,
             n,
-            "pub fn @FN@(_pb_ch: grpc.Channel, _pb_req: @REQ@, _pb_o: grpc.CallOptions) -> Result[grpc.ClientStream, grpc.Status] waits {",
+            "pub fn @FN@(_pb_ch: grpc.Channel, _pb_req: @REQ@, _pb_o: grpc.CallOptions) -> Result[grpc.ClientStream, grpc.Status] {",
         )
         encode_request(mut out, n)
         line(mut out, n, "grpc.server_stream(_pb_ch, \"@PATH@\", _pb_out, _pb_o)")
@@ -114,7 +114,7 @@ fn emit_client(mut out: String, n: Names, method: descriptor.Method) {
         line(
             mut out,
             n,
-            "pub fn @FN@(_pb_ch: grpc.Channel, _pb_req: @REQ@, _pb_o: grpc.CallOptions) -> Result[@RESP@, grpc.Status] waits {",
+            "pub fn @FN@(_pb_ch: grpc.Channel, _pb_req: @REQ@, _pb_o: grpc.CallOptions) -> Result[@RESP@, grpc.Status] {",
         )
         encode_request(mut out, n)
         line(mut out, n, "let _pb_in = grpc.unary(_pb_ch, \"@PATH@\", _pb_out, _pb_o)?")
@@ -129,7 +129,7 @@ fn emit_server_helpers(mut out: String, n: Names, method: descriptor.Method) {
         line(
             mut out,
             n,
-            "pub fn @FN@_receive(mut _pb_s: grpc.ServerStream) -> Result[Option[@REQ@], grpc.Status] waits {",
+            "pub fn @FN@_receive(mut _pb_s: grpc.ServerStream) -> Result[Option[@REQ@], grpc.Status] {",
         )
         line(mut out, n, "match grpc.receive(mut _pb_s)? {")
         line(mut out, n, names.join(names.join("Some(_pb_in) => Ok(Some(", DECODE_REQUEST), ")),"))
@@ -141,7 +141,7 @@ fn emit_server_helpers(mut out: String, n: Names, method: descriptor.Method) {
         line(
             mut out,
             n,
-            "pub fn @FN@_reply(mut _pb_s: grpc.ServerStream, _pb_resp: @RESP@) -> Result[(), grpc.Status] waits {",
+            "pub fn @FN@_reply(mut _pb_s: grpc.ServerStream, _pb_resp: @RESP@) -> Result[(), grpc.Status] {",
         )
         encode_response(mut out, n)
         line(mut out, n, "grpc.reply(mut _pb_s, _pb_out)")
@@ -154,22 +154,22 @@ fn emit_handler_field(mut out: String, n: Names, method: descriptor.Method) {
         line(
             mut out,
             n,
-            "@M@: fn(S, mut grpc.ServerStream, grpc.Context) -> Result[(), grpc.Status] waits,",
+            "@M@: fn(S, mut grpc.ServerStream, grpc.Context) -> Result[(), grpc.Status],",
         )
     } else if method.client_streaming {
         line(
             mut out,
             n,
-            "@M@: fn(S, mut grpc.ServerStream, grpc.Context) -> Result[@RESP@, grpc.Status] waits,",
+            "@M@: fn(S, mut grpc.ServerStream, grpc.Context) -> Result[@RESP@, grpc.Status],",
         )
     } else if method.server_streaming {
         line(
             mut out,
             n,
-            "@M@: fn(S, @REQ@, mut grpc.ServerStream, grpc.Context) -> Result[(), grpc.Status] waits,",
+            "@M@: fn(S, @REQ@, mut grpc.ServerStream, grpc.Context) -> Result[(), grpc.Status],",
         )
     } else {
-        line(mut out, n, "@M@: fn(S, @REQ@, grpc.Context) -> Result[@RESP@, grpc.Status] waits,")
+        line(mut out, n, "@M@: fn(S, @REQ@, grpc.Context) -> Result[@RESP@, grpc.Status],")
     }
 }
 
@@ -301,7 +301,7 @@ pub fn emit(
     line(
         mut out,
         head,
-        "pub fn @SVCFN@_dispatch[S](_pb_h: @HANDLERS@[S], _pb_state: S, mut _pb_s: grpc.ServerStream, _pb_ctx: grpc.Context) -> Result[(), grpc.Status] waits {",
+        "pub fn @SVCFN@_dispatch[S](_pb_h: @HANDLERS@[S], _pb_state: S, mut _pb_s: grpc.ServerStream, _pb_ctx: grpc.Context) -> Result[(), grpc.Status] {",
     )
     for i in 0u64 .. list.len(plan) {
         emit_dispatch_arm(mut out, plan[i], service.methods[i])
@@ -311,7 +311,7 @@ pub fn emit(
     line(
         mut out,
         head,
-        "pub fn @SVCFN@_register[S](mut _pb_r: grpc.Router[S], _pb_serve: fn(S, mut grpc.ServerStream, grpc.Context) -> Result[(), grpc.Status] waits) {",
+        "pub fn @SVCFN@_register[S](mut _pb_r: grpc.Router[S], _pb_serve: fn(S, mut grpc.ServerStream, grpc.Context) -> Result[(), grpc.Status]) {",
     )
     for i in 0u64 .. list.len(plan) {
         line(mut out, plan[i], "grpc.stream_method(mut _pb_r, \"@PATH@\", _pb_serve)")

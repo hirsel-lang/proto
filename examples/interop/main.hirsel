@@ -85,7 +85,7 @@ fn all_types(mode: String, payload: Bytes, mut encoded: Bytes) -> Result[(), Exi
     Ok(())
 }
 
-pub fn main(argv: Args, input: Stdin, output: Stdout) -> Result[(), Exit] waits {
+pub fn main(argv: Args, input: Stdin, output: Stdout) -> Result[(), Exit] {
     let Some(mode) = args.get(argv, 0) else {
         return Error(Exit(status: 1))
     }

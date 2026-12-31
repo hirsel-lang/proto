@@ -72,7 +72,7 @@ A server fills a `GreeterHandlers[S]` record with one plain function per method
 and registers one function of its own for the whole service:
 
 ```text
-fn greeter(app: App, mut s: grpc.ServerStream, ctx: grpc.Context) -> Result[(), grpc.Status] waits {
+fn greeter(app: App, mut s: grpc.ServerStream, ctx: grpc.Context) -> Result[(), grpc.Status] {
     demo.greeter_dispatch(demo.GreeterHandlers(greet: greet), app, mut s, ctx)
 }
 
